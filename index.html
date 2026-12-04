@@ -1,0 +1,71 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#14532d">
+<title>كشّاف - مقاطعة سيدي عيسى</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#f3f6f3;color:#193326}
+header{background:#14532d;color:white;padding:24px 18px;border-radius:0 0 24px 24px}
+header h1{margin:0 0 8px;font-size:25px}
+header p{margin:0;opacity:.85}
+main{padding:18px;max-width:650px;margin:auto}
+h2{font-size:19px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:white;padding:20px 14px;border-radius:15px;box-shadow:0 2px 9px #0000000b}
+.card .emoji{font-size:28px}
+.card h3{margin:10px 0 5px;font-size:16px}
+.card p{font-size:12px;color:#718078;margin:0}
+button{border:0;border-radius:10px;padding:12px;background:#166534;color:white;font-size:15px;cursor:pointer}
+.action{width:100%;margin-top:12px}
+input{width:100%;padding:13px;margin:7px 0 12px;border:1px solid #ccd8ce;border-radius:9px;font-size:16px}
+.panel{background:white;border-radius:15px;padding:17px;margin-top:17px}
+.hidden{display:none}
+footer{text-align:center;color:#829087;padding:25px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>⚜️ كشّاف</h1>
+<p>الكشافة الإسلامية الجزائرية</p>
+<p>مقاطعة سيدي عيسى</p>
+</header>
+<main>
+<h2>مرحباً بك في فضاء المقاطعة</h2>
+<p>منصة التسيير والتكوين والتنسيق الكشفي</p>
+
+<div class="grid">
+<div class="card"><div class="emoji">🏕️</div><h3>الأفواج</h3><p>تسيير الأفواج الكشفية</p></div>
+<div class="card"><div class="emoji">👥</div><h3>الأعضاء</h3><p>ملفات المنخرطين</p></div>
+<div class="card"><div class="emoji">📚</div><h3>الدروس</h3><p>التكوين والتربية الكشفية</p></div>
+<div class="card"><div class="emoji">📅</div><h3>الأنشطة</h3><p>البرامج والمواعيد</p></div>
+<div class="card"><div class="emoji">📢</div><h3>الإعلانات</h3><p>أخبار المقاطعة</p></div>
+<div class="card"><div class="emoji">📋</div><h3>الحضور</h3><p>متابعة المشاركات</p></div>
+</div>
+
+<div class="panel">
+<h2>إدارة الأفواج</h2>
+<p>هذه واجهة تجريبية سنربطها بقاعدة البيانات.</p>
+<input id="groupName" placeholder="اسم الفوج الجديد">
+<button class="action" onclick="addGroup()">إضافة فوج تجريبياً</button>
+<div id="groups"></div>
+</div>
+</main>
+<footer>الكشافة الإسلامية الجزائرية © مقاطعة سيدي عيسى</footer>
+<script>
+function addGroup(){
+const input=document.getElementById('groupName');
+const name=input.value.trim();
+if(!name){alert('أدخل اسم الفوج');return;}
+const item=document.createElement('div');
+item.className='panel';
+item.textContent='🏕️ '+name;
+document.getElementById('groups').appendChild(item);
+input.value='';
+}
+</script>
+</body>
+</html>
