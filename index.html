@@ -280,6 +280,18 @@ const SUPABASE_KEY = "sb_publishable_iGrYkj93rIeEw4_OIopHgA_6KvvNS5H";
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
   SUPABASE_KEY
+  {
+    global: {
+      headers: {
+        apikey: SUPABASE_KEY
+      }
+    },
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true
+    }
+}
 );
 
 // =====================================
