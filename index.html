@@ -279,7 +279,7 @@ const SUPABASE_KEY = "sb_publishable_iGrYkj93rIeEw4_OIopHgA_6KvvNS5H";
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
-  SUPABASE_KEY
+  SUPABASE_KEY ,
   {
     global: {
       headers: {
@@ -344,6 +344,11 @@ async function loginUser() {
 
     message.textContent = "تم تسجيل الدخول بنجاح ⚜️";
     alert("مرحباً بك في تطبيق كشّاف");
+    document.getElementById("loginBox").classList.add("hidden");
+document.getElementById("appContent").classList.remove("hidden");
+
+loadSettings();
+renderGroups();
 
   } catch (error) {
     console.error("Login error:", error);
