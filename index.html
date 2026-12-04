@@ -312,38 +312,48 @@ let settings = {...defaults};
 // 3. تسجيل الدخول
 // =====================================
 
+
 async function loginUser() {
   const email = document.getElementById("loginEmail").value.trim();
   const password = document.getElementById("loginPassword").value;
   const message = document.getElementById("loginMessage");
-  const button = document.getElementById("loginButton");
+  const button = document.querySelector("#loginBox button");
 
   if (!email || !password) {
     message.textContent = "يرجى إدخال البريد وكلمة المرور";
     return;
   }
 
+  message.textContent = "جارٍ الاتصال...";
   button.disabled = true;
-  message.textContent = "جارٍ التحقق من البيانات...";
 
   try {
-    const {data, error} = await supabaseClient.auth.signInWithPassword({
-      email: email,
-      password: password
+    console.log("بدأ تسجيل الدخول");
+
+    const result = await supabaseClient.auth.signInWithPassword({
+      email,
+      password
     });
 
-    if (error) {
-      message.textContent = "تعذر تسجيل الدخول: " + error.message;
+    console.log("نتيجة الدخول:", result);
+
+    if (result.error) {
+      message.textContent = "فشل الدخول: " + result.error.message;
       return;
     }
 
-    await checkLogin();
+    message.textContent = "تم تسجيل الدخول بنجاح ⚜️";
+    alert("مرحباً بك في تطبيق كشّاف");
+
   } catch (error) {
-    message.textContent = "حدث خطأ في الاتصال: " + error.message;
+    console.error("Login error:", error);
+    message.textContent = "حدث خطأ: " + error.message;
+
   } finally {
     button.disabled = false;
   }
 }
+
 
 // =====================================
 // 4. التحقق من الجلسة
