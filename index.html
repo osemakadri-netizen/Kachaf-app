@@ -16,7 +16,14 @@
      --card:#ffffff;
      }
      *{box-sizing:border-box}
-     body{
+  <div id="loginBox" style="max-width:350px;margin:40px auto;padding:20px;text-align:center;background:white;border-radius:12px;">
+  <h2>تسجيل الدخول</h2>
+  <input id="loginEmail" type="email" placeholder="البريد الإلكتروني" style="width:100%;padding:12px;margin:8px 0;">
+  <input id="loginPassword" type="password" placeholder="كلمة المرور" style="width:100%;padding:12px;margin:8px 0;">
+  <button onclick="loginUser()" style="width:100%;padding:12px;">دخول</button>
+  <p id="loginMessage"></p>
+</div>  
+ body{
       margin:0;
        font-family:Arial,sans-serif;
         background:var(--bg);
@@ -293,7 +300,32 @@ console.log("KACHAF Supabase ready");
                                                                                                              }catch(e){
                                                                                                                settings={...defaults};
                                                                                                                 }
-                                                                                                                 applySettings();
+                                                                                                                async function loginUser() {
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+  const message = document.getElementById("loginMessage");
+
+  if (!email || !password) {
+    message.textContent = "أدخل البريد وكلمة المرور";
+    return;
+  }
+
+  message.textContent = "جارٍ تسجيل الدخول...";
+
+  const { data, error } = await supabaseClient.auth.signInWithPassword({
+    email: email,
+    password: password
+  });
+
+  if (error) {
+    message.textContent = "فشل الدخول: " + error.message;
+    return;
+  }
+
+  message.textContent = "تم تسجيل الدخول بنجاح ⚜️";
+  alert("مرحباً بك في تطبيق كشّاف");
+                                                                                                                }
+                                                                                                   applySettings();
                                                                                                                  }
 
                                                                                                                  function applySettings(){
