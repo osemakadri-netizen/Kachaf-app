@@ -6,66 +6,473 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#14532d">
 <title>كشّاف - مقاطعة سيدي عيسى</title>
+
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f3f6f3;color:#193326}
-header{background:#14532d;color:white;padding:24px 18px;border-radius:0 0 24px 24px}
-header h1{margin:0 0 8px;font-size:25px}
-header p{margin:0;opacity:.85}
-main{padding:18px;max-width:650px;margin:auto}
-h2{font-size:19px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.card{background:white;padding:20px 14px;border-radius:15px;box-shadow:0 2px 9px #0000000b}
-.card .emoji{font-size:28px}
-.card h3{margin:10px 0 5px;font-size:16px}
-.card p{font-size:12px;color:#718078;margin:0}
-button{border:0;border-radius:10px;padding:12px;background:#166534;color:white;font-size:15px;cursor:pointer}
-.action{width:100%;margin-top:12px}
-input{width:100%;padding:13px;margin:7px 0 12px;border:1px solid #ccd8ce;border-radius:9px;font-size:16px}
-.panel{background:white;border-radius:15px;padding:17px;margin-top:17px}
-.hidden{display:none}
-footer{text-align:center;color:#829087;padding:25px;font-size:12px}
-</style>
-</head>
-<body>
-<header>
-<h1>⚜️ كشّاف</h1>
-<p>الكشافة الإسلامية الجزائرية</p>
-<p>مقاطعة سيدي عيسى</p>
-</header>
-<main>
-<h2>مرحباً بك في فضاء المقاطعة</h2>
-<p>منصة التسيير والتكوين والتنسيق الكشفي</p>
+:root{
+ --primary:#14532d;
+  --secondary:#166534;
+   --bg:#f3f6f3;
+    --text:#193326;
+     --card:#ffffff;
+     }
+     *{box-sizing:border-box}
+     body{
+      margin:0;
+       font-family:Arial,sans-serif;
+        background:var(--bg);
+         color:var(--text);
+          transition:.2s;
+          }
+          header{
+           background:var(--primary);
+            color:white;
+             padding:24px 18px;
+              border-radius:0 0 24px 24px;
+              }
+              header h1{margin:0 0 8px;font-size:25px}
+              header p{margin:6px 0;opacity:.9}
+              .logo{
+               width:75px;height:75px;
+                object-fit:contain;
+                 border-radius:12px;
+                  margin-bottom:10px;
+                  }
+                  main{padding:18px;max-width:650px;margin:auto}
+                  h2{font-size:19px}
+                  .grid{
+                   display:grid;
+                    grid-template-columns:1fr 1fr;
+                     gap:12px;
+                     }
+                     .card{
+                      background:var(--card);
+                       padding:20px 14px;
+                        border-radius:15px;
+                         box-shadow:0 2px 9px #0000000b;
+                         }
+                         .card .emoji{font-size:28px}
+                         .card h3{margin:10px 0 5px;font-size:16px}
+                         .card p{font-size:12px;color:#718078;margin:0}
+                         button{
+                          border:0;
+                           border-radius:10px;
+                            padding:12px;
+                             background:var(--secondary);
+                              color:white;
+                               font-size:15px;
+                                cursor:pointer;
+                                }
+                                button:active{opacity:.8}
+                                .action{width:100%;margin-top:12px}
+                                input,select{
+                                 width:100%;
+                                  padding:13px;
+                                   margin:7px 0 12px;
+                                    border:1px solid #ccd8ce;
+                                     border-radius:9px;
+                                      font-size:16px;
+                                      }
+                                      input[type=color]{
+                                       height:48px;padding:4px;
+                                       }
+                                       input[type=file]{font-size:13px}
+                                       .panel{
+                                        background:var(--card);
+                                         border-radius:15px;
+                                          padding:17px;
+                                           margin-top:17px;
+                                           }
+                                           .hidden{display:none!important}
+                                           footer{text-align:center;color:#829087;padding:25px;font-size:12px}
+                                           .settings-btn{margin-top:15px;width:100%}
+                                           .secondary-btn{background:#64748b}
+                                           .danger-btn{background:#b91c1c}
+                                           .preview{
+                                            border:2px dashed #aab9ad;
+                                             border-radius:12px;
+                                              padding:12px;
+                                               margin:10px 0;
+                                               }
+                                               .preview img{
+                                                max-width:100px;
+                                                 max-height:100px;
+                                                  object-fit:contain;
+                                                  }
+                                                  .group-item{
+                                                   padding:12px;
+                                                    background:var(--bg);
+                                                     border-radius:10px;
+                                                      margin-top:8px;
+                                                      }
+                                                      label{font-size:14px;font-weight:bold}
+                                                      </style>
+                                                      </head>
 
-<div class="grid">
-<div class="card"><div class="emoji">🏕️</div><h3>الأفواج</h3><p>تسيير الأفواج الكشفية</p></div>
-<div class="card"><div class="emoji">👥</div><h3>الأعضاء</h3><p>ملفات المنخرطين</p></div>
-<div class="card"><div class="emoji">📚</div><h3>الدروس</h3><p>التكوين والتربية الكشفية</p></div>
-<div class="card"><div class="emoji">📅</div><h3>الأنشطة</h3><p>البرامج والمواعيد</p></div>
-<div class="card"><div class="emoji">📢</div><h3>الإعلانات</h3><p>أخبار المقاطعة</p></div>
-<div class="card"><div class="emoji">📋</div><h3>الحضور</h3><p>متابعة المشاركات</p></div>
-</div>
+                                                      <body>
 
-<div class="panel">
-<h2>إدارة الأفواج</h2>
-<p>هذه واجهة تجريبية سنربطها بقاعدة البيانات.</p>
-<input id="groupName" placeholder="اسم الفوج الجديد">
-<button class="action" onclick="addGroup()">إضافة فوج تجريبياً</button>
-<div id="groups"></div>
-</div>
-</main>
-<footer>الكشافة الإسلامية الجزائرية © مقاطعة سيدي عيسى</footer>
-<script>
-function addGroup(){
-const input=document.getElementById('groupName');
-const name=input.value.trim();
-if(!name){alert('أدخل اسم الفوج');return;}
-const item=document.createElement('div');
-item.className='panel';
-item.textContent='🏕️ '+name;
-document.getElementById('groups').appendChild(item);
-input.value='';
-}
-</script>
-</body>
-</html>
+                                                      <header>
+                                                       <img id="headerLogo" class="logo hidden" alt="شعار التطبيق">
+                                                        <h1 id="headerTitle">⚜️ كشّاف</h1>
+                                                         <p id="headerOrganization">الكشافة الإسلامية الجزائرية</p>
+                                                          <p id="headerDistrict">مقاطعة سيدي عيسى</p>
+                                                          </header>
+
+                                                          <main>
+
+                                                          <h2 id="welcomeText">مرحباً بك في فضاء المقاطعة</h2>
+                                                          <p id="welcomeDescription">منصة التسيير والتكوين والتنسيق الكشفي</p>
+
+                                                          <div class="grid">
+
+                                                          <div class="card">
+                                                           <div class="emoji">🏕️</div>
+                                                            <h3>الأفواج</h3>
+                                                             <p>تسيير الأفواج الكشفية</p>
+                                                             </div>
+
+                                                             <div class="card">
+                                                              <div class="emoji">👥</div>
+                                                               <h3>الأعضاء</h3>
+                                                                <p>ملفات المنخرطين</p>
+                                                                </div>
+
+                                                                <div class="card">
+                                                                 <div class="emoji">📚</div>
+                                                                  <h3>الدروس</h3>
+                                                                   <p>التكوين والتربية الكشفية</p>
+                                                                   </div>
+
+                                                                   <div class="card">
+                                                                    <div class="emoji">📅</div>
+                                                                     <h3>الأنشطة</h3>
+                                                                      <p>البرامج والمواعيد</p>
+                                                                      </div>
+
+                                                                      <div class="card">
+                                                                       <div class="emoji">📢</div>
+                                                                        <h3>الإعلانات</h3>
+                                                                         <p>أخبار المقاطعة</p>
+                                                                         </div>
+
+                                                                         <div class="card">
+                                                                          <div class="emoji">📋</div>
+                                                                           <h3>الحضور</h3>
+                                                                            <p>متابعة المشاركات</p>
+                                                                            </div>
+
+                                                                            </div>
+
+                                                                            <!-- إدارة الأفواج -->
+                                                                            <div class="panel">
+                                                                             <h2>🏕️ إدارة الأفواج</h2>
+                                                                              <p>إضافة فوج تجريبياً</p>
+
+                                                                               <input id="groupName" placeholder="اسم الفوج الجديد">
+
+                                                                                <button class="action" onclick="addGroup()">
+                                                                                 إضافة فوج
+                                                                                  </button>
+
+                                                                                   <div id="groups"></div>
+                                                                                   </div>
+
+                                                                                   <!-- زر الإعدادات -->
+                                                                                   <button class="settings-btn" onclick="toggleSettings()">
+                                                                                    ⚙️ إعدادات التطبيق والهوية البصرية
+                                                                                    </button>
+
+                                                                                    <!-- لوحة الإعدادات -->
+                                                                                    <div class="panel hidden" id="settingsPanel">
+
+                                                                                    <h2>⚙️ إعدادات التطبيق</h2>
+                                                                                    <p>خصص واجهة تطبيقك كما تريد.</p>
+
+                                                                                    <label>اسم التطبيق</label>
+                                                                                    <input id="settingTitle" placeholder="كشّاف">
+
+                                                                                    <label>اسم المنظمة</label>
+                                                                                    <input id="settingOrganization">
+
+                                                                                    <label>اسم المقاطعة</label>
+                                                                                    <input id="settingDistrict">
+
+                                                                                    <label>عبارة الترحيب</label>
+                                                                                    <input id="settingWelcome">
+
+                                                                                    <label>وصف الصفحة الرئيسية</label>
+                                                                                    <input id="settingDescription">
+
+                                                                                    <hr>
+
+                                                                                    <h3>🎨 الألوان</h3>
+
+                                                                                    <label>اللون الرئيسي</label>
+                                                                                    <input type="color" id="settingPrimary">
+
+                                                                                    <label>لون الأزرار</label>
+                                                                                    <input type="color" id="settingSecondary">
+
+                                                                                    <label>لون الخلفية</label>
+                                                                                    <input type="color" id="settingBackground">
+
+                                                                                    <h3>🖼️ الشعار</h3>
+
+                                                                                    <label>اختر صورة من هاتفك</label>
+                                                                                    <input type="file" id="settingLogo" accept="image/*">
+
+                                                                                    <div class="preview" id="logoPreview">
+                                                                                     لا توجد صورة جديدة مختارة
+                                                                                     </div>
+
+                                                                                     <button class="action" onclick="saveSettings()">
+                                                                                      💾 حفظ التعديلات
+                                                                                      </button>
+
+                                                                                      <button class="action secondary-btn" onclick="resetSettings()">
+                                                                                       استعادة الإعدادات الأصلية
+                                                                                       </button>
+
+                                                                                       <button class="action danger-btn" onclick="toggleSettings()">
+                                                                                        إغلاق الإعدادات
+                                                                                        </button>
+
+                                                                                        </div>
+
+                                                                                        </main>
+
+                                                                                        <footer id="footerText">
+                                                                                         الكشافة الإسلامية الجزائرية © مقاطعة سيدي عيسى
+                                                                                         </footer>
+
+                                                                                         <script>
+
+                                                                                         const defaults={
+                                                                                          title:"كشّاف",
+                                                                                           organization:"الكشافة الإسلامية الجزائرية",
+                                                                                            district:"مقاطعة سيدي عيسى",
+                                                                                             welcome:"مرحباً بك في فضاء المقاطعة",
+                                                                                              description:"منصة التسيير والتكوين والتنسيق الكشفي",
+                                                                                               primary:"#14532d",
+                                                                                                secondary:"#166534",
+                                                                                                 background:"#f3f6f3",
+                                                                                                  logo:""
+                                                                                                  };
+
+                                                                                                  let settings={...defaults};
+
+                                                                                                  function loadSettings(){
+                                                                                                   try{
+                                                                                                     const saved=localStorage.getItem("kachaf_settings");
+                                                                                                       if(saved){
+                                                                                                          settings={...defaults,...JSON.parse(saved)};
+                                                                                                            }
+                                                                                                             }catch(e){
+                                                                                                               settings={...defaults};
+                                                                                                                }
+                                                                                                                 applySettings();
+                                                                                                                 }
+
+                                                                                                                 function applySettings(){
+
+                                                                                                                  document.documentElement.style.setProperty(
+                                                                                                                    "--primary",settings.primary
+                                                                                                                     );
+
+                                                                                                                      document.documentElement.style.setProperty(
+                                                                                                                        "--secondary",settings.secondary
+                                                                                                                         );
+
+                                                                                                                          document.documentElement.style.setProperty(
+                                                                                                                            "--bg",settings.background
+                                                                                                                             );
+
+                                                                                                                              document.getElementById("headerTitle").textContent=
+                                                                                                                                "⚜️ "+settings.title;
+
+                                                                                                                                 document.getElementById("headerOrganization").textContent=
+                                                                                                                                   settings.organization;
+
+                                                                                                                                    document.getElementById("headerDistrict").textContent=
+                                                                                                                                      settings.district;
+
+                                                                                                                                       document.getElementById("welcomeText").textContent=
+                                                                                                                                         settings.welcome;
+
+                                                                                                                                          document.getElementById("welcomeDescription").textContent=
+                                                                                                                                            settings.description;
+
+                                                                                                                                             document.title=settings.title+" - "+settings.district;
+
+                                                                                                                                              const logo=document.getElementById("headerLogo");
+
+                                                                                                                                               if(settings.logo){
+                                                                                                                                                 logo.src=settings.logo;
+                                                                                                                                                   logo.classList.remove("hidden");
+                                                                                                                                                    }else{
+                                                                                                                                                      logo.classList.add("hidden");
+                                                                                                                                                       }
+
+                                                                                                                                                        document.getElementById("footerText").textContent=
+                                                                                                                                                          settings.organization+" © "+settings.district;
+
+                                                                                                                                                           fillForm();
+                                                                                                                                                           }
+
+                                                                                                                                                           function fillForm(){
+
+                                                                                                                                                            document.getElementById("settingTitle").value=
+                                                                                                                                                              settings.title;
+
+                                                                                                                                                               document.getElementById("settingOrganization").value=
+                                                                                                                                                                 settings.organization;
+
+                                                                                                                                                                  document.getElementById("settingDistrict").value=
+                                                                                                                                                                    settings.district;
+
+                                                                                                                                                                     document.getElementById("settingWelcome").value=
+                                                                                                                                                                       settings.welcome;
+
+                                                                                                                                                                        document.getElementById("settingDescription").value=
+                                                                                                                                                                          settings.description;
+
+                                                                                                                                                                           document.getElementById("settingPrimary").value=
+                                                                                                                                                                             settings.primary;
+
+                                                                                                                                                                              document.getElementById("settingSecondary").value=
+                                                                                                                                                                                settings.secondary;
+
+                                                                                                                                                                                 document.getElementById("settingBackground").value=
+                                                                                                                                                                                   settings.background;
+
+                                                                                                                                                                                   }
+
+                                                                                                                                                                                   function toggleSettings(){
+                                                                                                                                                                                    document.getElementById("settingsPanel")
+                                                                                                                                                                                     .classList.toggle("hidden");
+                                                                                                                                                                                     }
+
+                                                                                                                                                                                     document.getElementById("settingLogo")
+                                                                                                                                                                                     .addEventListener("change",function(e){
+
+                                                                                                                                                                                      const file=e.target.files[0];
+
+                                                                                                                                                                                       if(!file)return;
+
+                                                                                                                                                                                        if(!file.type.startsWith("image/")){
+                                                                                                                                                                                          alert("يرجى اختيار صورة صحيحة");
+                                                                                                                                                                                            return;
+                                                                                                                                                                                             }
+
+                                                                                                                                                                                              if(file.size>2*1024*1024){
+                                                                                                                                                                                                alert("حجم الصورة كبير. اختر صورة أقل من 2 ميغابايت");
+                                                                                                                                                                                                  e.target.value="";
+                                                                                                                                                                                                    return;
+                                                                                                                                                                                                     }
+
+                                                                                                                                                                                                      const reader=new FileReader();
+
+                                                                                                                                                                                                       reader.onload=function(event){
+                                                                                                                                                                                                         settings.logo=event.target.result;
+
+                                                                                                                                                                                                           document.getElementById("logoPreview").innerHTML=
+                                                                                                                                                                                                              '<img src="'+event.target.result+'" alt="معاينة الشعار">';
+                                                                                                                                                                                                               };
+
+                                                                                                                                                                                                                reader.readAsDataURL(file);
+
+                                                                                                                                                                                                                });
+
+                                                                                                                                                                                                                function saveSettings(){
+
+                                                                                                                                                                                                                 settings.title=
+                                                                                                                                                                                                                   document.getElementById("settingTitle").value.trim();
+
+                                                                                                                                                                                                                    settings.organization=
+                                                                                                                                                                                                                      document.getElementById("settingOrganization").value.trim();
+
+                                                                                                                                                                                                                       settings.district=
+                                                                                                                                                                                                                         document.getElementById("settingDistrict").value.trim();
+
+                                                                                                                                                                                                                          settings.welcome=
+                                                                                                                                                                                                                            document.getElementById("settingWelcome").value.trim();
+
+                                                                                                                                                                                                                             settings.description=
+                                                                                                                                                                                                                               document.getElementById("settingDescription").value.trim();
+
+                                                                                                                                                                                                                                settings.primary=
+                                                                                                                                                                                                                                  document.getElementById("settingPrimary").value;
+
+                                                                                                                                                                                                                                   settings.secondary=
+                                                                                                                                                                                                                                     document.getElementById("settingSecondary").value;
+
+                                                                                                                                                                                                                                      settings.background=
+                                                                                                                                                                                                                                        document.getElementById("settingBackground").value;
+
+                                                                                                                                                                                                                                         if(!settings.title || !settings.organization || !settings.district){
+                                                                                                                                                                                                                                           alert("يرجى ملء اسم التطبيق والمنظمة والمقاطعة");
+                                                                                                                                                                                                                                             return;
+                                                                                                                                                                                                                                              }
+
+                                                                                                                                                                                                                                               try{
+                                                                                                                                                                                                                                                 localStorage.setItem(
+                                                                                                                                                                                                                                                    "kachaf_settings",
+                                                                                                                                                                                                                                                       JSON.stringify(settings)
+                                                                                                                                                                                                                                                         );
+
+                                                                                                                                                                                                                                                           applySettings();
+
+                                                                                                                                                                                                                                                             alert("تم حفظ إعدادات التطبيق بنجاح ⚜️");
+
+                                                                                                                                                                                                                                                              }catch(e){
+                                                                                                                                                                                                                                                                alert("تعذر الحفظ. قد تكون مساحة التخزين ممتلئة.");
+                                                                                                                                                                                                                                                                 }
+
+                                                                                                                                                                                                                                                                 }
+
+                                                                                                                                                                                                                                                                 function resetSettings(){
+
+                                                                                                                                                                                                                                                                  if(!confirm("هل تريد استعادة الإعدادات الأصلية؟"))return;
+
+                                                                                                                                                                                                                                                                   settings={...defaults};
+
+                                                                                                                                                                                                                                                                    localStorage.removeItem("kachaf_settings");
+
+                                                                                                                                                                                                                                                                     document.getElementById("settingLogo").value="";
+
+                                                                                                                                                                                                                                                                      document.getElementById("logoPreview").textContent=
+                                                                                                                                                                                                                                                                        "لا توجد صورة جديدة مختارة";
+
+                                                                                                                                                                                                                                                                         applySettings();
+
+                                                                                                                                                                                                                                                                          alert("تمت استعادة الإعدادات الأصلية");
+                                                                                                                                                                                                                                                                          }
+
+                                                                                                                                                                                                                                                                          // إضافة فوج تجريبياً
+                                                                                                                                                                                                                                                                          function addGroup(){
+
+                                                                                                                                                                                                                                                                           const input=document.getElementById("groupName");
+                                                                                                                                                                                                                                                                            const name=input.value.trim();
+
+                                                                                                                                                                                                                                                                             if(!name){
+                                                                                                                                                                                                                                                                               alert("أدخل اسم الفوج");
+                                                                                                                                                                                                                                                                                 return;
+                                                                                                                                                                                                                                                                                  }
+
+                                                                                                                                                                                                                                                                                   const item=document.createElement("div");
+                                                                                                                                                                                                                                                                                    item.className="group-item";
+                                                                                                                                                                                                                                                                                     item.textContent="🏕️ "+name;
+
+                                                                                                                                                                                                                                                                                      document.getElementById("groups").appendChild(item);
+
+                                                                                                                                                                                                                                                                                       input.value="";
+
+                                                                                                                                                                                                                                                                                       }
+
+                                                                                                                                                                                                                                                                                       // تحميل الإعدادات عند فتح التطبيق
+                                                                                                                                                                                                                                                                                       loadSettings();
+
+                                                                                                                                                                                                                                                                                       </script>
+
+                                                                                                                                                                                                                                                                                       </body>
+                                                                                                                                                                                                                                                                                       </html>
+                                                                                                                                                                                                                                                                                       
