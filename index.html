@@ -358,6 +358,47 @@ renderGroups();
     button.disabled = false;
   }
 }
+testAccountFunction() {
+  const message = document.getElementById("loginMessage");
+
+  message.textContent = "جارٍ اختبار الاتصال...";
+
+  try {
+    const { data, error } =
+      await supabaseClient.functions.invoke(
+        "manage-leader-accounts",
+        {
+          body: {
+            action: "invalid_test"
+          }
+        }
+      );
+
+    if (error) {
+      console.error("Function error:", error);
+
+      let details = error.message;
+
+      if (error.context) {
+        try {
+          const response = await error.context.json();
+          details += " - " + JSON.stringify(response);
+        } catch {}
+      }
+
+      message.textContent = "فشل الاختبار: " + details;
+      return;
+    }
+
+    message.textContent =
+      data?.error === "عملية غير معروفة"
+        ? "الاتصال ناجح، والتحقق يعمل ⚜️"
+        : JSON.stringify(data);
+
+  } catch (e) {
+    message.textContent = "خطأ: " + e.message;
+  }
+}
 
 
 // =====================================
