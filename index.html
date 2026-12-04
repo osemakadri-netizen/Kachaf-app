@@ -256,7 +256,21 @@ const supabaseClient = window.supabase.createClient(
 console.log("KACHAF Supabase ready");
 
 
-                                                                                         const defaults={
+                                                                                         
+(async function testDatabase() {
+  const { data, error } = await supabaseClient
+    .from('app_settings')
+    .select('*')
+    .limit(1);
+
+  if (error) {
+    alert('خطأ في الاتصال: ' + error.message);
+  } else {
+    alert('نجح الاتصال! عدد النتائج: ' + data.length);
+  }
+})();
+
+                                                                                          const defaults={
                                                                                           title:"كشّاف",
                                                                                            organization:"الكشافة الإسلامية الجزائرية",
                                                                                             district:"مقاطعة سيدي عيسى",
