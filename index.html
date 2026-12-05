@@ -37,11 +37,11 @@ header p{margin:0}
   margin:60px auto;
   text-align:center;
 }
-input,textarea,button{
+input,textarea,select,button{
   font-family:inherit;
   font-size:15px;
 }
-input,textarea{
+input,textarea,select{
   width:100%;
   padding:12px;
   margin:7px 0;
@@ -105,8 +105,8 @@ footer{text-align:center;padding:25px;color:#777}
   <h2>تطبيق كشّاف</h2>
   <p>فضاء إدارة المقاطعة الكشفية</p>
 
-  <input id="loginEmail" type="email"
-    placeholder="البريد الإلكتروني" autocomplete="username">
+  <input id="loginEmail" type="text"
+    placeholder="البريد الإلكتروني أو اسم المستخدم" autocomplete="username">
 
   <input id="loginPassword" type="password"
     placeholder="كلمة المرور" autocomplete="current-password">
@@ -184,6 +184,12 @@ footer{text-align:center;padding:25px;color:#777}
         <p>متابعة الحضور والغياب</p>
       </div>
 
+      <div id="leaderAccountsCard" class="card hidden" onclick="openLeaderAccounts()">
+        <div class="symbol">🔐</div>
+        <h3>إدارة حسابات القادة</h3>
+        <p>إنشاء حسابات قادة الأفواج والوحدات</p>
+      </div>
+
       <div class="card" onclick="showSection('settingsSection')">
         <div class="symbol">⚙️</div>
         <h3>إعدادات التطبيق</h3>
@@ -237,6 +243,44 @@ footer{text-align:center;padding:25px;color:#777}
     <button class="secondary" onclick="goHome()">⬅ الرئيسية</button>
     <h2>📋 الحضور والغياب</h2>
     <p>فضاء متابعة الحضور والغياب.</p>
+  </div>
+
+  <!-- إدارة حسابات القادة -->
+  <div id="leaderAccountsSection" class="section panel">
+    <button class="secondary" onclick="goHome()">⬅ الرئيسية</button>
+    <h2>🔐 إدارة حسابات القادة</h2>
+    <p class="status">هذه الصفحة متاحة لرئيس المقاطعة فقط.</p>
+    <div class="panel" style="background:#fff8f1">
+      <h3>إنشاء حساب قائد</h3>
+      <label>الاسم الكامل</label>
+      <input id="leaderFullName" placeholder="الاسم واللقب" autocomplete="name">
+      <label>اسم المستخدم (بالأحرف الإنجليزية)</label>
+      <input id="leaderUsername" placeholder="مثال: ahmed_scout" autocomplete="off" dir="ltr">
+      <label>كلمة المرور (8 أحرف على الأقل)</label>
+      <input id="leaderPassword" type="password" placeholder="كلمة مرور أولية" autocomplete="new-password">
+      <label>نوع الحساب</label>
+      <select id="leaderRole" onchange="toggleLeaderUnit()">
+        <option value="group_leader">قائد فوج</option>
+        <option value="unit_leader">قائد وحدة</option>
+      </select>
+      <label>الفوج</label>
+      <select id="leaderGroup" onchange="loadUnitsForSelectedGroup()">
+        <option value="">جارٍ تحميل الأفواج...</option>
+      </select>
+      <div id="unitPicker" class="hidden">
+        <label>الوحدة</label>
+        <select id="leaderUnit"><option value="">اختر الوحدة</option></select>
+      </div>
+      <button id="createLeaderButton" onclick="createLeaderAccount()">إنشاء الحساب</button>
+      <p id="createLeaderMessage" class="status" aria-live="polite"></p>
+    </div>
+    <div class="panel">
+      <div class="topbar">
+        <h3>حسابات القادة</h3>
+        <button class="secondary" onclick="loadLeaderManagementData()">تحديث القائمة</button>
+      </div>
+      <div id="leadersList"><p class="status">لم يتم تحميل القائمة بعد.</p></div>
+    </div>
   </div>
 
   <!-- الإعدادات -->
@@ -318,8 +362,21 @@ let settings = {...defaults};
 // =====================================
 
 
+async function configureLeaderAccess() {
+  const card = document.getElementById("leaderAccountsCard");
+  card.classList.add("hidden");
+  try {
+    // list_data is restricted server-side to district_leader.
+    await callLeaderFunction({ action: "list_data" });
+    card.classList.remove("hidden");
+  } catch (error) {
+    console.log("إدارة الحسابات غير متاحة لهذا الدور:", error.message);
+  }
+}
+
 async function loginUser() {
-  const email = document.getElementById("loginEmail").value.trim();
+  const loginValue = document.getElementById("loginEmail").value.trim().toLowerCase();
+  const email = loginValue.includes("@") ? loginValue : `${loginValue}@kachaf.local`;
   const password = document.getElementById("loginPassword").value;
   const message = document.getElementById("loginMessage");
   const button = document.querySelector("#loginBox button");
@@ -354,6 +411,7 @@ document.getElementById("appContent").classList.remove("hidden");
 
 loadSettings();
 renderGroups();
+await configureLeaderAccess();
 
   } catch (error) {
     console.error("Login error:", error);
@@ -407,6 +465,141 @@ async function testAccountFunction() {
 
 
 // =====================================
+// إدارة حسابات قادة الأفواج والوحدات
+// =====================================
+
+let leaderGroups = [];
+let leaderUnits = [];
+
+async function callLeaderFunction(payload) {
+  const { data, error } = await supabaseClient.functions.invoke(
+    "manage-leader-accounts",
+    { body: payload }
+  );
+  if (error) {
+    let detail = error.message;
+    if (error.context) {
+      try {
+        const body = await error.context.json();
+        detail += " - " + (body.error || JSON.stringify(body));
+      } catch {}
+    }
+    throw new Error(detail);
+  }
+  if (data?.error) throw new Error(data.error);
+  return data;
+}
+
+async function openLeaderAccounts() {
+  showSection("leaderAccountsSection");
+  await loadLeaderManagementData();
+}
+
+async function loadLeaderManagementData() {
+  const list = document.getElementById("leadersList");
+  list.textContent = "جارٍ تحميل البيانات...";
+  try {
+    const data = await callLeaderFunction({ action: "list_data" });
+    leaderGroups = Array.isArray(data.groups) ? data.groups : [];
+    leaderUnits = Array.isArray(data.units) ? data.units : [];
+    const leaders = Array.isArray(data.leaders) ? data.leaders : [];
+
+    const groupSelect = document.getElementById("leaderGroup");
+    groupSelect.replaceChildren(new Option("اختر الفوج", ""));
+    leaderGroups.forEach(group => groupSelect.add(new Option(group.name, group.id)));
+    await loadUnitsForSelectedGroup();
+
+    list.replaceChildren();
+    if (!leaders.length) {
+      list.textContent = "لا توجد حسابات قادة مضافة حتى الآن.";
+      return;
+    }
+    leaders.forEach(leader => {
+      const row = document.createElement("div");
+      row.className = "group-item";
+      const info = document.createElement("div");
+      const title = document.createElement("strong");
+      title.textContent = leader.full_name || leader.username || "قائد";
+      const meta = document.createElement("div");
+      meta.className = "status";
+      const group = leaderGroups.find(x => x.id === leader.group_id);
+      const unit = leaderUnits.find(x => x.id === leader.unit_id);
+      meta.textContent = `${leader.role === "group_leader" ? "قائد فوج" : "قائد وحدة"} · ${group?.name || "فوج غير محدد"}${unit ? " · " + unit.name : ""} · ${leader.active ? "نشط" : "معطل"} · @${leader.username || ""}`;
+      info.append(title, meta);
+      const reset = document.createElement("button");
+      reset.className = "secondary";
+      reset.textContent = "إعادة تعيين كلمة المرور";
+      reset.onclick = () => resetLeaderPassword(leader.user_id, leader.full_name || leader.username);
+      row.append(info, reset);
+      list.append(row);
+    });
+  } catch (error) {
+    list.textContent = "تعذر تحميل البيانات: " + error.message;
+  }
+}
+
+function toggleLeaderUnit() {
+  const isUnit = document.getElementById("leaderRole").value === "unit_leader";
+  document.getElementById("unitPicker").classList.toggle("hidden", !isUnit);
+  if (!isUnit) document.getElementById("leaderUnit").value = "";
+}
+
+async function loadUnitsForSelectedGroup() {
+  const groupId = document.getElementById("leaderGroup").value;
+  const select = document.getElementById("leaderUnit");
+  select.replaceChildren(new Option("اختر الوحدة", ""));
+  leaderUnits.filter(unit => unit.group_id === groupId)
+    .forEach(unit => select.add(new Option(`${unit.name}${unit.stage ? " — " + unit.stage : ""}`, unit.id)));
+}
+
+async function createLeaderAccount() {
+  const message = document.getElementById("createLeaderMessage");
+  const button = document.getElementById("createLeaderButton");
+  const full_name = document.getElementById("leaderFullName").value.trim();
+  const username = document.getElementById("leaderUsername").value.trim().toLowerCase();
+  const password = document.getElementById("leaderPassword").value;
+  const role = document.getElementById("leaderRole").value;
+  const group_id = document.getElementById("leaderGroup").value;
+  const unit_id = role === "unit_leader" ? document.getElementById("leaderUnit").value : null;
+
+  if (!full_name || !username || !password || !group_id || (role === "unit_leader" && !unit_id)) {
+    message.textContent = "يرجى ملء جميع الحقول المطلوبة واختيار الفوج والوحدة عند الحاجة.";
+    return;
+  }
+  button.disabled = true;
+  message.textContent = "جارٍ إنشاء الحساب...";
+  try {
+    const result = await callLeaderFunction({
+      action: "create", full_name, username, password, role, group_id, unit_id
+    });
+    message.textContent = result.message || "تم إنشاء الحساب بنجاح.";
+    document.getElementById("leaderFullName").value = "";
+    document.getElementById("leaderUsername").value = "";
+    document.getElementById("leaderPassword").value = "";
+    await loadLeaderManagementData();
+  } catch (error) {
+    message.textContent = "فشل إنشاء الحساب: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function resetLeaderPassword(userId, leaderName) {
+  const new_password = prompt(`أدخل كلمة المرور الجديدة للقائد: ${leaderName} (8 أحرف على الأقل)`);
+  if (new_password === null) return;
+  if (new_password.length < 8) {
+    alert("كلمة المرور يجب أن تكون 8 أحرف على الأقل.");
+    return;
+  }
+  try {
+    const result = await callLeaderFunction({ action: "reset_password", user_id: userId, new_password });
+    alert(result.message || "تم تغيير كلمة المرور بنجاح.");
+  } catch (error) {
+    alert("تعذر تغيير كلمة المرور: " + error.message);
+  }
+}
+
+// =====================================
 // 4. التحقق من الجلسة
 // =====================================
 
@@ -423,6 +616,7 @@ async function checkLogin() {
 
   loadSettings();
   renderGroups();
+  await configureLeaderAccess();
 }
 
 // =====================================
@@ -446,6 +640,7 @@ async function logoutUser() {
     return;
   }
 
+  document.getElementById("leaderAccountsCard").classList.add("hidden");
   showLogin();
 }
 
