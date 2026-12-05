@@ -139,7 +139,12 @@ footer{text-align:center;padding:25px;color:#777}
       <h2>مرحباً بك في تطبيق كشّاف</h2>
       <p id="descriptionText">
         المنصة الرقمية لتسيير وتنظيم النشاط الكشفي.
-      </p>
+      </p> 
+      <button onclick="testAccountFunction()">
+اختبار الاتصال بإدارة الحسابات
+</button>
+
+<p id="functionTestMessage"></p>
     </div>
 
     <div class="grid">
@@ -359,7 +364,7 @@ renderGroups();
   }
 }
 async function testAccountFunction() {
-  const message = document.getElementById("loginMessage");
+  const message = document.getElementById("functionTestMessage");
 
   message.textContent = "جارٍ اختبار الاتصال...";
 
