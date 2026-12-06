@@ -1116,36 +1116,89 @@ async function renderScoutUnits(groupId) {
     
 const actions = document.createElement("div");
 
-// رئيس المقاطعة وقائد الفوج فقط
-if (
-  currentProfile &&
-  (
-    currentProfile.role === "district_leader" ||
-    currentProfile.role === "group_leader"
-  )
-) {
-  const editButton = document.createElement("button");
-  editButton.textContent = "تعديل";
-  editButton.className = "secondary";
-  editButton.onclick = () => editScoutUnit(unit);
+actions.style.display = "flex";
+actions.style.gap = "5px";
 
-  const deleteButton = document.createElement("button");
-  deleteButton.textContent = "حذف";
-  deleteButton.className = "danger";
-  deleteButton.onclick = () => deleteScoutUnit(unit.id);
+// زر التعديل
+const editButton = document.createElement("button");
+editButton.textContent = "✏️ تعديل";
+editButton.className = "secondary";
 
-  actions.append(editButton, deleteButton);
-}
+editButton.onclick = () => editScoutUnit(unit);
 
+// زر الحذف
+const deleteButton = document.createElement("button");
+deleteButton.textContent = "🗑️ حذف";
+deleteButton.className = "danger";
+
+deleteButton.onclick = () => deleteScoutUnit(unit.id);
+
+// إضافة الأزرار
+actions.append(editButton, deleteButton);
+
+// تجميع بيانات الوحدة
 item.append(info, actions);
+
+// عرض الوحدة
 list.append(item);
 
-
-   
   });
 }
+async function editScoutUnit(unit) {
+  const newName = prompt("اسم الوحدة الجديد:", unit.name);
+  if (newName === null) return;
 
+  if (!newName.trim()) {
+    alert("اسم الوحدة مطلوب");
+    return;
+  }
 
+  const newStage = prompt(
+    "اختر المرحلة:\n" + scoutStages.join("\n"),
+    unit.stage
+  );
+
+  if (newStage === null) return;
+
+  if (!scoutStages.includes(newStage)) {
+    alert("المرحلة غير صحيحة");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("scout_units")
+    .update({
+      name: newName.trim(),
+      stage: newStage
+    })
+    .eq("id", unit.id)
+    .eq("group_id", selectedGroupId);
+
+  if (error) {
+    alert("تعذر التعديل: " + error.message);
+    return;
+  }
+
+  alert("تم تعديل الوحدة بنجاح ⚜️");
+  await renderScoutUnits(selectedGroupId);
+}
+  async function deleteScoutUnit(unitId) {
+  if (!confirm("هل تريد حذف هذه الوحدة؟")) return;
+
+  const { error } = await supabaseClient
+    .from("scout_units")
+    .delete()
+    .eq("id", unitId)
+    .eq("group_id", selectedGroupId);
+
+  if (error) {
+    alert("تعذر الحذف: " + error.message);
+    return;
+  }
+
+  alert("تم حذف الوحدة بنجاح");
+  await renderScoutUnits(selectedGroupId);
+  }
 // =====================================
 // إضافة وحدة جديدة
 // =====================================
