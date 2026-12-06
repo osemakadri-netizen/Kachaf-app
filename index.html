@@ -36,11 +36,34 @@ footer{text-align:center;padding:25px;color:#777}
 .topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
 .status{font-size:13px;color:#777}
 hr{border:0;border-top:1px solid #eee;margin:20px 0}
+#loadingScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+#loadingScreen.hidden {
+  display: none;
+}
+
+#loadingScreen .symbol {
+  font-size: 45px;
+  margin-bottom: 10px;
+}
 </style>
 </head>
 
 <body>
-
+<div id="loadingScreen">
+  <div class="symbol">⚜️</div>
+  <h2>كشّاف</h2>
+  <p>جارٍ التحقق من الجلسة...</p>
+</div>
 <!-- تسجيل الدخول -->
 <div id="loginBox" class="panel login">
   <div style="font-size:45px">⚜️</div>
