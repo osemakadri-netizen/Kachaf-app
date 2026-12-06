@@ -225,10 +225,303 @@ function updateMemberStagePreview(){const date=document.getElementById("newMembe
 async function configureMemberCreation(){const panel=document.getElementById("memberCreatePanel"),select=document.getElementById("newMemberGroup"),message=document.getElementById("createMemberMessage");panel.classList.toggle("hidden",!["district_leader","group_leader"].includes(window.currentRole));if(!["district_leader","group_leader"].includes(window.currentRole))return;select.replaceChildren(new Option("جارٍ تحميل الأفواج...",""));try{let groups=[];if(window.currentRole==="district_leader"){groups=await getGroups();}else{if(!window.currentGroupId)throw new Error("حساب قائد الفوج غير مرتبط بفوج.");const {data,error}=await supabaseClient.from("scout_groups").select("id,name").eq("id",window.currentGroupId).single();if(error)throw error;groups=data?[data]:[];}select.replaceChildren(new Option("اختر الفوج",""));groups.forEach(g=>select.add(new Option(g.name,g.id)));if(window.currentRole==="group_leader"){select.value=window.currentGroupId;select.disabled=true;}else{select.disabled=false;}if(!groups.length)message.textContent="لا يوجد فوج متاح لهذا الحساب.";}catch(e){select.replaceChildren(new Option("تعذر تحميل الأفواج",""));message.textContent=e.message;}}
 async function createScoutMember(){if(!["district_leader","group_leader"].includes(window.currentRole)){alert("إضافة الأعضاء غير متاحة لهذا الحساب.");return;}const full_name=document.getElementById("newMemberName").value.trim(),birth_date=document.getElementById("newMemberBirth").value,gender=document.getElementById("newMemberGender").value,group_id=document.getElementById("newMemberGroup").value,message=document.getElementById("createMemberMessage"),button=document.getElementById("createMemberButton");if(!full_name||!birth_date||!gender||!group_id){message.textContent="يرجى ملء الاسم وتاريخ الميلاد والجنس واختيار الفوج.";return;}const age=ageOnDate(birth_date),stage=stageForMember(age,gender);if(!stage){message.textContent="عمر العضو يجب أن يكون بين 7 و22 سنة.";return;}if(window.currentRole==="group_leader"&&group_id!==window.currentGroupId){message.textContent="يمكنك إضافة أعضاء فوجك فقط.";return;}button.disabled=true;message.textContent=`جارٍ إضافة العضو وإسناده إلى مرحلة ${stage}...`;try{const result=await callLeaderFunction({action:"create_scout",full_name,birth_date,gender,group_id});message.textContent=`${result.message||"تمت إضافة العضو بنجاح."} المرحلة: ${result.stage||stage} — الوحدة أُسندت تلقائياً.`;document.getElementById("newMemberName").value="";document.getElementById("newMemberBirth").value="";document.getElementById("newMemberGender").value="";updateMemberStagePreview();await loadMemberCards();}catch(e){message.textContent="تعذرت إضافة العضو: "+e.message;}finally{button.disabled=false;}}
 let memberCardCache=[],attendanceScanner=null,lastScannedCode="",lastScannedAt=0;
-async function loadMemberCards(){const box=document.getElementById("membersList"),msg=document.getElementById("membersMessage");box.replaceChildren();msg.textContent="جارٍ تحميل الأعضاء...";try{const {data,error}=await supabaseClient.from("scout_profiles").select("user_id,full_name,role,group_id,unit_id,active").eq("active",true).eq("role","scout").order("full_name");if(error)throw error;memberCardCache=data||[];if(!memberCardCache.length){msg.textContent="لا يوجد أعضاء ظاهرون لحسابك حالياً. تحقق من صلاحيات القراءة وإضافة الأعضاء.";return;}const groupIds=[...new Set(memberCardCache.map(x=>x.group_id).filter(Boolean))];let groupMap={};if(groupIds.length){const {data:groups,error:groupError}=await supabaseClient.from("scout_groups").select("id,name").in("id",groupIds);if(!groupError)(groups||[]).forEach(g=>groupMap[g.id]=g.name);}memberCardCache.forEach((member,index)=>{const card=document.createElement("div");card.className="member-card";card.dataset.name=(member.full_name||"").toLowerCase();const title=document.createElement("strong");title.textContent=member.full_name||"عضو كشفي";const group=document.createElement("p");group.className="status";group.textContent="الفوج الأصلي: "+(groupMap[member.group_id]||"غير محدد");const qr=document.createElement("div");qr.className="qr-box";qr.id="memberQr_"+index;const code=document.createElement("small");code.className="status";code.textContent="رمز العضوية الشخصي";const print=document.createElement("button");print.textContent="🖨️ طباعة البطاقة";print.onclick=()=>printMemberCard(card,member.full_name||"عضو كشفي");card.append(title,group,qr,code,print);box.append(card);if(window.QRCode)new QRCode(qr,{text:member.user_id,width:128,height:128,correctLevel:QRCode.CorrectLevel.M});else qr.textContent="تعذر تحميل مولّد QR؛ تحقق من اتصال الإنترنت.";});msg.textContent=`تم تحميل ${memberCardCache.length} عضو.`;filterMemberCards();}catch(e){msg.textContent="تعذر تحميل الأعضاء: "+e.message;}}
-function filterMemberCards(){const term=(document.getElementById("memberSearch")?.value||"").trim().toLowerCase();document.querySelectorAll("#membersList .member-card").forEach(card=>card.classList.toggle("hidden",!!term&&!card.dataset.name.includes(term)));}
-function printMemberCard(card,memberName){card.classList.add("print-card");const previous=document.title;document.title="بطاقة العضو - "+memberName;window.print();document.title=previous;setTimeout(()=>card.classList.remove("print-card"),800);}
-async function startAttendanceScanner(){const msg=document.getElementById("scanMessage");if(!["district_leader","group_leader","unit_leader"].includes(window.currentRole)){msg.textContent="هذه الخاصية متاحة للقادة فقط.";return;}if(!window.Html5Qrcode){msg.textContent="تعذر تحميل قارئ QR. تحقق من اتصال الإنترنت.";return;}try{if(!attendanceScanner)attendanceScanner=new Html5Qrcode("qr-reader");const cameras=await Html5Qrcode.getCameras();if(!cameras||!cameras.length)throw new Error("لم يتم العثور على كاميرا.");const camera=cameras.find(c=>/back|rear|environment/i.test(c.label))||cameras[0];msg.textContent="وجّه الكاميرا نحو الرمز الشخصي للعضو...";await attendanceScanner.start(camera.id,{fps:10,qrbox:{width:230,height:230}},decodedText=>handleScannedMember(decodedText),()=>{});document.getElementById("startScannerButton").disabled=true;}catch(e){msg.textContent="تعذر تشغيل الكاميرا: "+e.message+" — اسمح للمتصفح باستعمال الكاميرا وافتح الموقع عبر HTTPS.";}}
+
+// =====================================
+// بطاقات الأعضاء - حجم ID
+// =====================================
+
+let memberCardCache = [];
+
+async function loadMemberCards() {
+
+  const box = document.getElementById("membersList");
+  const msg = document.getElementById("membersMessage");
+
+  box.replaceChildren();
+  msg.textContent = "جارٍ تحميل الأعضاء...";
+
+  try {
+
+    const { data, error } = await supabaseClient
+      .from("scout_profiles")
+      .select(`
+        user_id,
+        full_name,
+        role,
+        group_id,
+        unit_id,
+        active
+      `)
+      .eq("active", true)
+      .eq("role", "scout")
+      .order("full_name");
+
+    if (error) throw error;
+
+    memberCardCache = data || [];
+
+    if (!memberCardCache.length) {
+      msg.textContent = "لا يوجد أعضاء مسجلون.";
+      return;
+    }
+
+    const groupIds = [
+      ...new Set(
+        memberCardCache
+          .map(m => m.group_id)
+          .filter(Boolean)
+      )
+    ];
+
+    const unitIds = [
+      ...new Set(
+        memberCardCache
+          .map(m => m.unit_id)
+          .filter(Boolean)
+      )
+    ];
+
+    let groupMap = {};
+    let unitMap = {};
+
+    if (groupIds.length) {
+
+      const { data: groups, error: groupError } =
+        await supabaseClient
+          .from("scout_groups")
+          .select("id,name")
+          .in("id", groupIds);
+
+      if (groupError) throw groupError;
+
+      (groups || []).forEach(g => {
+        groupMap[g.id] = g.name;
+      });
+    }
+
+    if (unitIds.length) {
+
+      const { data: units, error: unitError } =
+        await supabaseClient
+          .from("scout_units")
+          .select("id,name,stage")
+          .in("id", unitIds);
+
+      if (unitError) throw unitError;
+
+      (units || []).forEach(u => {
+        unitMap[u.id] = u;
+      });
+    }
+
+    memberCardCache.forEach(member => {
+
+      const card = document.createElement("div");
+      card.className = "member-card";
+
+      card.dataset.name =
+        (member.full_name || "").toLowerCase();
+
+      const title = document.createElement("strong");
+      title.textContent = member.full_name;
+
+      const group = document.createElement("p");
+      group.className = "status";
+      group.textContent =
+        groupMap[member.group_id] || "فوج غير محدد";
+
+      const qr = document.createElement("div");
+      qr.className = "qr-box";
+
+      const printButton = document.createElement("button");
+      printButton.textContent = "🖨️ طباعة بطاقة ID";
+
+      printButton.onclick = () => {
+
+        printMemberCard(
+          member,
+          groupMap[member.group_id] || "غير محدد",
+          unitMap[member.unit_id]
+        );
+
+      };
+
+      card.append(title, group, qr, printButton);
+
+      box.append(card);
+
+      if (window.QRCode) {
+
+        new QRCode(qr, {
+          text: member.user_id,
+          width: 128,
+          height: 128,
+          correctLevel: QRCode.CorrectLevel.H
+        });
+
+      }
+
+    });
+
+    msg.textContent =
+      `تم تحميل ${memberCardCache.length} عضو بنجاح.`;
+
+    filterMemberCards();
+
+  } catch (error) {
+
+    msg.textContent =
+      "تعذر تحميل الأعضاء: " + error.message;
+
+  }
+}
+
+// البحث عن عضو
+function filterMemberCards() {
+
+  const term = (
+    document.getElementById("memberSearch")?.value || ""
+  ).trim().toLowerCase();
+
+  document.querySelectorAll(
+    "#membersList .member-card"
+  ).forEach(card => {
+
+    card.classList.toggle(
+      "hidden",
+      !card.dataset.name.includes(term)
+    );
+
+  });
+}
+
+// إنشاء وطباعة بطاقة ID
+function printMemberCard(member, groupName, unit) {
+
+  if (!window.QRCode) {
+    alert("مكتبة QR غير متاحة.");
+    return;
+  }
+
+  const printArea = document.createElement("div");
+
+  printArea.className = "print-card";
+
+  const card = document.createElement("div");
+  card.className = "id-card";
+
+  const header = document.createElement("div");
+  header.className = "id-header";
+
+  header.innerHTML = `
+    <span class="logo">⚜️</span>
+    <span>الكشافة الإسلامية الجزائرية</span>
+  `;
+
+  const body = document.createElement("div");
+  body.className = "id-body";
+
+  const info = document.createElement("div");
+  info.className = "id-info";
+
+  const label = document.createElement("div");
+  label.className = "id-label";
+  label.textContent = "بطاقة العضوية الكشفية";
+
+  const name = document.createElement("div");
+  name.className = "id-name";
+  name.textContent = member.full_name || "عضو كشفي";
+
+  const group = document.createElement("div");
+  group.className = "id-field";
+  group.innerHTML = "<strong>الفوج:</strong> ";
+
+  const groupText = document.createElement("span");
+  groupText.textContent = groupName;
+
+  group.append(groupText);
+
+  const unitField = document.createElement("div");
+  unitField.className = "id-field";
+
+  const unitLabel = document.createElement("strong");
+  unitLabel.textContent = "الوحدة: ";
+
+  const unitText = document.createElement("span");
+  unitText.textContent = unit?.name || "غير محددة";
+
+  unitField.append(unitLabel, unitText);
+
+  const stageField = document.createElement("div");
+  stageField.className = "id-field";
+
+  const stageLabel = document.createElement("strong");
+  stageLabel.textContent = "المرحلة: ";
+
+  const stageText = document.createElement("span");
+  stageText.textContent = unit?.stage || "غير محددة";
+
+  stageField.append(stageLabel, stageText);
+
+  info.append(
+    label,
+    name,
+    group,
+    unitField,
+    stageField
+  );
+
+  const qr = document.createElement("div");
+  qr.className = "id-qr";
+
+  body.append(info, qr);
+
+  const footer = document.createElement("div");
+  footer.className = "id-footer";
+  footer.textContent =
+    "مقاطعة سيدي عيسى — بطاقة عضوية شخصية";
+
+  card.append(header, body, footer);
+  printArea.append(card);
+
+  document.body.append(printArea);
+
+  new QRCode(qr, {
+    text: member.user_id,
+    width: 150,
+    height: 150,
+    correctLevel: QRCode.CorrectLevel.H
+  });
+
+  const previousTitle = document.title;
+
+  document.title =
+    "بطاقة العضوية - " + member.full_name;
+
+  const cleanup = () => {
+
+    printArea.remove();
+    document.title = previousTitle;
+
+    window.removeEventListener("afterprint", cleanup);
+
+  };
+
+  window.addEventListener("afterprint", cleanup);
+
+  setTimeout(() => {
+    window.print();
+  }, 400);
+
+  setTimeout(() => {
+    if (document.body.contains(printArea)) {
+      cleanup();
+    }
+  }, 60000);
+
+}
+
+  async function startAttendanceScanner(){const msg=document.getElementById("scanMessage");if(!["district_leader","group_leader","unit_leader"].includes(window.currentRole)){msg.textContent="هذه الخاصية متاحة للقادة فقط.";return;}if(!window.Html5Qrcode){msg.textContent="تعذر تحميل قارئ QR. تحقق من اتصال الإنترنت.";return;}try{if(!attendanceScanner)attendanceScanner=new Html5Qrcode("qr-reader");const cameras=await Html5Qrcode.getCameras();if(!cameras||!cameras.length)throw new Error("لم يتم العثور على كاميرا.");const camera=cameras.find(c=>/back|rear|environment/i.test(c.label))||cameras[0];msg.textContent="وجّه الكاميرا نحو الرمز الشخصي للعضو...";await attendanceScanner.start(camera.id,{fps:10,qrbox:{width:230,height:230}},decodedText=>handleScannedMember(decodedText),()=>{});document.getElementById("startScannerButton").disabled=true;}catch(e){msg.textContent="تعذر تشغيل الكاميرا: "+e.message+" — اسمح للمتصفح باستعمال الكاميرا وافتح الموقع عبر HTTPS.";}}
 async function stopAttendanceScanner(){const button=document.getElementById("startScannerButton");try{if(attendanceScanner&&attendanceScanner.isScanning)await attendanceScanner.stop();}catch(e){console.warn(e);}button.disabled=false;}
 async function handleScannedMember(rawValue){const code=String(rawValue||"").trim(),now=Date.now();if(!code||(code===lastScannedCode&&now-lastScannedAt<4000))return;lastScannedCode=code;lastScannedAt=now;const msg=document.getElementById("scanMessage");msg.textContent="تمت قراءة الرمز، جارٍ تسجيل الحضور...";try{const {data,error}=await supabaseClient.rpc("record_scout_attendance_by_qr",{p_member_id:code});if(error)throw error;const result=Array.isArray(data)?data[0]:data;if(!result||result.ok!==true)throw new Error(result?.message||"لم يتم تسجيل الحضور.");msg.textContent=result.already_recorded?`ℹ️ ${result.member_name}: مسجل حاضر مسبقاً اليوم في فوج ${result.group_name}.`:`✅ تم تسجيل حضور ${result.member_name} في فوجِه الأصلي: ${result.group_name}.`;await loadTodayAttendance();if(navigator.vibrate)navigator.vibrate(120);}catch(e){msg.textContent="❌ لم يتم تسجيل الحضور: "+e.message;}}
 async function loadTodayAttendance(){const box=document.getElementById("todayAttendanceList");if(!box)return;box.textContent="جارٍ تحميل سجل اليوم...";const today=new Date().toLocaleDateString("en-CA");try{const {data,error}=await supabaseClient.from("scout_attendance").select("member_id,attended_on,status,scout_profiles!scout_attendance_member_id_fkey(full_name,group_id)").eq("attended_on",today).eq("status","present").order("created_at",{ascending:false});if(error)throw error;box.replaceChildren();if(!data||!data.length){box.textContent="لا توجد تسجيلات حضور ظاهرة لهذا اليوم.";return;}data.forEach(row=>{const item=document.createElement("div");item.className="group-item";const profile=row.scout_profiles||{};item.textContent=`✅ ${profile.full_name||"عضو"} — ${row.attended_on}`;box.append(item);});}catch(e){box.textContent="تعذر تحميل سجل الحضور: "+e.message;}}
