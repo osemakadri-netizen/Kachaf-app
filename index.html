@@ -399,6 +399,7 @@ async function loginUser() {
 let currentProfile = null;
 window.currentRole = null;
 
+
 async function loginUser() {
   const loginValue = document.getElementById("loginEmail").value.trim().toLowerCase();
   const password = document.getElementById("loginPassword").value;
@@ -406,7 +407,7 @@ async function loginUser() {
   const button = document.getElementById("loginButton");
 
   if (!loginValue || !password) {
-    message.textContent = "يرجى إدخال اسم المستخدم وكلمة المرور";
+    message.textContent = "يرجى إدخال بيانات الدخول";
     return;
   }
 
@@ -418,7 +419,6 @@ async function loginUser() {
   message.textContent = "جارٍ تسجيل الدخول...";
 
   try {
-    // تسجيل الدخول
     const { data, error } =
       await supabaseClient.auth.signInWithPassword({
         email,
@@ -427,51 +427,22 @@ async function loginUser() {
 
     if (error) throw error;
 
-    // جلب بيانات المستخدم
-    const { data: profile, error: profileError } =
-      await supabaseClient
-        .from("scout_profiles")
-        .select("user_id, full_name, username, role, group_id, unit_id, active")
-        .eq("user_id", data.user.id)
-        .single();
+    await loadCurrentProfile();
 
-    if (profileError || !profile) {
-      await supabaseClient.auth.signOut();
-      throw new Error("لم يتم العثور على ملف المستخدم");
-    }
-
-    // التحقق من حالة الحساب
-    if (profile.active !== true) {
-      await supabaseClient.auth.signOut();
-      throw new Error("هذا الحساب معطل، يرجى مراجعة رئيس المقاطعة");
-    }
-
-    // حفظ بيانات المستخدم الحالي
-    currentProfile = profile;
-    window.currentRole = profile.role;
-
-    // عرض التطبيق
     document.getElementById("loginBox").classList.add("hidden");
     document.getElementById("appContent").classList.remove("hidden");
 
-    document.getElementById("welcomeText").textContent =
-      "مرحباً " + profile.full_name;
-
-    // تحميل بيانات التطبيق
     loadSettings();
     await renderGroups();
 
-    // إدارة حسابات القادة لرئيس المقاطعة فقط
-    if (profile.role === "district_leader") {
+    if (window.currentRole === "district_leader") {
       await configureLeaderAccess();
     }
 
     message.textContent = "تم تسجيل الدخول بنجاح ⚜️";
 
   } catch (error) {
-    console.error("Login error:", error);
     message.textContent = "تعذر تسجيل الدخول: " + error.message;
-
   } finally {
     button.disabled = false;
   }
@@ -691,9 +662,20 @@ async function loadUserProfile() {
   document.getElementById("welcomeText").textContent =
     "مرحباً " + profile.full_name;
 }
+
 async function checkLogin() {
   try {
-    await loadUserProfile();
+    const { data, error } =
+      await supabaseClient.auth.getSession();
+
+    if (error) throw error;
+
+    if (!data.session) {
+      showLogin();
+      return;
+    }
+
+    await loadCurrentProfile();
 
     document.getElementById("loginBox").classList.add("hidden");
     document.getElementById("appContent").classList.remove("hidden");
@@ -702,16 +684,15 @@ async function checkLogin() {
     await renderGroups();
 
     if (window.currentRole === "district_leader") {
-      document.getElementById("leaderAccountsCard")
-        ?.classList.remove("hidden");
+      await configureLeaderAccess();
     }
 
   } catch (error) {
-    console.error(error);
-    await supabaseClient.auth.signOut();
+    console.error("Session error:", error);
     showLogin();
   }
 }
+
 
   document.getElementById("loginBox").classList.add("hidden");
   document.getElementById("appContent").classList.remove("hidden");
@@ -1323,17 +1304,12 @@ async function deleteScoutUnit(unitId) {
 // 13. بدء التطبيق
 // =====================================
 
+
 document.addEventListener("DOMContentLoaded", async function() {
   loadSettings();
-
-  const {data, error} = await supabaseClient.auth.getSession();
-
-  if (error || !data.session) {
-    showLogin();
-  } else {
-    await checkLogin();
-  }
+  await checkLogin();
 });
+
 
 </script>
 </body>
