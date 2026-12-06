@@ -426,7 +426,11 @@ async function loginUser() {
 document.getElementById("appContent").classList.remove("hidden");
 
 loadSettings();
-renderGroups();
+
+await loadCurrentProfile();
+
+await renderGroups();
+
 await configureLeaderAccess();
 
   } catch (error) {
