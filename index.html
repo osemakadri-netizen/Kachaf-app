@@ -185,7 +185,14 @@
 <script>
 const SUPABASE_URL="https://ehwsotvvhyidrojvvbxj.supabase.co";
 const SUPABASE_KEY="sb_publishable_iGrYkj93rIeEw4_OIopHgA_6KvvNS5H";
-const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const supabaseClient=window.supabase?.createClient
+  ? window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}})
+  : null;
+function withTimeout(promise,ms,label="انتهت مهلة الاتصال"){
+  let timer;
+  return Promise.race([promise,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label)),ms);})])
+    .finally(()=>clearTimeout(timer));
+}
 const defaults={title:"كشّاف",organization:"الكشافة الإسلامية الجزائرية",district:"مقاطعة سيدي عيسى",welcome:"مرحباً بك في فضاء المقاطعة الكشفية",description:"المنصة الرقمية لتسيير وتنظيم النشاط الكشفي."};
 let settings={...defaults},currentUser=null,currentProfile=null,selectedGroupId=null,leaderGroups=[],leaderUnits=[];
 window.currentRole=null;window.currentGroupId=null;window.currentUnitId=null;
@@ -194,7 +201,24 @@ function showLogin(){document.getElementById("loginBox").classList.remove("hidde
 async function loadCurrentProfile(){const {data:{user},error:authError}=await supabaseClient.auth.getUser();if(authError||!user)throw new Error("تعذر التحقق من المستخدم");currentUser=user;const {data,error}=await supabaseClient.from("scout_profiles").select("user_id,full_name,username,role,group_id,unit_id,active").eq("user_id",user.id).single();if(error)throw new Error("تعذر تحميل ملف المستخدم: "+error.message);if(!data||data.active!==true)throw new Error("الحساب غير نشط أو لا يملك ملفاً صالحاً");currentProfile=data;window.currentRole=data.role;window.currentGroupId=data.group_id;window.currentUnitId=data.unit_id;document.getElementById("welcomeText").textContent="مرحباً "+(data.full_name||"");return data;}
 async function openApplication(){await loadCurrentProfile();document.getElementById("loginBox").classList.add("hidden");document.getElementById("appContent").classList.remove("hidden");showSection("homeSection");loadSettings();await renderGroups();await configureMemberCreation();if(window.currentRole==="district_leader")await configureLeaderAccess();else document.getElementById("leaderAccountsCard").classList.add("hidden");}
 async function loginUser(){const loginValue=document.getElementById("loginEmail").value.trim().toLowerCase(),password=document.getElementById("loginPassword").value,message=document.getElementById("loginMessage"),button=document.getElementById("loginButton");if(!loginValue||!password){message.textContent="يرجى إدخال اسم المستخدم وكلمة المرور";return;}const email=loginValue.includes("@")?loginValue:`${loginValue}@kachaf.local`;button.disabled=true;message.textContent="جارٍ التحقق من بيانات الدخول...";try{const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)throw error;if(!data.user)throw new Error("لم يتم العثور على المستخدم");await openApplication();message.textContent="تم تسجيل الدخول بنجاح ⚜️";document.getElementById("loginPassword").value="";}catch(error){console.error("Login error:",error);await supabaseClient.auth.signOut();currentUser=null;currentProfile=null;window.currentRole=null;window.currentGroupId=null;window.currentUnitId=null;showLogin();message.textContent="تعذر تسجيل الدخول: "+error.message;}finally{button.disabled=false;}}
-async function checkLogin(){const loading=document.getElementById("loadingScreen");try{const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;if(!data.session){showLogin();return;}await openApplication();}catch(error){console.error("Session error:",error);await supabaseClient.auth.signOut();currentUser=null;currentProfile=null;window.currentRole=null;window.currentGroupId=null;window.currentUnitId=null;showLogin();document.getElementById("loginMessage").textContent="يرجى تسجيل الدخول مجدداً: "+error.message;}finally{loading.classList.add("hidden");}}
+async function checkLogin(){
+  const loading=document.getElementById("loadingScreen");
+  const message=document.getElementById("loginMessage");
+  try{
+    if(!supabaseClient) throw new Error("تعذر تحميل مكتبة الاتصال. تحقق من الإنترنت ثم أعد تحميل الصفحة.");
+    const result=await withTimeout(supabaseClient.auth.getSession(),10000,"تأخر الاتصال بخدمة تسجيل الدخول.");
+    if(result.error) throw result.error;
+    if(!result.data?.session){showLogin();return;}
+    await withTimeout(openApplication(),15000,"تأخر تحميل بيانات الحساب. تحقق من اتصال الإنترنت وصلاحيات قاعدة البيانات.");
+  }catch(error){
+    console.error("Session error:",error);
+    currentUser=null;currentProfile=null;window.currentRole=null;window.currentGroupId=null;window.currentUnitId=null;
+    showLogin();
+    if(message) message.textContent="تعذر استعادة الجلسة: "+(error?.message||"خطأ غير معروف")+" يمكنك تسجيل الدخول من جديد.";
+  }finally{
+    loading?.classList.add("hidden");
+  }
+}
 async function logoutUser(){const {error}=await supabaseClient.auth.signOut();if(error){alert("تعذر تسجيل الخروج: "+error.message);return;}currentUser=null;currentProfile=null;window.currentRole=null;window.currentGroupId=null;window.currentUnitId=null;document.getElementById("leaderAccountsCard").classList.add("hidden");document.getElementById("loginEmail").value="";document.getElementById("loginPassword").value="";document.getElementById("loginMessage").textContent="";showLogin();}
 async function configureLeaderAccess(){const card=document.getElementById("leaderAccountsCard");card.classList.add("hidden");if(window.currentRole!=="district_leader")return;try{await callLeaderFunction({action:"list_data"});card.classList.remove("hidden");}catch(error){console.log("إدارة الحسابات غير متاحة:",error.message);}}
 async function testAccountFunction(){const message=document.getElementById("functionTestMessage");message.textContent="جارٍ اختبار الاتصال...";try{const {data,error}=await supabaseClient.functions.invoke("manage-leader-accounts",{body:{action:"check"}});if(error){let details=error.message;if(error.context){try{details+=" - "+JSON.stringify(await error.context.json());}catch{}}message.textContent="فشل الاختبار: "+details;return;}message.textContent=data?.error==="عملية غير معروفة"?"الاتصال ناجح، والتحقق يعمل ⚜️":JSON.stringify(data);}catch(e){message.textContent="خطأ: "+e.message;}}
@@ -524,5 +548,23 @@ async function stopAttendanceScanner(){const button=document.getElementById("sta
 async function handleScannedMember(rawValue){const code=String(rawValue||"").trim(),now=Date.now();if(!code||(code===lastScannedCode&&now-lastScannedAt<4000))return;lastScannedCode=code;lastScannedAt=now;const msg=document.getElementById("scanMessage");msg.textContent="تمت قراءة الرمز، جارٍ تسجيل الحضور...";try{const {data,error}=await supabaseClient.rpc("record_scout_attendance_by_qr",{p_member_id:code});if(error)throw error;const result=Array.isArray(data)?data[0]:data;if(!result||result.ok!==true)throw new Error(result?.message||"لم يتم تسجيل الحضور.");msg.textContent=result.already_recorded?`ℹ️ ${result.member_name}: مسجل حاضر مسبقاً اليوم في فوج ${result.group_name}.`:`✅ تم تسجيل حضور ${result.member_name} في فوجِه الأصلي: ${result.group_name}.`;await loadTodayAttendance();if(navigator.vibrate)navigator.vibrate(120);}catch(e){msg.textContent="❌ لم يتم تسجيل الحضور: "+e.message;}}
 async function loadTodayAttendance(){const box=document.getElementById("todayAttendanceList");if(!box)return;box.textContent="جارٍ تحميل سجل اليوم...";const today=new Date().toLocaleDateString("en-CA");try{const {data,error}=await supabaseClient.from("scout_attendance").select("member_id,attended_on,status,scout_profiles!scout_attendance_member_id_fkey(full_name,group_id)").eq("attended_on",today).eq("status","present").order("created_at",{ascending:false});if(error)throw error;box.replaceChildren();if(!data||!data.length){box.textContent="لا توجد تسجيلات حضور ظاهرة لهذا اليوم.";return;}data.forEach(row=>{const item=document.createElement("div");item.className="group-item";const profile=row.scout_profiles||{};item.textContent=`✅ ${profile.full_name||"عضو"} — ${row.attended_on}`;box.append(item);});}catch(e){box.textContent="تعذر تحميل سجل الحضور: "+e.message;}}
 const originalShowSection=showSection;showSection=function(sectionId){originalShowSection(sectionId);if(sectionId==="membersSection")loadMemberCards();if(sectionId==="attendanceSection")loadTodayAttendance();};
-document.addEventListener("DOMContentLoaded",async()=>{const groupPicker=document.getElementById("leaderGroup");if(groupPicker)groupPicker.addEventListener("change",loadUnitsForSelectedGroup);document.getElementById("newMemberBirth").addEventListener("change",updateMemberStagePreview);document.getElementById("newMemberGender").addEventListener("change",updateMemberStagePreview);document.getElementById("newMemberBirth").max=new Date().toISOString().slice(0,10);loadSettings();await checkLogin();});
+document.addEventListener("DOMContentLoaded",async()=>{
+  const groupPicker=document.getElementById("leaderGroup");
+  if(groupPicker)groupPicker.addEventListener("change",loadUnitsForSelectedGroup);
+  const birth=document.getElementById("newMemberBirth"),gender=document.getElementById("newMemberGender");
+  if(birth){birth.addEventListener("change",updateMemberStagePreview);birth.max=new Date().toISOString().slice(0,10);}
+  if(gender)gender.addEventListener("change",updateMemberStagePreview);
+  loadSettings();
+  await checkLogin();
+});
+// حماية إضافية: لا نترك شاشة البداية ظاهرة إلى ما لا نهاية.
+setTimeout(()=>{
+  const loading=document.getElementById("loadingScreen");
+  if(loading&&!loading.classList.contains("hidden")){
+    loading.classList.add("hidden");
+    showLogin();
+    const msg=document.getElementById("loginMessage");
+    if(msg&&!msg.textContent)msg.textContent="استغرق تحميل التطبيق وقتاً أطول من المعتاد. تحقق من الإنترنت ثم أعد المحاولة.";
+  }
+},20000);
 </script></body></html>
