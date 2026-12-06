@@ -1037,22 +1037,35 @@ async function renderScoutUnits(groupId) {
 
     info.append(name, stage);
 
-    const actions = document.createElement("div");
+    
+const actions = document.createElement("div");
 
-    const editButton = document.createElement("button");
-    editButton.textContent = "تعديل";
-    editButton.className = "secondary";
-    editButton.onclick = () => editScoutUnit(unit);
+// رئيس المقاطعة وقائد الفوج فقط
+if (
+  currentProfile &&
+  (
+    currentProfile.role === "district_leader" ||
+    currentProfile.role === "group_leader"
+  )
+) {
+  const editButton = document.createElement("button");
+  editButton.textContent = "تعديل";
+  editButton.className = "secondary";
+  editButton.onclick = () => editScoutUnit(unit);
 
-    const deleteButton = document.createElement("button");
-    deleteButton.textContent = "حذف";
-    deleteButton.className = "danger";
-    deleteButton.onclick = () => deleteScoutUnit(unit.id);
+  const deleteButton = document.createElement("button");
+  deleteButton.textContent = "حذف";
+  deleteButton.className = "danger";
+  deleteButton.onclick = () => deleteScoutUnit(unit.id);
 
-    actions.append(editButton, deleteButton);
+  actions.append(editButton, deleteButton);
+}
 
-    item.append(info, actions);
-    list.append(item);
+item.append(info, actions);
+list.append(item);
+
+
+   
   });
 }
 
