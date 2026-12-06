@@ -199,15 +199,31 @@ footer{text-align:center;padding:25px;color:#777}
   </div>
 
   <!-- الأفواج -->
-  <div id="groupsSection" class="section panel">
-    <button class="secondary" onclick="goHome()">⬅ الرئيسية</button>
-    <h2>🏕️ إدارة الأفواج الكشفية</h2>
+  
+<div id="groupsSection" class="section panel">
+  <button class="secondary" onclick="goHome()">⬅ الرئيسية</button>
+  <h2>🏕️ إدارة الأفواج الكشفية</h2>
 
+  <div id="groupForm">
+    <h3>إضافة فوج جديد</h3>
     <input id="groupName" placeholder="اسم الفوج">
-    <button onclick="addGroup()">إضافة فوج</button>
+    <input id="groupMunicipality" placeholder="البلدية">
+    <input id="groupLeader" placeholder="اسم قائد الفوج">
 
-    <div id="groupsList"></div>
+    <button onclick="addGroup()">حفظ الفوج</button>
   </div>
+
+  <p id="groupsMessage" class="status"></p>
+  <div id="groupsList"></div>
+
+  <hr>
+
+  <h3>⚜️ الوحدات الكشفية</h3>
+  <div id="unitsArea">
+    <p>اختر فوجاً لعرض وحداته.</p>
+  </div>
+</div>
+
 
   <!-- الأعضاء -->
   <div id="membersSection" class="section panel">
@@ -733,74 +749,163 @@ function resetSettings() {
 // 12. إدارة الأفواج
 // =====================================
 
-function getGroups() {
-  try {
-    return JSON.parse(localStorage.getItem("kachaf_groups")) || [];
-  } catch {
-    return [];
-  }
+let selectedGroupId = null;
+
+async function getGroups() {
+  const { data, error } = await supabaseClient
+    .from("scout_groups")
+    .select("id,name,municipality,leader_name")
+    .order("name");
+
+  if (error) throw error;
+  return data || [];
 }
 
-function addGroup() {
-  const input = document.getElementById("groupName");
-  const name = input.value.trim();
+async function addGroup() {
+  const name = document.getElementById("groupName").value.trim();
+  const municipality = document.getElementById("groupMunicipality").value.trim();
+  const leader = document.getElementById("groupLeader").value.trim();
+  const message = document.getElementById("groupsMessage");
 
   if (!name) {
-    alert("يرجى إدخال اسم الفوج");
+    message.textContent = "يرجى إدخال اسم الفوج";
     return;
   }
 
-  const groups = getGroups();
+  message.textContent = "جارٍ حفظ الفوج...";
 
-  if (groups.includes(name)) {
-    alert("هذا الفوج موجود مسبقاً");
+  const { error } = await supabaseClient
+    .from("scout_groups")
+    .insert({
+      name,
+      municipality: municipality || null,
+      leader_name: leader || null
+    });
+
+  if (error) {
+    message.textContent = "تعذر الحفظ: " + error.message;
     return;
   }
 
-  groups.push(name);
-  localStorage.setItem("kachaf_groups", JSON.stringify(groups));
+  document.getElementById("groupName").value = "";
+  document.getElementById("groupMunicipality").value = "";
+  document.getElementById("groupLeader").value = "";
 
-  input.value = "";
-  renderGroups();
+  message.textContent = "تمت إضافة الفوج بنجاح ⚜️";
+  await renderGroups();
 }
 
-function deleteGroup(name) {
+async function deleteGroup(id) {
   if (!confirm("هل تريد حذف هذا الفوج؟")) return;
 
-  const groups = getGroups().filter(group => group !== name);
+  const { error } = await supabaseClient
+    .from("scout_groups")
+    .delete()
+    .eq("id", id);
 
-  localStorage.setItem("kachaf_groups", JSON.stringify(groups));
-  renderGroups();
-}
-
-function renderGroups() {
-  const container = document.getElementById("groupsList");
-  const groups = getGroups();
-
-  if (groups.length === 0) {
-    container.innerHTML = "<p>لا توجد أفواج مضافة حالياً.</p>";
+  if (error) {
+    alert("تعذر حذف الفوج: " + error.message);
     return;
   }
 
-  container.innerHTML = "";
+  if (selectedGroupId === id) {
+    selectedGroupId = null;
+  }
 
-  groups.forEach(name => {
+  await renderGroups();
+}
+
+async function renderGroups() {
+  const container = document.getElementById("groupsList");
+  container.textContent = "جارٍ تحميل الأفواج...";
+
+  try {
+    const groups = await getGroups();
+    container.innerHTML = "";
+
+    if (!groups.length) {
+      container.textContent = "لا توجد أفواج مسجلة.";
+      return;
+    }
+
+    groups.forEach(group => {
+      const item = document.createElement("div");
+      item.className = "group-item";
+
+      const info = document.createElement("div");
+
+      const title = document.createElement("strong");
+      title.textContent = "🏕️ " + group.name;
+
+      const details = document.createElement("p");
+      details.textContent =
+        "البلدية: " + (group.municipality || "غير محددة") +
+        " | القائد: " + (group.leader_name || "غير محدد");
+
+      info.append(title, details);
+
+      const actions = document.createElement("div");
+
+      const view = document.createElement("button");
+      view.textContent = "الوحدات";
+      view.onclick = () => showGroupUnits(group.id, group.name);
+
+      actions.append(view);
+
+      if (window.currentRole === "district_leader") {
+        const del = document.createElement("button");
+        del.className = "danger";
+        del.textContent = "حذف";
+        del.onclick = () => deleteGroup(group.id);
+        actions.append(del);
+      }
+
+      item.append(info, actions);
+      container.append(item);
+    });
+
+  } catch (error) {
+    container.textContent = "خطأ في تحميل الأفواج: " + error.message;
+  }
+}
+
+async function showGroupUnits(groupId, groupName) {
+  selectedGroupId = groupId;
+
+  const area = document.getElementById("unitsArea");
+  area.textContent = "جارٍ تحميل وحدات " + groupName + "...";
+
+  const { data, error } = await supabaseClient
+    .from("scout_units")
+    .select("id,name,stage")
+    .eq("group_id", groupId)
+    .order("name");
+
+  if (error) {
+    area.textContent = "تعذر تحميل الوحدات: " + error.message;
+    return;
+  }
+
+  area.innerHTML = "";
+
+  const heading = document.createElement("h4");
+  heading.textContent = "وحدات فوج: " + groupName;
+  area.append(heading);
+
+  data.forEach(unit => {
     const item = document.createElement("div");
     item.className = "group-item";
-
-    const label = document.createElement("strong");
-    label.textContent = "🏕️ " + name;
-
-    const button = document.createElement("button");
-    button.className = "danger";
-    button.textContent = "حذف";
-    button.onclick = () => deleteGroup(name);
-
-    item.appendChild(label);
-    item.appendChild(button);
-    container.appendChild(item);
+    item.textContent = unit.name + " — " + unit.stage;
+    area.append(item);
   });
+
+  if (!data.length) {
+    const empty = document.createElement("p");
+    empty.textContent = "لا توجد وحدات مسجلة لهذا الفوج.";
+    area.append(empty);
+  }
 }
+
 
 // =====================================
 // 13. بدء التطبيق
