@@ -395,56 +395,88 @@ async function configureLeaderAccess() {
 }
 
 async function loginUser() {
+
+let currentProfile = null;
+window.currentRole = null;
+
+async function loginUser() {
   const loginValue = document.getElementById("loginEmail").value.trim().toLowerCase();
-  const email = loginValue.includes("@") ? loginValue : `${loginValue}@kachaf.local`;
   const password = document.getElementById("loginPassword").value;
   const message = document.getElementById("loginMessage");
-  const button = document.querySelector("#loginBox button");
+  const button = document.getElementById("loginButton");
 
-  if (!email || !password) {
-    message.textContent = "يرجى إدخال البريد وكلمة المرور";
+  if (!loginValue || !password) {
+    message.textContent = "يرجى إدخال اسم المستخدم وكلمة المرور";
     return;
   }
 
-  message.textContent = "جارٍ الاتصال...";
+  const email = loginValue.includes("@")
+    ? loginValue
+    : `${loginValue}@kachaf.local`;
+
   button.disabled = true;
+  message.textContent = "جارٍ تسجيل الدخول...";
 
   try {
-    console.log("بدأ تسجيل الدخول");
+    // تسجيل الدخول
+    const { data, error } =
+      await supabaseClient.auth.signInWithPassword({
+        email,
+        password
+      });
 
-    const result = await supabaseClient.auth.signInWithPassword({
-      email,
-      password
-    });
+    if (error) throw error;
 
-    console.log("نتيجة الدخول:", result);
+    // جلب بيانات المستخدم
+    const { data: profile, error: profileError } =
+      await supabaseClient
+        .from("scout_profiles")
+        .select("user_id, full_name, username, role, group_id, unit_id, active")
+        .eq("user_id", data.user.id)
+        .single();
 
-    if (result.error) {
-      message.textContent = "فشل الدخول: " + result.error.message;
-      return;
+    if (profileError || !profile) {
+      await supabaseClient.auth.signOut();
+      throw new Error("لم يتم العثور على ملف المستخدم");
+    }
+
+    // التحقق من حالة الحساب
+    if (profile.active !== true) {
+      await supabaseClient.auth.signOut();
+      throw new Error("هذا الحساب معطل، يرجى مراجعة رئيس المقاطعة");
+    }
+
+    // حفظ بيانات المستخدم الحالي
+    currentProfile = profile;
+    window.currentRole = profile.role;
+
+    // عرض التطبيق
+    document.getElementById("loginBox").classList.add("hidden");
+    document.getElementById("appContent").classList.remove("hidden");
+
+    document.getElementById("welcomeText").textContent =
+      "مرحباً " + profile.full_name;
+
+    // تحميل بيانات التطبيق
+    loadSettings();
+    await renderGroups();
+
+    // إدارة حسابات القادة لرئيس المقاطعة فقط
+    if (profile.role === "district_leader") {
+      await configureLeaderAccess();
     }
 
     message.textContent = "تم تسجيل الدخول بنجاح ⚜️";
-    alert("مرحباً بك في تطبيق كشّاف");
-    document.getElementById("loginBox").classList.add("hidden");
-document.getElementById("appContent").classList.remove("hidden");
-
-loadSettings();
-
-await loadCurrentProfile();
-
-await renderGroups();
-
-await configureLeaderAccess();
 
   } catch (error) {
     console.error("Login error:", error);
-    message.textContent = "حدث خطأ: " + error.message;
+    message.textContent = "تعذر تسجيل الدخول: " + error.message;
 
   } finally {
     button.disabled = false;
   }
 }
+
 async function testAccountFunction() {
   const message = document.getElementById("functionTestMessage");
 
