@@ -586,7 +586,13 @@ async function createLeaderAccount() {
   message.textContent = "جارٍ إنشاء الحساب...";
   try {
     const result = await callLeaderFunction({
-      action: "create", full_name, username, password, role, group_id, unit_id
+      action: "create_account",
+full_name,
+username,
+password,
+role,
+group_id,
+unit_id
     });
     message.textContent = result.message || "تم إنشاء الحساب بنجاح.";
     document.getElementById("leaderFullName").value = "";
