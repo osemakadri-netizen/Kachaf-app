@@ -869,41 +869,259 @@ async function renderGroups() {
   }
 }
 
+
+// =====================================
+// إدارة الوحدات الكشفية
+// =====================================
+
+const scoutStages = [
+  "أشبال",
+  "كشاف",
+  "كشاف متقدم",
+  "جوالة"
+];
+
 async function showGroupUnits(groupId, groupName) {
   selectedGroupId = groupId;
 
   const area = document.getElementById("unitsArea");
-  area.textContent = "جارٍ تحميل وحدات " + groupName + "...";
+  area.replaceChildren();
+
+  const heading = document.createElement("h3");
+  heading.textContent = "⚜️ وحدات فوج: " + groupName;
+  area.append(heading);
+
+  // نموذج إضافة وحدة
+  const form = document.createElement("div");
+  form.className = "panel";
+
+  const title = document.createElement("h4");
+  title.textContent = "إضافة وحدة كشفية";
+
+  const nameInput = document.createElement("input");
+  nameInput.id = "newUnitName";
+  nameInput.placeholder = "اسم الوحدة";
+
+  const stageSelect = document.createElement("select");
+  stageSelect.id = "newUnitStage";
+
+  stageSelect.add(new Option("اختر المرحلة الكشفية", ""));
+
+  scoutStages.forEach(stage => {
+    stageSelect.add(new Option(stage, stage));
+  });
+
+  const saveButton = document.createElement("button");
+  saveButton.textContent = "حفظ الوحدة";
+  saveButton.onclick = addScoutUnit;
+
+  const message = document.createElement("p");
+  message.id = "unitMessage";
+  message.className = "status";
+
+  form.append(
+    title,
+    nameInput,
+    stageSelect,
+    saveButton,
+    message
+  );
+
+  area.append(form);
+
+  // قائمة الوحدات
+  const listTitle = document.createElement("h4");
+  listTitle.textContent = "قائمة الوحدات الكشفية";
+  area.append(listTitle);
+
+  const list = document.createElement("div");
+  list.id = "scoutUnitsList";
+  area.append(list);
+
+  await renderScoutUnits(groupId);
+}
+
+
+// =====================================
+// تحميل وحدات الفوج
+// =====================================
+
+async function renderScoutUnits(groupId) {
+
+  const list = document.getElementById("scoutUnitsList");
+
+  list.textContent = "جارٍ تحميل الوحدات...";
 
   const { data, error } = await supabaseClient
     .from("scout_units")
-    .select("id,name,stage")
+    .select("id,name,stage,group_id")
     .eq("group_id", groupId)
     .order("name");
 
   if (error) {
-    area.textContent = "تعذر تحميل الوحدات: " + error.message;
+    list.textContent = "تعذر تحميل الوحدات: " + error.message;
     return;
   }
 
-  area.innerHTML = "";
+  list.replaceChildren();
 
-  const heading = document.createElement("h4");
-  heading.textContent = "وحدات فوج: " + groupName;
-  area.append(heading);
+  if (!data || data.length === 0) {
+    list.textContent = "لا توجد وحدات مسجلة لهذا الفوج.";
+    return;
+  }
 
   data.forEach(unit => {
+
     const item = document.createElement("div");
     item.className = "group-item";
-    item.textContent = unit.name + " — " + unit.stage;
-    area.append(item);
-  });
 
-  if (!data.length) {
-    const empty = document.createElement("p");
-    empty.textContent = "لا توجد وحدات مسجلة لهذا الفوج.";
-    area.append(empty);
+    const info = document.createElement("div");
+
+    const name = document.createElement("strong");
+    name.textContent = "⚜️ " + unit.name;
+
+    const stage = document.createElement("p");
+    stage.textContent = "المرحلة: " + (unit.stage || "غير محددة");
+
+    info.append(name, stage);
+
+    const actions = document.createElement("div");
+
+    const editButton = document.createElement("button");
+    editButton.textContent = "تعديل";
+    editButton.className = "secondary";
+    editButton.onclick = () => editScoutUnit(unit);
+
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "حذف";
+    deleteButton.className = "danger";
+    deleteButton.onclick = () => deleteScoutUnit(unit.id);
+
+    actions.append(editButton, deleteButton);
+
+    item.append(info, actions);
+    list.append(item);
+  });
+}
+
+
+// =====================================
+// إضافة وحدة جديدة
+// =====================================
+
+async function addScoutUnit() {
+
+  const name = document.getElementById("newUnitName").value.trim();
+  const stage = document.getElementById("newUnitStage").value;
+
+  const message = document.getElementById("unitMessage");
+
+  if (!selectedGroupId) {
+    message.textContent = "يرجى اختيار الفوج أولاً.";
+    return;
   }
+
+  if (!name || !stage) {
+    message.textContent = "يرجى إدخال اسم الوحدة واختيار المرحلة.";
+    return;
+  }
+
+  message.textContent = "جارٍ حفظ الوحدة...";
+
+  const { error } = await supabaseClient
+    .from("scout_units")
+    .insert({
+      name: name,
+      stage: stage,
+      group_id: selectedGroupId
+    });
+
+  if (error) {
+    message.textContent = "تعذر الحفظ: " + error.message;
+    return;
+  }
+
+  message.textContent = "تمت إضافة الوحدة بنجاح ⚜️";
+
+  document.getElementById("newUnitName").value = "";
+  document.getElementById("newUnitStage").value = "";
+
+  await renderScoutUnits(selectedGroupId);
+}
+
+
+// =====================================
+// تعديل وحدة
+// =====================================
+
+async function editScoutUnit(unit) {
+
+  const newName = prompt("اسم الوحدة الجديد:", unit.name);
+
+  if (newName === null) return;
+
+  if (!newName.trim()) {
+    alert("اسم الوحدة مطلوب.");
+    return;
+  }
+
+  const newStage = prompt(
+    "اختر المرحلة من القائمة التالية:\n" +
+    scoutStages.join("\n"),
+    unit.stage || "أشبال"
+  );
+
+  if (newStage === null) return;
+
+  if (!scoutStages.includes(newStage)) {
+    alert("المرحلة الكشفية غير صحيحة.");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("scout_units")
+    .update({
+      name: newName.trim(),
+      stage: newStage
+    })
+    .eq("id", unit.id)
+    .eq("group_id", selectedGroupId);
+
+  if (error) {
+    alert("تعذر تعديل الوحدة: " + error.message);
+    return;
+  }
+
+  alert("تم تعديل بيانات الوحدة بنجاح ⚜️");
+
+  await renderScoutUnits(selectedGroupId);
+}
+
+
+// =====================================
+// حذف وحدة
+// =====================================
+
+async function deleteScoutUnit(unitId) {
+
+  if (!confirm("هل تريد حذف هذه الوحدة الكشفية؟")) {
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("scout_units")
+    .delete()
+    .eq("id", unitId)
+    .eq("group_id", selectedGroupId);
+
+  if (error) {
+    alert("تعذر حذف الوحدة: " + error.message);
+    return;
+  }
+
+  alert("تم حذف الوحدة بنجاح.");
+
+  await renderScoutUnits(selectedGroupId);
 }
 
 
