@@ -10,90 +10,32 @@
 
 <style>
 *{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:Tahoma,Arial,sans-serif;
-  background:#f3f5f7;
-  color:#243040;
-}
-header{
-  background:#e87522;
-  color:white;
-  padding:22px 15px;
-  text-align:center;
-}
+body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f3f5f7;color:#243040}
+header{background:#e87522;color:white;padding:22px 15px;text-align:center}
 header h1{margin:0 0 8px}
 header p{margin:0}
 .container{max-width:1100px;margin:auto;padding:18px}
-.panel,.card{
-  background:white;
-  border-radius:13px;
-  padding:18px;
-  margin-bottom:15px;
-  box-shadow:0 2px 9px #00000010;
-}
-.login{
-  max-width:400px;
-  margin:60px auto;
-  text-align:center;
-}
-input,textarea,select,button{
-  font-family:inherit;
-  font-size:15px;
-}
-input,textarea,select{
-  width:100%;
-  padding:12px;
-  margin:7px 0;
-  border:1px solid #ddd;
-  border-radius:8px;
-}
-button{
-  border:0;
-  padding:11px 17px;
-  border-radius:8px;
-  cursor:pointer;
-  background:#e87522;
-  color:white;
-  margin:4px;
-}
+.panel,.card{background:white;border-radius:13px;padding:18px;margin-bottom:15px;box-shadow:0 2px 9px #00000010}
+.login{max-width:400px;margin:60px auto;text-align:center}
+input,textarea,select,button{font-family:inherit;font-size:15px}
+input,textarea,select{width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:8px}
+button{border:0;padding:11px 17px;border-radius:8px;cursor:pointer;background:#e87522;color:white;margin:4px}
+button:disabled{opacity:.6;cursor:not-allowed}
 button.secondary{background:#34495e}
 button.danger{background:#c0392b}
 .hidden{display:none!important}
-.grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
-  gap:14px;
-}
-.card{
-  text-align:center;
-  cursor:pointer;
-  border-bottom:4px solid #e87522;
-}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.card{text-align:center;cursor:pointer;border-bottom:4px solid #e87522}
 .card .symbol{font-size:32px}
 .card h3{margin:8px 0}
 .section{display:none}
 .section.active{display:block}
 .section h2{color:#df6c1c}
-.group-item{
-  background:#f5f5f5;
-  padding:12px;
-  border-radius:8px;
-  margin:8px 0;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:8px;
-}
+.group-item{background:#f5f5f5;padding:12px;border-radius:8px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 footer{text-align:center;padding:25px;color:#777}
-.topbar{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  flex-wrap:wrap;
-  gap:8px;
-}
+.topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
 .status{font-size:13px;color:#777}
+hr{border:0;border-top:1px solid #eee;margin:20px 0}
 </style>
 </head>
 
@@ -106,13 +48,15 @@ footer{text-align:center;padding:25px;color:#777}
   <p>فضاء إدارة المقاطعة الكشفية</p>
 
   <input id="loginEmail" type="text"
-    placeholder="البريد الإلكتروني أو اسم المستخدم" autocomplete="username">
+    placeholder="البريد الإلكتروني أو اسم المستخدم"
+    autocomplete="username">
 
   <input id="loginPassword" type="password"
-    placeholder="كلمة المرور" autocomplete="current-password">
+    placeholder="كلمة المرور"
+    autocomplete="current-password">
 
   <button id="loginButton" onclick="loginUser()">تسجيل الدخول</button>
-  <p id="loginMessage" class="status"></p>
+  <p id="loginMessage" class="status" aria-live="polite"></p>
 </div>
 
 <!-- التطبيق -->
@@ -133,21 +77,22 @@ footer{text-align:center;padding:25px;color:#777}
     <button class="danger" onclick="logoutUser()">تسجيل الخروج</button>
   </div>
 
-  <!-- الصفحة الرئيسية -->
+  <!-- الرئيسية -->
   <div id="homeSection" class="section active">
     <div class="panel">
       <h2>مرحباً بك في تطبيق كشّاف</h2>
       <p id="descriptionText">
         المنصة الرقمية لتسيير وتنظيم النشاط الكشفي.
-      </p> 
-      <button onclick="testAccountFunction()">
-اختبار الاتصال بإدارة الحسابات
-</button>
+      </p>
 
-<p id="functionTestMessage"></p>
+      <button onclick="testAccountFunction()">
+        اختبار الاتصال بإدارة الحسابات
+      </button>
+      <p id="functionTestMessage" class="status"></p>
     </div>
 
     <div class="grid">
+
       <div class="card" onclick="showSection('groupsSection')">
         <div class="symbol">🏕️</div>
         <h3>الأفواج الكشفية</h3>
@@ -184,7 +129,8 @@ footer{text-align:center;padding:25px;color:#777}
         <p>متابعة الحضور والغياب</p>
       </div>
 
-      <div id="leaderAccountsCard" class="card hidden" onclick="openLeaderAccounts()">
+      <div id="leaderAccountsCard" class="card hidden"
+        onclick="openLeaderAccounts()">
         <div class="symbol">🔐</div>
         <h3>إدارة حسابات القادة</h3>
         <p>إنشاء حسابات قادة الأفواج والوحدات</p>
@@ -195,35 +141,33 @@ footer{text-align:center;padding:25px;color:#777}
         <h3>إعدادات التطبيق</h3>
         <p>تخصيص معلومات التطبيق</p>
       </div>
+
     </div>
   </div>
 
   <!-- الأفواج -->
-  
-<div id="groupsSection" class="section panel">
-  <button class="secondary" onclick="goHome()">⬅ الرئيسية</button>
-  <h2>🏕️ إدارة الأفواج الكشفية</h2>
+  <div id="groupsSection" class="section panel">
+    <button class="secondary" onclick="goHome()">⬅ الرئيسية</button>
+    <h2>🏕️ إدارة الأفواج الكشفية</h2>
 
-  <div id="groupForm">
-    <h3>إضافة فوج جديد</h3>
-    <input id="groupName" placeholder="اسم الفوج">
-    <input id="groupMunicipality" placeholder="البلدية">
-    <input id="groupLeader" placeholder="اسم قائد الفوج">
+    <div id="groupForm">
+      <h3>إضافة فوج جديد</h3>
+      <input id="groupName" placeholder="اسم الفوج">
+      <input id="groupMunicipality" placeholder="البلدية">
+      <input id="groupLeader" placeholder="اسم قائد الفوج">
+      <button onclick="addGroup()">حفظ الفوج</button>
+    </div>
 
-    <button onclick="addGroup()">حفظ الفوج</button>
+    <p id="groupsMessage" class="status"></p>
+    <div id="groupsList"></div>
+
+    <hr>
+
+    <h3>⚜️ الوحدات الكشفية</h3>
+    <div id="unitsArea">
+      <p>اختر فوجاً لعرض وحداته.</p>
+    </div>
   </div>
-
-  <p id="groupsMessage" class="status"></p>
-  <div id="groupsList"></div>
-
-  <hr>
-
-  <h3>⚜️ الوحدات الكشفية</h3>
-  <div id="unitsArea">
-    <p>اختر فوجاً لعرض وحداته.</p>
-  </div>
-</div>
-
 
   <!-- الأعضاء -->
   <div id="membersSection" class="section panel">
@@ -266,36 +210,56 @@ footer{text-align:center;padding:25px;color:#777}
     <button class="secondary" onclick="goHome()">⬅ الرئيسية</button>
     <h2>🔐 إدارة حسابات القادة</h2>
     <p class="status">هذه الصفحة متاحة لرئيس المقاطعة فقط.</p>
+
     <div class="panel" style="background:#fff8f1">
       <h3>إنشاء حساب قائد</h3>
+
       <label>الاسم الكامل</label>
       <input id="leaderFullName" placeholder="الاسم واللقب" autocomplete="name">
+
       <label>اسم المستخدم (بالأحرف الإنجليزية)</label>
-      <input id="leaderUsername" placeholder="مثال: ahmed_scout" autocomplete="off" dir="ltr">
+      <input id="leaderUsername" placeholder="مثال: ahmed_scout"
+        autocomplete="off" dir="ltr">
+
       <label>كلمة المرور (8 أحرف على الأقل)</label>
-      <input id="leaderPassword" type="password" placeholder="كلمة مرور أولية" autocomplete="new-password">
+      <input id="leaderPassword" type="password"
+        placeholder="كلمة مرور أولية" autocomplete="new-password">
+
       <label>نوع الحساب</label>
       <select id="leaderRole" onchange="toggleLeaderUnit()">
         <option value="group_leader">قائد فوج</option>
         <option value="unit_leader">قائد وحدة</option>
       </select>
+
       <label>الفوج</label>
-      <select id="leaderGroup" onchange="loadUnitsForSelectedGroup()">
+      <select id="leaderGroup">
         <option value="">جارٍ تحميل الأفواج...</option>
       </select>
+
       <div id="unitPicker" class="hidden">
         <label>الوحدة</label>
-        <select id="leaderUnit"><option value="">اختر الوحدة</option></select>
+        <select id="leaderUnit">
+          <option value="">اختر الوحدة</option>
+        </select>
       </div>
-      <button id="createLeaderButton" onclick="createLeaderAccount()">إنشاء الحساب</button>
+
+      <button id="createLeaderButton" onclick="createLeaderAccount()">
+        إنشاء الحساب
+      </button>
+
       <p id="createLeaderMessage" class="status" aria-live="polite"></p>
     </div>
+
     <div class="panel">
       <div class="topbar">
         <h3>حسابات القادة</h3>
-        <button class="secondary" onclick="loadLeaderManagementData()">تحديث القائمة</button>
+        <button class="secondary" onclick="loadLeaderManagementData()">
+          تحديث القائمة
+        </button>
       </div>
-      <div id="leadersList"><p class="status">لم يتم تحميل القائمة بعد.</p></div>
+      <div id="leadersList">
+        <p class="status">لم يتم تحميل القائمة بعد.</p>
+      </div>
     </div>
   </div>
 
@@ -320,7 +284,9 @@ footer{text-align:center;padding:25px;color:#777}
     <textarea id="settingDescription"></textarea>
 
     <button onclick="saveSettings()">حفظ الإعدادات</button>
-    <button class="secondary" onclick="resetSettings()">استعادة الافتراضي</button>
+    <button class="secondary" onclick="resetSettings()">
+      استعادة الافتراضي
+    </button>
   </div>
 
 </div>
@@ -338,29 +304,26 @@ footer{text-align:center;padding:25px;color:#777}
 // 1. إعداد الاتصال بـ Supabase
 // =====================================
 
-const SUPABASE_URL = "https://ehwsotvvhyidrojvvbxj.supabase.co";
+const SUPABASE_URL =
+  "https://ehwsotvvhyidrojvvbxj.supabase.co";
 
-const SUPABASE_KEY = "sb_publishable_iGrYkj93rIeEw4_OIopHgA_6KvvNS5H";
+const SUPABASE_KEY =
+  "sb_publishable_iGrYkj93rIeEw4_OIopHgA_6KvvNS5H";
 
 const supabaseClient = window.supabase.createClient(
   SUPABASE_URL,
-  SUPABASE_KEY ,
+  SUPABASE_KEY,
   {
-    global: {
-      headers: {
-        apikey: SUPABASE_KEY
-      }
-    },
     auth: {
       persistSession: true,
       autoRefreshToken: true,
       detectSessionInUrl: true
     }
-}
+  }
 );
 
 // =====================================
-// 2. الإعدادات الافتراضية
+// 2. المتغيرات العامة
 // =====================================
 
 const defaults = {
@@ -372,42 +335,122 @@ const defaults = {
 };
 
 let settings = {...defaults};
-  let currentUser = null;
+let currentUser = null;
+let currentProfile = null;
+let selectedGroupId = null;
+
+let leaderGroups = [];
+let leaderUnits = [];
+
 window.currentRole = null;
 window.currentGroupId = null;
 window.currentUnitId = null;
 
+const scoutStages = [
+  "الأشبال",
+  "الزهرات",
+  "الكشاف",
+  "الكشاف المتقدم",
+  "الجوالة",
+  "الدليلات"
+];
+
 // =====================================
-// 3. تسجيل الدخول
+// 3. إظهار شاشة الدخول
 // =====================================
 
+function showLogin() {
+  document.getElementById("loginBox").classList.remove("hidden");
+  document.getElementById("appContent").classList.add("hidden");
+}
 
-async function configureLeaderAccess() {
-  const card = document.getElementById("leaderAccountsCard");
-  card.classList.add("hidden");
-  try {
-    // list_data is restricted server-side to district_leader.
-    await callLeaderFunction({ action: "list_data" });
-    card.classList.remove("hidden");
-  } catch (error) {
-    console.log("إدارة الحسابات غير متاحة لهذا الدور:", error.message);
+// =====================================
+// 4. تحميل ملف المستخدم والتحقق منه
+// =====================================
+
+async function loadCurrentProfile() {
+
+  const {
+    data: {user},
+    error: authError
+  } = await supabaseClient.auth.getUser();
+
+  if (authError || !user) {
+    throw new Error("تعذر التحقق من المستخدم");
+  }
+
+  currentUser = user;
+
+  const {data, error} = await supabaseClient
+    .from("scout_profiles")
+    .select("user_id, full_name, username, role, group_id, unit_id, active")
+    .eq("user_id", user.id)
+    .single();
+
+  if (error) {
+    throw new Error("تعذر تحميل ملف المستخدم: " + error.message);
+  }
+
+  if (!data || data.active !== true) {
+    throw new Error("الحساب غير نشط أو لا يملك ملفاً صالحاً");
+  }
+
+  currentProfile = data;
+
+  window.currentRole = data.role;
+  window.currentGroupId = data.group_id;
+  window.currentUnitId = data.unit_id;
+
+  document.getElementById("welcomeText").textContent =
+    "مرحباً " + (data.full_name || "");
+
+  return data;
+}
+
+// =====================================
+// 5. إظهار التطبيق بعد التحقق
+// =====================================
+
+async function openApplication() {
+
+  await loadCurrentProfile();
+
+  document.getElementById("loginBox").classList.add("hidden");
+  document.getElementById("appContent").classList.remove("hidden");
+
+  showSection("homeSection");
+
+  loadSettings();
+
+  await renderGroups();
+
+  if (window.currentRole === "district_leader") {
+    await configureLeaderAccess();
+  } else {
+    document.getElementById("leaderAccountsCard").classList.add("hidden");
   }
 }
 
-async function loginUser() {
-
-let currentProfile = null;
-window.currentRole = null;
-
+// =====================================
+// 6. تسجيل الدخول
+// =====================================
 
 async function loginUser() {
-  const loginValue = document.getElementById("loginEmail").value.trim().toLowerCase();
-  const password = document.getElementById("loginPassword").value;
+
+  const loginValue = document
+    .getElementById("loginEmail")
+    .value.trim().toLowerCase();
+
+  const password = document
+    .getElementById("loginPassword")
+    .value;
+
   const message = document.getElementById("loginMessage");
   const button = document.getElementById("loginButton");
 
+  // منع الدخول دون بيانات
   if (!loginValue || !password) {
-    message.textContent = "يرجى إدخال بيانات الدخول";
+    message.textContent = "يرجى إدخال اسم المستخدم وكلمة المرور";
     return;
   }
 
@@ -416,45 +459,161 @@ async function loginUser() {
     : `${loginValue}@kachaf.local`;
 
   button.disabled = true;
-  message.textContent = "جارٍ تسجيل الدخول...";
+  message.textContent = "جارٍ التحقق من بيانات الدخول...";
 
   try {
-    const { data, error } =
-      await supabaseClient.auth.signInWithPassword({
-        email,
-        password
-      });
+
+    const {data, error} = await supabaseClient.auth.signInWithPassword({
+      email: email,
+      password: password
+    });
 
     if (error) throw error;
 
-    await loadCurrentProfile();
-
-    document.getElementById("loginBox").classList.add("hidden");
-    document.getElementById("appContent").classList.remove("hidden");
-
-    loadSettings();
-    await renderGroups();
-
-    if (window.currentRole === "district_leader") {
-      await configureLeaderAccess();
+    if (!data.user) {
+      throw new Error("لم يتم العثور على المستخدم");
     }
+
+    await openApplication();
 
     message.textContent = "تم تسجيل الدخول بنجاح ⚜️";
 
+    document.getElementById("loginPassword").value = "";
+
   } catch (error) {
-    message.textContent = "تعذر تسجيل الدخول: " + error.message;
+
+    console.error("Login error:", error);
+
+    // إلغاء أي جلسة غير صالحة
+    await supabaseClient.auth.signOut();
+
+    currentUser = null;
+    currentProfile = null;
+    window.currentRole = null;
+    window.currentGroupId = null;
+    window.currentUnitId = null;
+
+    showLogin();
+
+    message.textContent =
+      "تعذر تسجيل الدخول: " + error.message;
+
   } finally {
     button.disabled = false;
   }
 }
 
+// =====================================
+// 7. التحقق من الجلسة عند فتح الصفحة
+// =====================================
+
+async function checkLogin() {
+
+  showLogin();
+
+  try {
+
+    const {data, error} =
+      await supabaseClient.auth.getSession();
+
+    if (error) throw error;
+
+    if (!data.session) {
+      return;
+    }
+
+    await openApplication();
+
+  } catch (error) {
+
+    console.error("Session error:", error);
+
+    await supabaseClient.auth.signOut();
+
+    currentUser = null;
+    currentProfile = null;
+    window.currentRole = null;
+    window.currentGroupId = null;
+    window.currentUnitId = null;
+
+    showLogin();
+
+    document.getElementById("loginMessage").textContent =
+      "انتهت الجلسة أو تعذر التحقق من الحساب. يرجى تسجيل الدخول مجدداً.";
+  }
+}
+
+// =====================================
+// 8. تسجيل الخروج
+// =====================================
+
+async function logoutUser() {
+
+  const {error} = await supabaseClient.auth.signOut();
+
+  if (error) {
+    alert("تعذر تسجيل الخروج: " + error.message);
+    return;
+  }
+
+  currentUser = null;
+  currentProfile = null;
+
+  window.currentRole = null;
+  window.currentGroupId = null;
+  window.currentUnitId = null;
+
+  document.getElementById("leaderAccountsCard").classList.add("hidden");
+
+  document.getElementById("loginEmail").value = "";
+  document.getElementById("loginPassword").value = "";
+  document.getElementById("loginMessage").textContent = "";
+
+  showLogin();
+}
+
+// =====================================
+// 9. إدارة حسابات القادة
+// =====================================
+
+async function configureLeaderAccess() {
+
+  const card = document.getElementById("leaderAccountsCard");
+
+  card.classList.add("hidden");
+
+  if (window.currentRole !== "district_leader") {
+    return;
+  }
+
+  try {
+
+    await callLeaderFunction({
+      action: "list_data"
+    });
+
+    card.classList.remove("hidden");
+
+  } catch (error) {
+
+    console.log("إدارة الحسابات غير متاحة:", error.message);
+  }
+}
+
+// =====================================
+// 10. اختبار الاتصال بإدارة الحسابات
+// =====================================
+
 async function testAccountFunction() {
-  const message = document.getElementById("functionTestMessage");
+
+  const message =
+    document.getElementById("functionTestMessage");
 
   message.textContent = "جارٍ اختبار الاتصال...";
 
   try {
-    const { data, error } =
+
+    const {data, error} =
       await supabaseClient.functions.invoke(
         "manage-leader-accounts",
         {
@@ -465,6 +624,7 @@ async function testAccountFunction() {
       );
 
     if (error) {
+
       console.error("Function error:", error);
 
       let details = error.message;
@@ -486,261 +646,355 @@ async function testAccountFunction() {
         : JSON.stringify(data);
 
   } catch (e) {
+
     message.textContent = "خطأ: " + e.message;
   }
 }
 
-
 // =====================================
-// إدارة حسابات قادة الأفواج والوحدات
+// 11. الاتصال بوظيفة إدارة الحسابات
 // =====================================
-
-let leaderGroups = [];
-let leaderUnits = [];
 
 async function callLeaderFunction(payload) {
-  const { data, error } = await supabaseClient.functions.invoke(
-    "manage-leader-accounts",
-    { body: payload }
-  );
+
+  const {data, error} =
+    await supabaseClient.functions.invoke(
+      "manage-leader-accounts",
+      {
+        body: payload
+      }
+    );
+
   if (error) {
+
     let detail = error.message;
+
     if (error.context) {
       try {
         const body = await error.context.json();
         detail += " - " + (body.error || JSON.stringify(body));
       } catch {}
     }
+
     throw new Error(detail);
   }
-  if (data?.error) throw new Error(data.error);
+
+  if (data?.error) {
+    throw new Error(data.error);
+  }
+
   return data;
 }
 
+// =====================================
+// 12. فتح إدارة حسابات القادة
+// =====================================
+
 async function openLeaderAccounts() {
+
+  if (window.currentRole !== "district_leader") {
+    alert("هذه الصفحة متاحة لرئيس المقاطعة فقط.");
+    return;
+  }
+
   showSection("leaderAccountsSection");
+
   await loadLeaderManagementData();
 }
 
-async function loadLeaderManagementData() {
-  const list = document.getElementById("leadersList");
-  list.textContent = "جارٍ تحميل البيانات...";
-  try {
-    const data = await callLeaderFunction({ action: "list_data" });
-    leaderGroups = Array.isArray(data.groups) ? data.groups : [];
-    leaderUnits = Array.isArray(data.units) ? data.units : [];
-    const leaders = Array.isArray(data.leaders) ? data.leaders : [];
+// =====================================
+// 13. تحميل بيانات إدارة القادة
+// =====================================
 
-    const groupSelect = document.getElementById("leaderGroup");
-    groupSelect.replaceChildren(new Option("اختر الفوج", ""));
-    leaderGroups.forEach(group => groupSelect.add(new Option(group.name, group.id)));
+async function loadLeaderManagementData() {
+
+  if (window.currentRole !== "district_leader") {
+    return;
+  }
+
+  const list = document.getElementById("leadersList");
+
+  list.textContent = "جارٍ تحميل البيانات...";
+
+  try {
+
+    const data = await callLeaderFunction({
+      action: "list_data"
+    });
+
+    leaderGroups = Array.isArray(data.groups)
+      ? data.groups : [];
+
+    leaderUnits = Array.isArray(data.units)
+      ? data.units : [];
+
+    const leaders = Array.isArray(data.leaders)
+      ? data.leaders : [];
+
+    const groupSelect =
+      document.getElementById("leaderGroup");
+
+    groupSelect.replaceChildren(
+      new Option("اختر الفوج", "")
+    );
+
+    leaderGroups.forEach(group => {
+      groupSelect.add(
+        new Option(group.name, group.id)
+      );
+    });
+
     await loadUnitsForSelectedGroup();
 
     list.replaceChildren();
+
     if (!leaders.length) {
       list.textContent = "لا توجد حسابات قادة مضافة حتى الآن.";
       return;
     }
+
     leaders.forEach(leader => {
+
       const row = document.createElement("div");
       row.className = "group-item";
+
       const info = document.createElement("div");
+
       const title = document.createElement("strong");
-      title.textContent = leader.full_name || leader.username || "قائد";
+      title.textContent =
+        leader.full_name || leader.username || "قائد";
+
       const meta = document.createElement("div");
       meta.className = "status";
-      const group = leaderGroups.find(x => x.id === leader.group_id);
-      const unit = leaderUnits.find(x => x.id === leader.unit_id);
-      meta.textContent = `${leader.role === "group_leader" ? "قائد فوج" : "قائد وحدة"} · ${group?.name || "فوج غير محدد"}${unit ? " · " + unit.name : ""} · ${leader.active ? "نشط" : "معطل"} · @${leader.username || ""}`;
+
+      const group = leaderGroups.find(
+        x => x.id === leader.group_id
+      );
+
+      const unit = leaderUnits.find(
+        x => x.id === leader.unit_id
+      );
+
+      meta.textContent =
+        `${leader.role === "group_leader" ? "قائد فوج" : "قائد وحدة"} · ` +
+        `${group?.name || "فوج غير محدد"}${unit ? " · " + unit.name : ""} · ` +
+        `${leader.active ? "نشط" : "معطل"} · @${leader.username || ""}`;
+
       info.append(title, meta);
+
       const reset = document.createElement("button");
       reset.className = "secondary";
       reset.textContent = "إعادة تعيين كلمة المرور";
-      reset.onclick = () => resetLeaderPassword(leader.user_id, leader.full_name || leader.username);
+
+      reset.onclick = () =>
+        resetLeaderPassword(
+          leader.user_id,
+          leader.full_name || leader.username
+        );
+
       row.append(info, reset);
       list.append(row);
     });
+
   } catch (error) {
-    list.textContent = "تعذر تحميل البيانات: " + error.message;
+
+    list.textContent =
+      "تعذر تحميل البيانات: " + error.message;
   }
 }
+
+// =====================================
+// 14. اختيار نوع القائد
+// =====================================
 
 function toggleLeaderUnit() {
-  const isUnit = document.getElementById("leaderRole").value === "unit_leader";
-  document.getElementById("unitPicker").classList.toggle("hidden", !isUnit);
-  if (!isUnit) document.getElementById("leaderUnit").value = "";
+
+  const isUnit =
+    document.getElementById("leaderRole").value === "unit_leader";
+
+  document
+    .getElementById("unitPicker")
+    .classList.toggle("hidden", !isUnit);
+
+  if (!isUnit) {
+    document.getElementById("leaderUnit").value = "";
+  }
 }
+
+// =====================================
+// 15. تحميل وحدات الفوج في نموذج القادة
+// =====================================
 
 async function loadUnitsForSelectedGroup() {
-  const groupId = document.getElementById("leaderGroup").value;
-  const select = document.getElementById("leaderUnit");
-  select.replaceChildren(new Option("اختر الوحدة", ""));
-  leaderUnits.filter(unit => unit.group_id === groupId)
-    .forEach(unit => select.add(new Option(`${unit.name}${unit.stage ? " — " + unit.stage : ""}`, unit.id)));
+
+  const groupId =
+    document.getElementById("leaderGroup").value;
+
+  const select =
+    document.getElementById("leaderUnit");
+
+  select.replaceChildren(
+    new Option("اختر الوحدة", "")
+  );
+
+  leaderUnits
+    .filter(unit => String(unit.group_id) === String(groupId))
+    .forEach(unit => {
+
+      select.add(
+        new Option(
+          `${unit.name}${unit.stage ? " — " + unit.stage : ""}`,
+          unit.id
+        )
+      );
+    });
 }
 
-async function createLeaderAccount() {
-  const message = document.getElementById("createLeaderMessage");
-  const button = document.getElementById("createLeaderButton");
-  const full_name = document.getElementById("leaderFullName").value.trim();
-  const username = document.getElementById("leaderUsername").value.trim().toLowerCase();
-  const password = document.getElementById("leaderPassword").value;
-  const role = document.getElementById("leaderRole").value;
-  const group_id = document.getElementById("leaderGroup").value;
-  const unit_id = role === "unit_leader" ? document.getElementById("leaderUnit").value : null;
+// =====================================
+// 16. إنشاء حساب قائد
+// =====================================
 
-  if (!full_name || !username || !password || !group_id || (role === "unit_leader" && !unit_id)) {
-    message.textContent = "يرجى ملء جميع الحقول المطلوبة واختيار الفوج والوحدة عند الحاجة.";
+async function createLeaderAccount() {
+
+  if (window.currentRole !== "district_leader") {
+    alert("غير مسموح لك بإنشاء الحسابات.");
     return;
   }
+
+  const message =
+    document.getElementById("createLeaderMessage");
+
+  const button =
+    document.getElementById("createLeaderButton");
+
+  const full_name =
+    document.getElementById("leaderFullName").value.trim();
+
+  const username =
+    document.getElementById("leaderUsername").value.trim().toLowerCase();
+
+  const password =
+    document.getElementById("leaderPassword").value;
+
+  const role =
+    document.getElementById("leaderRole").value;
+
+  const group_id =
+    document.getElementById("leaderGroup").value;
+
+  const unit_id =
+    role === "unit_leader"
+      ? document.getElementById("leaderUnit").value
+      : null;
+
+  if (
+    !full_name ||
+    !username ||
+    !password ||
+    !group_id ||
+    (role === "unit_leader" && !unit_id)
+  ) {
+
+    message.textContent =
+      "يرجى ملء جميع الحقول المطلوبة واختيار الفوج والوحدة عند الحاجة.";
+
+    return;
+  }
+
+  if (password.length < 8) {
+    message.textContent =
+      "كلمة المرور يجب أن تكون 8 أحرف على الأقل.";
+    return;
+  }
+
   button.disabled = true;
   message.textContent = "جارٍ إنشاء الحساب...";
+
   try {
+
     const result = await callLeaderFunction({
       action: "create_account",
-full_name,
-username,
-password,
-role,
-group_id,
-unit_id
+      full_name,
+      username,
+      password,
+      role,
+      group_id,
+      unit_id
     });
-    message.textContent = result.message || "تم إنشاء الحساب بنجاح.";
+
+    message.textContent =
+      result.message || "تم إنشاء الحساب بنجاح.";
+
     document.getElementById("leaderFullName").value = "";
     document.getElementById("leaderUsername").value = "";
     document.getElementById("leaderPassword").value = "";
+
     await loadLeaderManagementData();
+
   } catch (error) {
-    message.textContent = "فشل إنشاء الحساب: " + error.message;
+
+    message.textContent =
+      "فشل إنشاء الحساب: " + error.message;
+
   } finally {
+
     button.disabled = false;
   }
 }
 
+// =====================================
+// 17. إعادة تعيين كلمة مرور قائد
+// =====================================
+
 async function resetLeaderPassword(userId, leaderName) {
-  const new_password = prompt(`أدخل كلمة المرور الجديدة للقائد: ${leaderName} (8 أحرف على الأقل)`);
+
+  if (window.currentRole !== "district_leader") {
+    alert("غير مسموح لك بتنفيذ هذه العملية.");
+    return;
+  }
+
+  const new_password = prompt(
+    `أدخل كلمة المرور الجديدة للقائد: ${leaderName} (8 أحرف على الأقل)`
+  );
+
   if (new_password === null) return;
+
   if (new_password.length < 8) {
     alert("كلمة المرور يجب أن تكون 8 أحرف على الأقل.");
     return;
   }
+
   try {
-    const result = await callLeaderFunction({ action: "reset_password", user_id: userId, new_password });
+
+    const result = await callLeaderFunction({
+      action: "reset_password",
+      user_id: userId,
+      new_password
+    });
+
     alert(result.message || "تم تغيير كلمة المرور بنجاح.");
+
   } catch (error) {
+
     alert("تعذر تغيير كلمة المرور: " + error.message);
   }
 }
 
 // =====================================
-// 4. التحقق من الجلسة
-// =====================================
-async function loadUserProfile() {
-  const { data: { user }, error: authError } =
-    await supabaseClient.auth.getUser();
-
-  if (authError || !user) {
-    throw new Error("المستخدم غير مسجل الدخول");
-  }
-
-  currentUser = user;
-
-  const { data: profile, error } = await supabaseClient
-    .from("scout_profiles")
-    .select("full_name, role, group_id, unit_id, active")
-    .eq("user_id", user.id)
-    .single();
-
-  if (error || !profile || !profile.active) {
-    throw new Error("تعذر تحديد صلاحيات الحساب");
-  }
-
-  window.currentRole = profile.role;
-  window.currentGroupId = profile.group_id;
-  window.currentUnitId = profile.unit_id;
-
-  document.getElementById("welcomeText").textContent =
-    "مرحباً " + profile.full_name;
-}
-
-async function checkLogin() {
-  try {
-    const { data, error } =
-      await supabaseClient.auth.getSession();
-
-    if (error) throw error;
-
-    if (!data.session) {
-      showLogin();
-      return;
-    }
-
-    await loadCurrentProfile();
-
-    document.getElementById("loginBox").classList.add("hidden");
-    document.getElementById("appContent").classList.remove("hidden");
-
-    loadSettings();
-    await renderGroups();
-
-    if (window.currentRole === "district_leader") {
-      await configureLeaderAccess();
-    }
-
-  } catch (error) {
-    console.error("Session error:", error);
-    showLogin();
-  }
-}
-
-
-  document.getElementById("loginBox").classList.add("hidden");
-  document.getElementById("appContent").classList.remove("hidden");
-
-  loadSettings();
-
-await loadCurrentProfile();
-
-await renderGroups();
-
-await configureLeaderAccess();
-}
-
-// =====================================
-// 5. إظهار شاشة الدخول
-// =====================================
-
-function showLogin() {
-  document.getElementById("loginBox").classList.remove("hidden");
-  document.getElementById("appContent").classList.add("hidden");
-}
-
-// =====================================
-// 6. تسجيل الخروج
-// =====================================
-
-async function logoutUser() {
-  const {error} = await supabaseClient.auth.signOut();
-
-  if (error) {
-    alert("تعذر تسجيل الخروج: " + error.message);
-    return;
-  }
-
-  document.getElementById("leaderAccountsCard").classList.add("hidden");
-  showLogin();
-}
-
-// =====================================
-// 7. التنقل بين الأقسام
+// 18. التنقل بين الأقسام
 // =====================================
 
 function showSection(sectionId) {
-  document.querySelectorAll(".section").forEach(section => {
-    section.classList.remove("active");
+
+  const section = document.getElementById(sectionId);
+
+  if (!section) return;
+
+  document.querySelectorAll(".section").forEach(item => {
+    item.classList.remove("active");
   });
 
-  document.getElementById(sectionId).classList.add("active");
+  section.classList.add("active");
 }
 
 function goHome() {
@@ -748,17 +1002,27 @@ function goHome() {
 }
 
 // =====================================
-// 8. تحميل الإعدادات
+// 19. تحميل الإعدادات
 // =====================================
 
 function loadSettings() {
+
   try {
-    const saved = localStorage.getItem("kachaf_settings");
+
+    const saved =
+      localStorage.getItem("kachaf_settings");
 
     if (saved) {
-      settings = {...defaults, ...JSON.parse(saved)};
+      settings = {
+        ...defaults,
+        ...JSON.parse(saved)
+      };
+    } else {
+      settings = {...defaults};
     }
+
   } catch (error) {
+
     settings = {...defaults};
   }
 
@@ -766,111 +1030,133 @@ function loadSettings() {
 }
 
 // =====================================
-// 9. تطبيق الإعدادات
+// 20. تطبيق الإعدادات
 // =====================================
 
 function applySettings() {
-  document.getElementById("appTitle").textContent = "⚜️ " + settings.title;
-  document.getElementById("organizationName").textContent = settings.organization;
-  document.getElementById("districtName").textContent = settings.district;
-  document.getElementById("welcomeText").textContent = settings.welcome;
-  document.getElementById("descriptionText").textContent = settings.description;
 
-  document.getElementById("settingTitle").value = settings.title;
-  document.getElementById("settingOrganization").value = settings.organization;
-  document.getElementById("settingDistrict").value = settings.district;
-  document.getElementById("settingWelcome").value = settings.welcome;
-  document.getElementById("settingDescription").value = settings.description;
+  document.getElementById("appTitle").textContent =
+    "⚜️ " + settings.title;
+
+  document.getElementById("organizationName").textContent =
+    settings.organization;
+
+  document.getElementById("districtName").textContent =
+    settings.district;
+
+  document.getElementById("welcomeText").textContent =
+    settings.welcome;
+
+  document.getElementById("descriptionText").textContent =
+    settings.description;
+
+  document.getElementById("settingTitle").value =
+    settings.title;
+
+  document.getElementById("settingOrganization").value =
+    settings.organization;
+
+  document.getElementById("settingDistrict").value =
+    settings.district;
+
+  document.getElementById("settingWelcome").value =
+    settings.welcome;
+
+  document.getElementById("settingDescription").value =
+    settings.description;
 }
 
 // =====================================
-// 10. حفظ الإعدادات
+// 21. حفظ الإعدادات
 // =====================================
 
 function saveSettings() {
+
   settings = {
-    title: document.getElementById("settingTitle").value.trim(),
-    organization: document.getElementById("settingOrganization").value.trim(),
-    district: document.getElementById("settingDistrict").value.trim(),
-    welcome: document.getElementById("settingWelcome").value.trim(),
-    description: document.getElementById("settingDescription").value.trim()
+
+    title:
+      document.getElementById("settingTitle").value.trim(),
+
+    organization:
+      document.getElementById("settingOrganization").value.trim(),
+
+    district:
+      document.getElementById("settingDistrict").value.trim(),
+
+    welcome:
+      document.getElementById("settingWelcome").value.trim(),
+
+    description:
+      document.getElementById("settingDescription").value.trim()
   };
 
-  localStorage.setItem("kachaf_settings", JSON.stringify(settings));
+  localStorage.setItem(
+    "kachaf_settings",
+    JSON.stringify(settings)
+  );
+
   applySettings();
 
   alert("تم حفظ الإعدادات بنجاح");
 }
 
 // =====================================
-// 11. استعادة الإعدادات
+// 22. استعادة الإعدادات الافتراضية
 // =====================================
 
 function resetSettings() {
-  if (!confirm("هل تريد استعادة الإعدادات الافتراضية؟")) return;
+
+  if (!confirm("هل تريد استعادة الإعدادات الافتراضية؟")) {
+    return;
+  }
 
   settings = {...defaults};
+
   localStorage.removeItem("kachaf_settings");
+
   applySettings();
 
   alert("تمت استعادة الإعدادات");
 }
 
 // =====================================
-// 12. إدارة الأفواج
+// 23. تحميل الأفواج
 // =====================================
 
-
-let selectedGroupId = null;
-let currentProfile = null;
-
-window.currentRole = null;
-
-async function loadCurrentProfile() {
-  const { data: { user }, error: authError } =
-    await supabaseClient.auth.getUser();
-
-  if (authError || !user) {
-    throw new Error("تعذر التحقق من المستخدم");
-  }
-
-  const { data, error } = await supabaseClient
-    .from("scout_profiles")
-    .select("user_id, full_name, username, role, group_id, unit_id, active")
-    .eq("user_id", user.id)
-    .single();
-
-  if (error) throw error;
-
-  if (!data || !data.active) {
-    throw new Error("الحساب غير نشط");
-  }
-
-  currentProfile = data;
-  window.currentRole = data.role;
-
-  document.getElementById("welcomeText").textContent =
-    "مرحباً " + data.full_name;
-
-  return data;
-}
-
-
 async function getGroups() {
-  const { data, error } = await supabaseClient
+
+  const {data, error} = await supabaseClient
     .from("scout_groups")
     .select("id,name,municipality,leader_name")
     .order("name");
 
   if (error) throw error;
+
   return data || [];
 }
 
+// =====================================
+// 24. إضافة فوج جديد
+// =====================================
+
 async function addGroup() {
-  const name = document.getElementById("groupName").value.trim();
-  const municipality = document.getElementById("groupMunicipality").value.trim();
-  const leader = document.getElementById("groupLeader").value.trim();
-  const message = document.getElementById("groupsMessage");
+
+  if (window.currentRole !== "district_leader") {
+    alert("إضافة الأفواج متاحة لرئيس المقاطعة فقط.");
+    return;
+  }
+
+  const name =
+    document.getElementById("groupName").value.trim();
+
+  const municipality =
+    document.getElementById("groupMunicipality").value.trim();
+
+  const leader =
+    document.getElementById("groupLeader").value.trim();
+
+  const message =
+    document.getElementById("groupsMessage");
 
   if (!name) {
     message.textContent = "يرجى إدخال اسم الفوج";
@@ -879,7 +1165,7 @@ async function addGroup() {
 
   message.textContent = "جارٍ حفظ الفوج...";
 
-  const { error } = await supabaseClient
+  const {error} = await supabaseClient
     .from("scout_groups")
     .insert({
       name,
@@ -888,7 +1174,10 @@ async function addGroup() {
     });
 
   if (error) {
-    message.textContent = "تعذر الحفظ: " + error.message;
+
+    message.textContent =
+      "تعذر الحفظ: " + error.message;
+
     return;
   }
 
@@ -897,36 +1186,60 @@ async function addGroup() {
   document.getElementById("groupLeader").value = "";
 
   message.textContent = "تمت إضافة الفوج بنجاح ⚜️";
+
   await renderGroups();
 }
 
+// =====================================
+// 25. حذف فوج
+// =====================================
+
 async function deleteGroup(id) {
+
+  if (window.currentRole !== "district_leader") {
+    alert("غير مسموح لك بحذف الأفواج.");
+    return;
+  }
+
   if (!confirm("هل تريد حذف هذا الفوج؟")) return;
 
-  const { error } = await supabaseClient
+  const {error} = await supabaseClient
     .from("scout_groups")
     .delete()
     .eq("id", id);
 
   if (error) {
+
     alert("تعذر حذف الفوج: " + error.message);
     return;
   }
 
   if (selectedGroupId === id) {
     selectedGroupId = null;
+
+    document.getElementById("unitsArea").innerHTML =
+      "<p>اختر فوجاً لعرض وحداته.</p>";
   }
 
   await renderGroups();
 }
 
+// =====================================
+// 26. عرض الأفواج
+// =====================================
+
 async function renderGroups() {
-  const container = document.getElementById("groupsList");
+
+  const container =
+    document.getElementById("groupsList");
+
   container.textContent = "جارٍ تحميل الأفواج...";
 
   try {
+
     const groups = await getGroups();
-    container.innerHTML = "";
+
+    container.replaceChildren();
 
     if (!groups.length) {
       container.textContent = "لا توجد أفواج مسجلة.";
@@ -934,6 +1247,7 @@ async function renderGroups() {
     }
 
     groups.forEach(group => {
+
       const item = document.createElement("div");
       item.className = "group-item";
 
@@ -943,6 +1257,7 @@ async function renderGroups() {
       title.textContent = "🏕️ " + group.name;
 
       const details = document.createElement("p");
+
       details.textContent =
         "البلدية: " + (group.municipality || "غير محددة") +
         " | القائد: " + (group.leader_name || "غير محدد");
@@ -953,129 +1268,142 @@ async function renderGroups() {
 
       const view = document.createElement("button");
       view.textContent = "الوحدات";
-      view.onclick = () => showGroupUnits(group.id, group.name);
+
+      view.onclick = () =>
+        showGroupUnits(group.id, group.name);
 
       actions.append(view);
 
       if (window.currentRole === "district_leader") {
+
         const del = document.createElement("button");
+
         del.className = "danger";
         del.textContent = "حذف";
+
         del.onclick = () => deleteGroup(group.id);
+
         actions.append(del);
       }
 
       item.append(info, actions);
+
       container.append(item);
     });
 
   } catch (error) {
-    container.textContent = "خطأ في تحميل الأفواج: " + error.message;
+
+    container.textContent =
+      "خطأ في تحميل الأفواج: " + error.message;
   }
 }
 
-
 // =====================================
-// إدارة الوحدات الكشفية
+// 27. عرض وحدات الفوج
 // =====================================
-
-
-const scoutStages = [
-  "الأشبال",
-  "الزهرات",
-  "الكشاف",
-  "الكشاف المتقدم",
-  "الجوالة",
-  "الدليلات"
-];
-
 
 async function showGroupUnits(groupId, groupName) {
+
   selectedGroupId = groupId;
 
   const area = document.getElementById("unitsArea");
+
   area.replaceChildren();
 
   const heading = document.createElement("h3");
+
   heading.textContent = "⚜️ وحدات فوج: " + groupName;
+
   area.append(heading);
 
-  // نموذج إضافة وحدة
-  const form = document.createElement("div");
-  form.className = "panel";
+  if (window.currentRole === "district_leader") {
 
-  const title = document.createElement("h4");
-  title.textContent = "إضافة وحدة كشفية";
+    const form = document.createElement("div");
+    form.className = "panel";
 
-  const nameInput = document.createElement("input");
-  nameInput.id = "newUnitName";
-  nameInput.placeholder = "اسم الوحدة";
+    const title = document.createElement("h4");
+    title.textContent = "إضافة وحدة كشفية";
 
-  const stageSelect = document.createElement("select");
-  stageSelect.id = "newUnitStage";
+    const nameInput = document.createElement("input");
+    nameInput.id = "newUnitName";
+    nameInput.placeholder = "اسم الوحدة";
 
-  stageSelect.add(new Option("اختر المرحلة الكشفية", ""));
+    const stageSelect = document.createElement("select");
+    stageSelect.id = "newUnitStage";
 
-  scoutStages.forEach(stage => {
-    stageSelect.add(new Option(stage, stage));
-  });
+    stageSelect.add(
+      new Option("اختر المرحلة الكشفية", "")
+    );
 
-  const saveButton = document.createElement("button");
-  saveButton.textContent = "حفظ الوحدة";
-  saveButton.onclick = addScoutUnit;
+    scoutStages.forEach(stage => {
+      stageSelect.add(new Option(stage, stage));
+    });
 
-  const message = document.createElement("p");
-  message.id = "unitMessage";
-  message.className = "status";
+    const saveButton = document.createElement("button");
+    saveButton.textContent = "حفظ الوحدة";
+    saveButton.onclick = addScoutUnit;
 
-  form.append(
-    title,
-    nameInput,
-    stageSelect,
-    saveButton,
-    message
-  );
+    const message = document.createElement("p");
+    message.id = "unitMessage";
+    message.className = "status";
 
-  area.append(form);
+    form.append(
+      title,
+      nameInput,
+      stageSelect,
+      saveButton,
+      message
+    );
 
-  // قائمة الوحدات
+    area.append(form);
+  }
+
   const listTitle = document.createElement("h4");
   listTitle.textContent = "قائمة الوحدات الكشفية";
+
   area.append(listTitle);
 
   const list = document.createElement("div");
   list.id = "scoutUnitsList";
+
   area.append(list);
 
   await renderScoutUnits(groupId);
 }
 
-
 // =====================================
-// تحميل وحدات الفوج
+// 28. تحميل وحدات الفوج
 // =====================================
 
 async function renderScoutUnits(groupId) {
 
   const list = document.getElementById("scoutUnitsList");
 
+  if (!list) return;
+
   list.textContent = "جارٍ تحميل الوحدات...";
 
-  const { data, error } = await supabaseClient
+  const {data, error} = await supabaseClient
     .from("scout_units")
     .select("id,name,stage,group_id")
     .eq("group_id", groupId)
     .order("name");
 
   if (error) {
-    list.textContent = "تعذر تحميل الوحدات: " + error.message;
+
+    list.textContent =
+      "تعذر تحميل الوحدات: " + error.message;
+
     return;
   }
 
   list.replaceChildren();
 
   if (!data || data.length === 0) {
-    list.textContent = "لا توجد وحدات مسجلة لهذا الفوج.";
+
+    list.textContent =
+      "لا توجد وحدات مسجلة لهذا الفوج.";
+
     return;
   }
 
@@ -1090,106 +1418,55 @@ async function renderScoutUnits(groupId) {
     name.textContent = "⚜️ " + unit.name;
 
     const stage = document.createElement("p");
-    stage.textContent = "المرحلة: " + (unit.stage || "غير محددة");
+    stage.textContent =
+      "المرحلة: " + (unit.stage || "غير محددة");
 
     info.append(name, stage);
 
-    
-const actions = document.createElement("div");
+    const actions = document.createElement("div");
 
-actions.style.display = "flex";
-actions.style.gap = "5px";
+    if (window.currentRole === "district_leader") {
 
-// زر التعديل
-const editButton = document.createElement("button");
-editButton.textContent = "✏️ تعديل";
-editButton.className = "secondary";
+      const editButton = document.createElement("button");
+      editButton.textContent = "✏️ تعديل";
+      editButton.className = "secondary";
 
-editButton.onclick = () => editScoutUnit(unit);
+      editButton.onclick = () => editScoutUnit(unit);
 
-// زر الحذف
-const deleteButton = document.createElement("button");
-deleteButton.textContent = "🗑️ حذف";
-deleteButton.className = "danger";
+      const deleteButton = document.createElement("button");
+      deleteButton.textContent = "🗑️ حذف";
+      deleteButton.className = "danger";
 
-deleteButton.onclick = () => deleteScoutUnit(unit.id);
+      deleteButton.onclick = () => deleteScoutUnit(unit.id);
 
-// إضافة الأزرار
-actions.append(editButton, deleteButton);
+      actions.append(editButton, deleteButton);
+    }
 
-// تجميع بيانات الوحدة
-item.append(info, actions);
+    item.append(info, actions);
 
-// عرض الوحدة
-list.append(item);
-
+    list.append(item);
   });
 }
-async function editScoutUnit(unit) {
-  const newName = prompt("اسم الوحدة الجديد:", unit.name);
-  if (newName === null) return;
 
-  if (!newName.trim()) {
-    alert("اسم الوحدة مطلوب");
-    return;
-  }
-
-  const newStage = prompt(
-    "اختر المرحلة:\n" + scoutStages.join("\n"),
-    unit.stage
-  );
-
-  if (newStage === null) return;
-
-  if (!scoutStages.includes(newStage)) {
-    alert("المرحلة غير صحيحة");
-    return;
-  }
-
-  const { error } = await supabaseClient
-    .from("scout_units")
-    .update({
-      name: newName.trim(),
-      stage: newStage
-    })
-    .eq("id", unit.id)
-    .eq("group_id", selectedGroupId);
-
-  if (error) {
-    alert("تعذر التعديل: " + error.message);
-    return;
-  }
-
-  alert("تم تعديل الوحدة بنجاح ⚜️");
-  await renderScoutUnits(selectedGroupId);
-}
-  async function deleteScoutUnit(unitId) {
-  if (!confirm("هل تريد حذف هذه الوحدة؟")) return;
-
-  const { error } = await supabaseClient
-    .from("scout_units")
-    .delete()
-    .eq("id", unitId)
-    .eq("group_id", selectedGroupId);
-
-  if (error) {
-    alert("تعذر الحذف: " + error.message);
-    return;
-  }
-
-  alert("تم حذف الوحدة بنجاح");
-  await renderScoutUnits(selectedGroupId);
-  }
 // =====================================
-// إضافة وحدة جديدة
+// 29. إضافة وحدة جديدة
 // =====================================
 
 async function addScoutUnit() {
 
-  const name = document.getElementById("newUnitName").value.trim();
-  const stage = document.getElementById("newUnitStage").value;
+  if (window.currentRole !== "district_leader") {
+    alert("إضافة الوحدات متاحة لرئيس المقاطعة فقط.");
+    return;
+  }
 
-  const message = document.getElementById("unitMessage");
+  const name =
+    document.getElementById("newUnitName").value.trim();
+
+  const stage =
+    document.getElementById("newUnitStage").value;
+
+  const message =
+    document.getElementById("unitMessage");
 
   if (!selectedGroupId) {
     message.textContent = "يرجى اختيار الفوج أولاً.";
@@ -1197,13 +1474,14 @@ async function addScoutUnit() {
   }
 
   if (!name || !stage) {
-    message.textContent = "يرجى إدخال اسم الوحدة واختيار المرحلة.";
+    message.textContent =
+      "يرجى إدخال اسم الوحدة واختيار المرحلة.";
     return;
   }
 
   message.textContent = "جارٍ حفظ الوحدة...";
 
-  const { error } = await supabaseClient
+  const {error} = await supabaseClient
     .from("scout_units")
     .insert({
       name: name,
@@ -1212,7 +1490,10 @@ async function addScoutUnit() {
     });
 
   if (error) {
-    message.textContent = "تعذر الحفظ: " + error.message;
+
+    message.textContent =
+      "تعذر الحفظ: " + error.message;
+
     return;
   }
 
@@ -1224,36 +1505,42 @@ async function addScoutUnit() {
   await renderScoutUnits(selectedGroupId);
 }
 
-
 // =====================================
-// تعديل وحدة
+// 30. تعديل وحدة
 // =====================================
 
 async function editScoutUnit(unit) {
 
-  const newName = prompt("اسم الوحدة الجديد:", unit.name);
+  if (window.currentRole !== "district_leader") {
+    alert("غير مسموح لك بتعديل الوحدات.");
+    return;
+  }
+
+  const newName = prompt(
+    "اسم الوحدة الجديد:",
+    unit.name
+  );
 
   if (newName === null) return;
 
   if (!newName.trim()) {
-    alert("اسم الوحدة مطلوب.");
+    alert("اسم الوحدة مطلوب");
     return;
   }
 
   const newStage = prompt(
-    "اختر المرحلة من القائمة التالية:\n" +
-    scoutStages.join("\n"),
+    "اختر المرحلة:\n" + scoutStages.join("\n"),
     unit.stage || "الأشبال"
   );
 
   if (newStage === null) return;
 
   if (!scoutStages.includes(newStage)) {
-    alert("المرحلة الكشفية غير صحيحة.");
+    alert("المرحلة غير صحيحة");
     return;
   }
 
-  const { error } = await supabaseClient
+  const {error} = await supabaseClient
     .from("scout_units")
     .update({
       name: newName.trim(),
@@ -1263,54 +1550,66 @@ async function editScoutUnit(unit) {
     .eq("group_id", selectedGroupId);
 
   if (error) {
-    alert("تعذر تعديل الوحدة: " + error.message);
+
+    alert("تعذر التعديل: " + error.message);
     return;
   }
 
-  alert("تم تعديل بيانات الوحدة بنجاح ⚜️");
+  alert("تم تعديل الوحدة بنجاح ⚜️");
 
   await renderScoutUnits(selectedGroupId);
 }
 
-
 // =====================================
-// حذف وحدة
+// 31. حذف وحدة
 // =====================================
 
 async function deleteScoutUnit(unitId) {
+
+  if (window.currentRole !== "district_leader") {
+    alert("غير مسموح لك بحذف الوحدات.");
+    return;
+  }
 
   if (!confirm("هل تريد حذف هذه الوحدة الكشفية؟")) {
     return;
   }
 
-  const { error } = await supabaseClient
+  const {error} = await supabaseClient
     .from("scout_units")
     .delete()
     .eq("id", unitId)
     .eq("group_id", selectedGroupId);
 
   if (error) {
-    alert("تعذر حذف الوحدة: " + error.message);
+
+    alert("تعذر الحذف: " + error.message);
     return;
   }
 
-  alert("تم حذف الوحدة بنجاح.");
+  alert("تم حذف الوحدة بنجاح ⚜️");
 
   await renderScoutUnits(selectedGroupId);
 }
 
-
 // =====================================
-// 13. بدء التطبيق
+// 32. بدء التطبيق
 // =====================================
-
 
 document.addEventListener("DOMContentLoaded", async function() {
+
+  // إظهار صفحة الدخول أولاً
+  showLogin();
+
+  // تحميل الإعدادات
   loadSettings();
+
+  // التحقق من جلسة المستخدم
   await checkLogin();
+
 });
 
-
 </script>
+
 </body>
 </html>
