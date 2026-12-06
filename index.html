@@ -372,6 +372,10 @@ const defaults = {
 };
 
 let settings = {...defaults};
+  let currentUser = null;
+window.currentRole = null;
+window.currentGroupId = null;
+window.currentUnitId = null;
 
 // =====================================
 // 3. تسجيل الدخول
@@ -628,14 +632,54 @@ async function resetLeaderPassword(userId, leaderName) {
 // =====================================
 // 4. التحقق من الجلسة
 // =====================================
+async function loadUserProfile() {
+  const { data: { user }, error: authError } =
+    await supabaseClient.auth.getUser();
 
-async function checkLogin() {
-  const {data, error} = await supabaseClient.auth.getUser();
-
-  if (error || !data.user) {
-    showLogin();
-    return;
+  if (authError || !user) {
+    throw new Error("المستخدم غير مسجل الدخول");
   }
+
+  currentUser = user;
+
+  const { data: profile, error } = await supabaseClient
+    .from("scout_profiles")
+    .select("full_name, role, group_id, unit_id, active")
+    .eq("user_id", user.id)
+    .single();
+
+  if (error || !profile || !profile.active) {
+    throw new Error("تعذر تحديد صلاحيات الحساب");
+  }
+
+  window.currentRole = profile.role;
+  window.currentGroupId = profile.group_id;
+  window.currentUnitId = profile.unit_id;
+
+  document.getElementById("welcomeText").textContent =
+    "مرحباً " + profile.full_name;
+}
+async function checkLogin() {
+  try {
+    await loadUserProfile();
+
+    document.getElementById("loginBox").classList.add("hidden");
+    document.getElementById("appContent").classList.remove("hidden");
+
+    loadSettings();
+    await renderGroups();
+
+    if (window.currentRole === "district_leader") {
+      document.getElementById("leaderAccountsCard")
+        ?.classList.remove("hidden");
+    }
+
+  } catch (error) {
+    console.error(error);
+    await supabaseClient.auth.signOut();
+    showLogin();
+  }
+}
 
   document.getElementById("loginBox").classList.add("hidden");
   document.getElementById("appContent").classList.remove("hidden");
