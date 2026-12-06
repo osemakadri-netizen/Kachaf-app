@@ -7,6 +7,8 @@
 <title>كشّاف | تطبيق المقاطعة</title>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode"></script>
 
 <style>
 *{box-sizing:border-box}
@@ -51,6 +53,10 @@ hr{border:0;border-top:1px solid #eee;margin:20px 0}
   display: none;
 }
 
+.member-card{background:#fff;border:1px solid #eee;border-radius:12px;padding:14px;text-align:center;box-shadow:0 2px 8px #0000000d}
+.member-card .qr-box{display:flex;justify-content:center;margin:10px auto;min-height:130px}
+.member-card .qr-box img,.member-card .qr-box canvas{max-width:130px}
+@media print{body *{visibility:hidden!important}.print-card,.print-card *{visibility:visible!important}.print-card{position:absolute;inset:0;margin:0 auto;width:90%;box-shadow:none;border:1px solid #aaa}}
 #loadingScreen .symbol {
   font-size: 45px;
   margin-bottom: 10px;
@@ -192,12 +198,15 @@ hr{border:0;border-top:1px solid #eee;margin:20px 0}
     </div>
   </div>
 
-  <!-- الأعضاء -->
+  <!-- الأعضاء والبطاقات الشخصية -->
   <div id="membersSection" class="section panel">
     <button class="secondary" onclick="goHome()">⬅ الرئيسية</button>
-    <h2>👥 الأعضاء</h2>
-    <p>فضاء إدارة الأعضاء والمنخرطين.</p>
-    <p class="status">سيتم ربط هذا القسم بقاعدة البيانات في المرحلة القادمة.</p>
+    <h2>👥 الأعضاء والرموز الشخصية</h2>
+    <p class="status">لكل عضو رمز QR ثابت خاص به. يمكن طباعة بطاقته واستعمالها للحضور في أي من الفوجين.</p>
+    <input id="memberSearch" placeholder="ابحث باسم العضو..." oninput="filterMemberCards()">
+    <button onclick="loadMemberCards()">تحديث قائمة الأعضاء</button>
+    <p id="membersMessage" class="status"></p>
+    <div id="membersList" class="grid"></div>
   </div>
 
   <!-- الدروس -->
@@ -224,8 +233,18 @@ hr{border:0;border-top:1px solid #eee;margin:20px 0}
   <!-- الحضور -->
   <div id="attendanceSection" class="section panel">
     <button class="secondary" onclick="goHome()">⬅ الرئيسية</button>
-    <h2>📋 الحضور والغياب</h2>
-    <p>فضاء متابعة الحضور والغياب.</p>
+    <h2>📋 تسجيل الحضور بالـ QR</h2>
+    <p>يمكن لأي قائد فوج أو قائد وحدة مسح رمز أي عضو من الفوجين. سيُسجّل الحضور في فوج العضو الأصلي.</p>
+    <button id="startScannerButton" onclick="startAttendanceScanner()">📷 تشغيل الكاميرا ومسح QR</button>
+    <button class="secondary" onclick="stopAttendanceScanner()">إيقاف الكاميرا</button>
+    <div id="qr-reader" style="width:100%;max-width:500px;margin:15px auto"></div>
+    <p id="scanMessage" class="status" aria-live="polite"></p>
+    <hr>
+    <div class="topbar">
+      <h3>حضور اليوم في فوجك</h3>
+      <button class="secondary" onclick="loadTodayAttendance()">تحديث</button>
+    </div>
+    <div id="todayAttendanceList"></div>
   </div>
 
   <!-- إدارة حسابات القادة -->
@@ -1618,11 +1637,182 @@ async function deleteScoutUnit(unitId) {
   await renderScoutUnits(selectedGroupId);
 }
 
+
+// =====================================
+// 33. بطاقات الأعضاء ورموز QR الشخصية
+// =====================================
+let memberCardCache = [];
+let attendanceScanner = null;
+let lastScannedCode = "";
+let lastScannedAt = 0;
+
+async function loadMemberCards() {
+  const box = document.getElementById("membersList");
+  const msg = document.getElementById("membersMessage");
+  box.replaceChildren();
+  msg.textContent = "جارٍ تحميل الأعضاء...";
+  try {
+    let query = supabaseClient.from("scout_profiles")
+      .select("user_id,full_name,role,group_id,unit_id,active")
+      .eq("active", true).eq("role", "scout").order("full_name");
+    const {data, error} = await query;
+    if (error) throw error;
+    memberCardCache = data || [];
+    if (!memberCardCache.length) {
+      msg.textContent = "لا يوجد أعضاء ظاهرون لحسابك حالياً. تأكد من إضافة الأعضاء إلى scout_profiles ومن صلاحيات القراءة.";
+      return;
+    }
+    const groupIds = [...new Set(memberCardCache.map(x => x.group_id).filter(Boolean))];
+    let groupMap = {};
+    if (groupIds.length) {
+      const {data: groups, error: groupError} = await supabaseClient
+        .from("scout_groups").select("id,name").in("id", groupIds);
+      if (!groupError) (groups || []).forEach(g => groupMap[g.id] = g.name);
+    }
+    memberCardCache.forEach((member, index) => {
+      const card = document.createElement("div");
+      card.className = "member-card";
+      card.dataset.name = (member.full_name || "").toLowerCase();
+      const title = document.createElement("strong");
+      title.textContent = member.full_name || "عضو كشفي";
+      const group = document.createElement("p");
+      group.className = "status";
+      group.textContent = "الفوج الأصلي: " + (groupMap[member.group_id] || "غير محدد");
+      const qr = document.createElement("div");
+      qr.className = "qr-box";
+      qr.id = "memberQr_" + index;
+      const code = document.createElement("small");
+      code.className = "status";
+      code.textContent = "رمز العضوية الشخصي";
+      const print = document.createElement("button");
+      print.textContent = "🖨️ طباعة البطاقة";
+      print.onclick = () => printMemberCard(card, member.full_name || "عضو كشفي");
+      card.append(title, group, qr, code, print);
+      box.append(card);
+      if (window.QRCode) new QRCode(qr, {text: member.user_id, width: 128, height: 128, correctLevel: QRCode.CorrectLevel.M});
+      else qr.textContent = "تعذر تحميل مولّد QR؛ تحقق من اتصال الإنترنت.";
+    });
+    msg.textContent = `تم تحميل ${memberCardCache.length} عضو.`;
+    filterMemberCards();
+  } catch (e) {
+    msg.textContent = "تعذر تحميل الأعضاء: " + e.message;
+  }
+}
+
+function filterMemberCards() {
+  const term = (document.getElementById("memberSearch")?.value || "").trim().toLowerCase();
+  document.querySelectorAll("#membersList .member-card").forEach(card => {
+    card.classList.toggle("hidden", term && !card.dataset.name.includes(term));
+  });
+}
+
+function printMemberCard(card, memberName) {
+  card.classList.add("print-card");
+  const previous = document.title;
+  document.title = "بطاقة العضو - " + memberName;
+  window.print();
+  document.title = previous;
+  setTimeout(() => card.classList.remove("print-card"), 800);
+}
+
+// =====================================
+// 34. مسح QR وتسجيل الحضور في الفوج الأصلي
+// =====================================
+async function startAttendanceScanner() {
+  const msg = document.getElementById("scanMessage");
+  if (!(["district_leader", "group_leader", "unit_leader"].includes(window.currentRole))) {
+    msg.textContent = "هذه الخاصية متاحة لقادة المقاطعة والأفواج والوحدات فقط.";
+    return;
+  }
+  if (!window.Html5Qrcode) {
+    msg.textContent = "تعذر تحميل قارئ QR. تحقق من اتصال الإنترنت.";
+    return;
+  }
+  try {
+    if (!attendanceScanner) attendanceScanner = new Html5Qrcode("qr-reader");
+    const cameras = await Html5Qrcode.getCameras();
+    if (!cameras || !cameras.length) throw new Error("لم يتم العثور على كاميرا.");
+    const camera = cameras.find(c => /back|rear|environment/i.test(c.label)) || cameras[0];
+    msg.textContent = "وجّه الكاميرا نحو الرمز الشخصي للعضو...";
+    await attendanceScanner.start(camera.id, {fps: 10, qrbox: {width: 230, height: 230}},
+      decodedText => handleScannedMember(decodedText), () => {});
+    document.getElementById("startScannerButton").disabled = true;
+  } catch (e) {
+    msg.textContent = "تعذر تشغيل الكاميرا: " + e.message + " — اسمح للمتصفح باستعمال الكاميرا وافتح الموقع عبر HTTPS.";
+  }
+}
+
+async function stopAttendanceScanner() {
+  const button = document.getElementById("startScannerButton");
+  try {
+    if (attendanceScanner && attendanceScanner.isScanning) await attendanceScanner.stop();
+  } catch (e) { console.warn(e); }
+  button.disabled = false;
+}
+
+async function handleScannedMember(rawValue) {
+  const code = String(rawValue || "").trim();
+  const now = Date.now();
+  if (!code || (code === lastScannedCode && now - lastScannedAt < 4000)) return;
+  lastScannedCode = code;
+  lastScannedAt = now;
+  const msg = document.getElementById("scanMessage");
+  msg.textContent = "تمت قراءة الرمز، جارٍ تسجيل الحضور...";
+  try {
+    // الرمز هو UUID الخاص بحساب العضو؛ التحقق والصلاحيات تتم داخل قاعدة البيانات.
+    const {data, error} = await supabaseClient.rpc("record_scout_attendance_by_qr", {p_member_id: code});
+    if (error) throw error;
+    const result = Array.isArray(data) ? data[0] : data;
+    if (!result || result.ok !== true) throw new Error(result?.message || "لم يتم تسجيل الحضور.");
+    msg.textContent = result.already_recorded
+      ? `ℹ️ ${result.member_name}: مسجل حاضر مسبقاً اليوم في فوج ${result.group_name}.`
+      : `✅ تم تسجيل حضور ${result.member_name} في فوجِه الأصلي: ${result.group_name}.`;
+    await loadTodayAttendance();
+    if (navigator.vibrate) navigator.vibrate(120);
+  } catch (e) {
+    msg.textContent = "❌ لم يتم تسجيل الحضور: " + e.message;
+  }
+}
+
+async function loadTodayAttendance() {
+  const box = document.getElementById("todayAttendanceList");
+  if (!box) return;
+  box.textContent = "جارٍ تحميل سجل اليوم...";
+  const today = new Date().toLocaleDateString("en-CA");
+  try {
+    const {data, error} = await supabaseClient.from("scout_attendance")
+      .select("member_id,attended_on,status,scout_profiles!scout_attendance_member_id_fkey(full_name,group_id)")
+      .eq("attended_on", today).eq("status", "present").order("created_at", {ascending: false});
+    if (error) throw error;
+    box.replaceChildren();
+    if (!data || !data.length) { box.textContent = "لا توجد تسجيلات حضور ظاهرة لهذا اليوم."; return; }
+    data.forEach(row => {
+      const item = document.createElement("div");
+      item.className = "group-item";
+      const profile = row.scout_profiles || {};
+      item.textContent = `✅ ${profile.full_name || "عضو"} — ${row.attended_on}`;
+      box.append(item);
+    });
+  } catch (e) {
+    box.textContent = "تعذر تحميل سجل الحضور: " + e.message;
+  }
+}
+
+// عند فتح قسمي الأعضاء أو الحضور، نحمّل البيانات اللازمة.
+const originalShowSection = showSection;
+showSection = function(sectionId) {
+  originalShowSection(sectionId);
+  if (sectionId === "membersSection") loadMemberCards();
+  if (sectionId === "attendanceSection") loadTodayAttendance();
+};
+
 // =====================================
 // 32. بدء التطبيق
 // =====================================
 
 document.addEventListener("DOMContentLoaded", async function() {
+  const groupPicker = document.getElementById("leaderGroup");
+  if (groupPicker) groupPicker.addEventListener("change", loadUnitsForSelectedGroup);
   loadSettings();
   await checkLogin();
 });
