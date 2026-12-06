@@ -529,26 +529,26 @@ async function loginUser() {
 // =====================================
 // 7. التحقق من الجلسة عند فتح الصفحة
 // =====================================
-
 async function checkLogin() {
-
-  showLogin();
+  const loading = document.getElementById("loadingScreen");
 
   try {
-
-    const {data, error} =
+    // نتحقق من الجلسة دون إظهار صفحة الدخول
+    const { data, error } =
       await supabaseClient.auth.getSession();
 
     if (error) throw error;
 
+    // إذا ما كاش جلسة، نظهر صفحة الدخول
     if (!data.session) {
+      showLogin();
       return;
     }
 
+    // إذا كاينة جلسة، نفتح التطبيق
     await openApplication();
 
   } catch (error) {
-
     console.error("Session error:", error);
 
     await supabaseClient.auth.signOut();
@@ -562,7 +562,10 @@ async function checkLogin() {
     showLogin();
 
     document.getElementById("loginMessage").textContent =
-      "انتهت الجلسة أو تعذر التحقق من الحساب. يرجى تسجيل الدخول مجدداً.";
+      "يرجى تسجيل الدخول مجدداً: " + error.message;
+
+  } finally {
+    loading.classList.add("hidden");
   }
 }
 
@@ -1620,16 +1623,8 @@ async function deleteScoutUnit(unitId) {
 // =====================================
 
 document.addEventListener("DOMContentLoaded", async function() {
-
-  // إظهار صفحة الدخول أولاً
-  showLogin();
-
-  // تحميل الإعدادات
   loadSettings();
-
-  // التحقق من جلسة المستخدم
   await checkLogin();
-
 });
 
 </script>
