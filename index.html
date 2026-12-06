@@ -755,7 +755,41 @@ function resetSettings() {
 // 12. إدارة الأفواج
 // =====================================
 
+
 let selectedGroupId = null;
+let currentProfile = null;
+
+window.currentRole = null;
+
+async function loadCurrentProfile() {
+  const { data: { user }, error: authError } =
+    await supabaseClient.auth.getUser();
+
+  if (authError || !user) {
+    throw new Error("تعذر التحقق من المستخدم");
+  }
+
+  const { data, error } = await supabaseClient
+    .from("scout_profiles")
+    .select("user_id, full_name, username, role, group_id, unit_id, active")
+    .eq("user_id", user.id)
+    .single();
+
+  if (error) throw error;
+
+  if (!data || !data.active) {
+    throw new Error("الحساب غير نشط");
+  }
+
+  currentProfile = data;
+  window.currentRole = data.role;
+
+  document.getElementById("welcomeText").textContent =
+    "مرحباً " + data.full_name;
+
+  return data;
+}
+
 
 async function getGroups() {
   const { data, error } = await supabaseClient
