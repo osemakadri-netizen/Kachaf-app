@@ -466,15 +466,16 @@ async function loadMemberCards() {
 
       box.append(card);
 
-      if (window.QRCode) {
-
-        new QRCode(qr, {
-          text: member.qr_token,
-          width: 128,
-          height: 128,
-          correctLevel: QRCode.CorrectLevel.H
-        });
-
+      if (window.QRCode && member.qr_token) {
+  new QRCode(qr, {
+    text: String(member.qr_token),
+    width: 180,
+    height: 180,
+    correctLevel: QRCode.CorrectLevel.M
+  });
+} else {
+  qr.textContent = "رمز QR غير متوفر لهذا العضو";
+}
       }
 
     });
