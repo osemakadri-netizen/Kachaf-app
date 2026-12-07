@@ -845,8 +845,59 @@ async function handleScannedMember(rawValue) {
   }
 }
 
-  async function loadTodayAttendance(){const box=document.getElementById("todayAttendanceList");if(!box)return;box.textContent="جارٍ تحميل سجل اليوم...";const today=new Date().toLocaleDateString("en-CA");try{const {data,error}=await supabaseClient.from("scout_attendance").select("member_id,attended_on,status,scout_profiles!scout_attendance_member_id_fkey(full_name,group_id)").eq("attended_on",today).eq("status","present").order("created_at",{ascending:false});if(error)throw error;box.replaceChildren();if(!data||!data.length){box.textContent="لا توجد تسجيلات حضور ظاهرة لهذا اليوم.";return;}data.forEach(row=>{const item=document.createElement("div");item.className="group-item";const profile=row.scout_profiles||{};item.textContent=`✅ ${profile.full_name||"عضو"} — ${row.attended_on}`;box.append(item);});}catch(e){box.textContent="تعذر تحميل سجل الحضور: "+e.message;}}
-const originalShowSection=showSection;showSection=function(sectionId){originalShowSection(sectionId);if(sectionId==="membersSection")loadMemberCards();if(sectionId==="attendanceSection")loadTodayAttendance();if(sectionId==="lessonsSection"){setContentPermissions();loadLessons();}if(sectionId==="activitiesSection"){setContentPermissions();loadActivities();}if(sectionId==="newsSection"){setContentPermissions();loadAnnouncements();}};
+
+async function loadTodayAttendance() {
+  const box = document.getElementById("todayAttendanceList");
+  if (!box) return;
+
+  if (!selectedActivityId) {
+    box.textContent = "اختر حصة لعرض سجل الحضور الخاص بها.";
+    return;
+  }
+
+  box.textContent = "جارٍ تحميل سجل الحصة...";
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("scout_attendance")
+      .select(`
+        member_id,
+        activity_id,
+        attended_on,
+        status,
+        scout_profiles!scout_attendance_member_id_fkey(full_name,group_id)
+      `)
+      .eq("activity_id", selectedActivityId)
+      .eq("status", "present")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+
+    box.replaceChildren();
+
+    if (!data || !data.length) {
+      box.textContent = "لا يوجد حضور مسجل في هذه الحصة حتى الآن.";
+      return;
+    }
+
+    data.forEach(row => {
+      const item = document.createElement("div");
+      item.className = "group-item";
+
+      const profile = row.scout_profiles || {};
+
+      item.textContent =
+        `✅ ${profile.full_name || "عضو"} — ${row.attended_on}`;
+
+      box.append(item);
+    });
+
+  } catch (error) {
+    box.textContent = "تعذر تحميل الحضور: " + error.message;
+  }
+}
+
+  const originalShowSection=showSection;showSection=function(sectionId){originalShowSection(sectionId);if(sectionId==="membersSection")loadMemberCards();if(sectionId==="attendanceSection")loadTodayAttendance();if(sectionId==="lessonsSection"){setContentPermissions();loadLessons();}if(sectionId==="activitiesSection"){setContentPermissions();loadActivities();}if(sectionId==="newsSection"){setContentPermissions();loadAnnouncements();}};
 
 // ===== المحتوى التكويني والأنشطة والإعلانات =====
 const contentCanManage=()=>["district_leader","group_leader"].includes(window.currentRole);
