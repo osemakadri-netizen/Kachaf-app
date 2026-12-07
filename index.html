@@ -289,6 +289,26 @@
   </div>
 
   <div id="todayAttendanceList"></div>
+  <hr>
+
+<div class="panel" id="attendanceHistoryPanel">
+
+  <div class="topbar">
+    <h3>📚 سجل الحضور لجميع الحصص</h3>
+
+    <button class="secondary"
+      onclick="loadAttendanceSessions()">
+      🔄 تحديث
+    </button>
+  </div>
+
+  <p class="status">
+    اختر أي حصة سابقة للاطلاع على أسماء الحاضرين وطباعة التقرير.
+  </p>
+
+  <div id="attendanceHistoryList"></div>
+
+</div>
 
 </div>
 
@@ -660,6 +680,7 @@ async function loadAttendanceSessions() {
     if (error) throw error;
 
     attendanceSessions = data || [];
+    renderAttendanceHistory();
     select.replaceChildren(new Option("اختر الحصة", ""));
 
     attendanceSessions.forEach(session => {
@@ -697,7 +718,62 @@ async function loadAttendanceSessions() {
   }
 }
 
+function renderAttendanceHistory() {
 
+  const box = document.getElementById("attendanceHistoryList");
+  if (!box) return;
+
+  box.replaceChildren();
+
+  if (!attendanceSessions || !attendanceSessions.length) {
+    box.textContent = "لا توجد حصص سابقة مسجلة.";
+    return;
+  }
+
+  attendanceSessions.forEach(session => {
+
+    const card = document.createElement("div");
+    card.className = "group-item";
+
+    const title = document.createElement("h4");
+    title.textContent = "📚 " + session.title;
+
+    const date = document.createElement("p");
+    date.textContent = "📅 التاريخ: " +
+      (session.activity_date || "غير محدد");
+
+    const location = document.createElement("p");
+    location.textContent = "📍 المكان: " +
+      (session.location || "غير محدد");
+
+    const viewButton = document.createElement("button");
+    viewButton.textContent = "👥 عرض الحاضرين";
+    viewButton.onclick = () => {
+
+      selectedActivityId = session.id;
+
+      document.getElementById("attendanceSessionSelect").value =
+        session.id;
+
+      selectAttendanceSession();
+
+      document.getElementById("todayAttendanceList")
+        .scrollIntoView({ behavior: "smooth", block: "start" });
+
+    };
+
+    const printButton = document.createElement("button");
+    printButton.className = "secondary";
+    printButton.textContent = "🖨️ طباعة تقرير PDF";
+    printButton.onclick = () => printAttendanceReport(session);
+
+    card.append(title, date, location, viewButton, printButton);
+
+    box.append(card);
+
+  });
+
+}
 function selectAttendanceSession() {
   const select = document.getElementById("attendanceSessionSelect");
   const message = document.getElementById("selectedSessionMessage");
@@ -882,54 +958,132 @@ async function handleScannedMember(rawValue) {
 
 
 async function loadTodayAttendance() {
+
   const box = document.getElementById("todayAttendanceList");
   if (!box) return;
 
   if (!selectedActivityId) {
-    box.textContent = "اختر حصة لعرض سجل الحضور الخاص بها.";
+    box.textContent = "اختر حصة لعرض الحاضرين.";
     return;
   }
 
-  box.textContent = "جارٍ تحميل سجل الحصة...";
+  box.textContent = "⏳ جارٍ تحميل أسماء الحاضرين...";
 
   try {
+
     const { data, error } = await supabaseClient
       .from("scout_attendance")
       .select(`
         member_id,
         activity_id,
         attended_on,
+        created_at,
         status,
-        scout_profiles!scout_attendance_member_id_fkey(full_name,group_id)
+        scout_profiles!scout_attendance_member_id_fkey(
+          full_name,
+          group_id,
+          unit_id
+        )
       `)
       .eq("activity_id", selectedActivityId)
       .eq("status", "present")
-      .order("created_at", { ascending: false });
+      .order("created_at", { ascending: true });
 
     if (error) throw error;
 
     box.replaceChildren();
 
-    if (!data || !data.length) {
-      box.textContent = "لا يوجد حضور مسجل في هذه الحصة حتى الآن.";
+    const total = data ? data.length : 0;
+
+    const count = document.createElement("h3");
+    count.textContent = `👥 عدد الحاضرين: ${total}`;
+    box.append(count);
+
+    const session = attendanceSessions.find(
+      x => x.id === selectedActivityId
+    );
+
+    if (session) {
+      const heading = document.createElement("p");
+      heading.textContent =
+        `📚 ${session.title} — ${session.activity_date || ""}`;
+      box.append(heading);
+    }
+
+    if (!total) {
+
+      const empty = document.createElement("p");
+      empty.textContent = "لا يوجد أعضاء سجلوا حضورهم في هذه الحصة.";
+      box.append(empty);
       return;
     }
 
-    data.forEach(row => {
-      const item = document.createElement("div");
-      item.className = "group-item";
+    const table = document.createElement("table");
+    table.style.width = "100%";
+    table.style.borderCollapse = "collapse";
 
-      const profile = row.scout_profiles || {};
+    const thead = document.createElement("thead");
+    const header = document.createElement("tr");
 
-      item.textContent =
-        `✅ ${profile.full_name || "عضو"} — ${row.attended_on}`;
+    ["#", "اسم العضو", "تاريخ الحضور", "ساعة التسجيل"]
+      .forEach(label => {
 
-      box.append(item);
+        const th = document.createElement("th");
+        th.textContent = label;
+        th.style.padding = "10px";
+        th.style.borderBottom = "1px solid #ddd";
+        header.append(th);
+
+      });
+
+    thead.append(header);
+
+    const tbody = document.createElement("tbody");
+
+    data.forEach((row, index) => {
+
+      const profile = Array.isArray(row.scout_profiles)
+        ? row.scout_profiles[0]
+        : row.scout_profiles;
+
+      const tr = document.createElement("tr");
+
+      const time = row.created_at
+        ? new Date(row.created_at).toLocaleTimeString("ar-DZ", {
+            hour: "2-digit",
+            minute: "2-digit"
+          })
+        : "غير متوفر";
+
+      [
+        index + 1,
+        profile?.full_name || "عضو غير معروف",
+        row.attended_on || "",
+        time
+      ].forEach(value => {
+
+        const td = document.createElement("td");
+        td.textContent = value;
+        td.style.padding = "10px";
+        td.style.borderBottom = "1px solid #eee";
+        tr.append(td);
+
+      });
+
+      tbody.append(tr);
+
     });
 
+    table.append(thead, tbody);
+    box.append(table);
+
   } catch (error) {
-    box.textContent = "تعذر تحميل الحضور: " + error.message;
+
+    box.textContent =
+      "❌ تعذر تحميل أسماء الحاضرين: " + error.message;
+
   }
+
 }
 
   const originalShowSection=showSection;showSection=function(sectionId){originalShowSection(sectionId);if(sectionId==="membersSection")loadMemberCards();if(sectionId==="attendanceSection"){
