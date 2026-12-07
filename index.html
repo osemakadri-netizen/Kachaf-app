@@ -198,8 +198,101 @@
 <div id="newsSection" class="section panel"><button class="secondary" onclick="goHome()">⬅ الرئيسية</button><h2>📢 إعلانات وأخبار المقاطعة</h2>
 <div id="announcementAdmin" class="panel hidden"><h3>➕ إضافة إعلان</h3><input id="announcementTitle" placeholder="عنوان الإعلان"><textarea id="announcementBody" rows="4" placeholder="نص الإعلان"></textarea><label><input id="announcementPinned" type="checkbox" style="width:auto"> تثبيت الإعلان</label><button onclick="createAnnouncement()">نشر الإعلان</button><p id="announcementMessage" class="status"></p></div><div id="announcementsList"></div>
 </div>
-<div id="attendanceSection" class="section panel"><button class="secondary" onclick="goHome()">⬅ الرئيسية</button><h2>📋 تسجيل الحضور بالـ QR</h2><p>يمكن للقادة المصرح لهم مسح رمز أي عضو. سيُسجّل الحضور في فوج العضو الأصلي.</p><button id="startScannerButton" onclick="startAttendanceScanner()">📷 تشغيل الكاميرا ومسح QR</button><button class="secondary" onclick="stopAttendanceScanner()">إيقاف الكاميرا</button><div id="qr-reader" style="width:100%;max-width:500px;margin:15px auto"></div><p id="scanMessage" class="status" aria-live="polite"></p><hr><div class="topbar"><h3>حضور اليوم</h3><button class="secondary" onclick="loadTodayAttendance()">تحديث</button></div><div id="todayAttendanceList"></div></div>
-<div id="leaderAccountsSection" class="section panel"><button class="secondary" onclick="goHome()">⬅ الرئيسية</button><h2>🔐 إدارة حسابات القادة</h2><p class="status">هذه الصفحة متاحة لرئيس المقاطعة فقط.</p><div class="panel" style="background:#fff8f1"><h3>إنشاء حساب قائد</h3><label>الاسم الكامل</label><input id="leaderFullName" placeholder="الاسم واللقب" autocomplete="name"><label>اسم المستخدم (بالأحرف الإنجليزية)</label><input id="leaderUsername" placeholder="مثال: ahmed_scout" autocomplete="off" dir="ltr"><label>كلمة المرور (8 أحرف على الأقل)</label><input id="leaderPassword" type="password" placeholder="كلمة مرور أولية" autocomplete="new-password"><label>نوع الحساب</label><select id="leaderRole" onchange="toggleLeaderUnit()"><option value="group_leader">قائد فوج</option><option value="unit_leader">قائد وحدة</option></select><label>الفوج</label><select id="leaderGroup"><option value="">جارٍ تحميل الأفواج...</option></select><div id="unitPicker" class="hidden"><label>الوحدة</label><select id="leaderUnit"><option value="">اختر الوحدة</option></select></div><button id="createLeaderButton" onclick="createLeaderAccount()">إنشاء الحساب</button><p id="createLeaderMessage" class="status" aria-live="polite"></p></div><div class="panel"><div class="topbar"><h3>حسابات القادة</h3><button class="secondary" onclick="loadLeaderManagementData()">تحديث القائمة</button></div><div id="leadersList"><p class="status">لم يتم تحميل القائمة بعد.</p></div></div></div>
+
+<div id="attendanceSection" class="section panel">
+
+  <button class="secondary" onclick="goHome()">⬅ الرئيسية</button>
+
+  <h2>📋 تسجيل الحضور بالـ QR</h2>
+
+  <p>إدارة الحصص وتسجيل حضور الأعضاء بواسطة الرمز الشخصي.</p>
+
+  <div class="panel" id="attendanceSessionsPanel">
+
+    <h3>📚 إدارة حصص الحضور</h3>
+
+    <h4>➕ إضافة حصة جديدة</h4>
+
+    <input id="sessionTitle" placeholder="عنوان الحصة">
+
+    <div class="form-grid">
+      <div>
+        <label>تاريخ الحصة</label>
+        <input id="sessionDate" type="date">
+      </div>
+
+      <div>
+        <label>وقت الحصة</label>
+        <input id="sessionTime" type="time" value="09:00">
+      </div>
+    </div>
+
+    <input id="sessionLocation" placeholder="مكان الحصة">
+
+    <textarea id="sessionDescription" rows="2"
+      placeholder="ملاحظات حول الحصة"></textarea>
+
+    <button id="createSessionButton"
+      onclick="createAttendanceSession()">
+      ➕ إنشاء الحصة
+    </button>
+
+    <p id="sessionMessage" class="status"></p>
+
+    <hr>
+
+    <h4>📋 اختيار الحصة</h4>
+
+    <select id="attendanceSessionSelect"
+      onchange="selectAttendanceSession()">
+      <option value="">اختر الحصة</option>
+    </select>
+
+    <p id="selectedSessionMessage" class="form-note">
+      لم يتم اختيار حصة بعد.
+    </p>
+
+    <button class="secondary" onclick="loadAttendanceSessions()">
+      🔄 تحديث الحصص
+    </button>
+
+  </div>
+
+  <hr>
+
+  <h3>📷 تسجيل الحضور</h3>
+
+  <button id="startScannerButton"
+    onclick="startAttendanceScanner()">
+    📷 تشغيل الكاميرا ومسح QR
+  </button>
+
+  <button class="secondary"
+    onclick="stopAttendanceScanner()">
+    إيقاف الكاميرا
+  </button>
+
+  <div id="qr-reader"
+    style="width:100%;max-width:500px;margin:15px auto">
+  </div>
+
+  <p id="scanMessage" class="status" aria-live="polite"></p>
+
+  <hr>
+
+  <div class="topbar">
+    <h3>حضور الحصة المختارة</h3>
+
+    <button class="secondary" onclick="loadTodayAttendance()">
+      🔄 تحديث
+    </button>
+  </div>
+
+  <div id="todayAttendanceList"></div>
+
+</div>
+
+  <div id="leaderAccountsSection" class="section panel"><button class="secondary" onclick="goHome()">⬅ الرئيسية</button><h2>🔐 إدارة حسابات القادة</h2><p class="status">هذه الصفحة متاحة لرئيس المقاطعة فقط.</p><div class="panel" style="background:#fff8f1"><h3>إنشاء حساب قائد</h3><label>الاسم الكامل</label><input id="leaderFullName" placeholder="الاسم واللقب" autocomplete="name"><label>اسم المستخدم (بالأحرف الإنجليزية)</label><input id="leaderUsername" placeholder="مثال: ahmed_scout" autocomplete="off" dir="ltr"><label>كلمة المرور (8 أحرف على الأقل)</label><input id="leaderPassword" type="password" placeholder="كلمة مرور أولية" autocomplete="new-password"><label>نوع الحساب</label><select id="leaderRole" onchange="toggleLeaderUnit()"><option value="group_leader">قائد فوج</option><option value="unit_leader">قائد وحدة</option></select><label>الفوج</label><select id="leaderGroup"><option value="">جارٍ تحميل الأفواج...</option></select><div id="unitPicker" class="hidden"><label>الوحدة</label><select id="leaderUnit"><option value="">اختر الوحدة</option></select></div><button id="createLeaderButton" onclick="createLeaderAccount()">إنشاء الحساب</button><p id="createLeaderMessage" class="status" aria-live="polite"></p></div><div class="panel"><div class="topbar"><h3>حسابات القادة</h3><button class="secondary" onclick="loadLeaderManagementData()">تحديث القائمة</button></div><div id="leadersList"><p class="status">لم يتم تحميل القائمة بعد.</p></div></div></div>
 <div id="settingsSection" class="section panel"><button class="secondary" onclick="goHome()">⬅ الرئيسية</button><h2>⚙️ إعدادات التطبيق</h2><label>اسم التطبيق</label><input id="settingTitle"><label>اسم المنظمة</label><input id="settingOrganization"><label>اسم المقاطعة</label><input id="settingDistrict"><label>رسالة الترحيب</label><input id="settingWelcome"><label>وصف التطبيق</label><textarea id="settingDescription"></textarea><button onclick="saveSettings()">حفظ الإعدادات</button><button class="secondary" onclick="resetSettings()">استعادة الافتراضي</button></div>
 </div><footer>الكشافة الإسلامية الجزائرية ⚜️<br>تطبيق كشّاف – مقاطعة سيدي عيسى</footer></div>
 <script>
@@ -244,7 +337,11 @@ function stageForMember(age,gender){if(!Number.isInteger(age)||age<7||age>22||!g
 function updateMemberStagePreview(){const date=document.getElementById("newMemberBirth").value,gender=document.getElementById("newMemberGender").value,box=document.getElementById("memberStagePreview");if(!date||!gender){box.textContent="أدخل تاريخ الميلاد والجنس لعرض المرحلة الكشفية المتوقعة.";return;}const age=ageOnDate(date),stage=stageForMember(age,gender);box.textContent=stage?`العمر: ${age} سنة — المرحلة المناسبة: ${stage}. سيبحث النظام عن وحدة هذه المرحلة في الفوج المحدد.`:"عمر العضو يجب أن يكون بين 7 و22 سنة.";}
 async function configureMemberCreation(){const panel=document.getElementById("memberCreatePanel"),select=document.getElementById("newMemberGroup"),message=document.getElementById("createMemberMessage");panel.classList.toggle("hidden",!["district_leader","group_leader"].includes(window.currentRole));if(!["district_leader","group_leader"].includes(window.currentRole))return;select.replaceChildren(new Option("جارٍ تحميل الأفواج...",""));try{let groups=[];if(window.currentRole==="district_leader"){groups=await getGroups();}else{if(!window.currentGroupId)throw new Error("حساب قائد الفوج غير مرتبط بفوج.");const {data,error}=await supabaseClient.from("scout_groups").select("id,name").eq("id",window.currentGroupId).single();if(error)throw error;groups=data?[data]:[];}select.replaceChildren(new Option("اختر الفوج",""));groups.forEach(g=>select.add(new Option(g.name,g.id)));if(window.currentRole==="group_leader"){select.value=window.currentGroupId;select.disabled=true;}else{select.disabled=false;}if(!groups.length)message.textContent="لا يوجد فوج متاح لهذا الحساب.";}catch(e){select.replaceChildren(new Option("تعذر تحميل الأفواج",""));message.textContent=e.message;}}
 async function createScoutMember(){if(!["district_leader","group_leader"].includes(window.currentRole)){alert("إضافة الأعضاء غير متاحة لهذا الحساب.");return;}const full_name=document.getElementById("newMemberName").value.trim(),birth_date=document.getElementById("newMemberBirth").value,gender=document.getElementById("newMemberGender").value,group_id=document.getElementById("newMemberGroup").value,message=document.getElementById("createMemberMessage"),button=document.getElementById("createMemberButton");if(!full_name||!birth_date||!gender||!group_id){message.textContent="يرجى ملء الاسم وتاريخ الميلاد والجنس واختيار الفوج.";return;}const age=ageOnDate(birth_date),stage=stageForMember(age,gender);if(!stage){message.textContent="عمر العضو يجب أن يكون بين 7 و22 سنة.";return;}if(window.currentRole==="group_leader"&&group_id!==window.currentGroupId){message.textContent="يمكنك إضافة أعضاء فوجك فقط.";return;}button.disabled=true;message.textContent=`جارٍ إضافة العضو وإسناده إلى مرحلة ${stage}...`;try{const result=await callLeaderFunction({action:"create_scout",full_name,birth_date,gender,group_id});message.textContent=`${result.message||"تمت إضافة العضو بنجاح."} المرحلة: ${result.stage||stage} — الوحدة أُسندت تلقائياً.`;document.getElementById("newMemberName").value="";document.getElementById("newMemberBirth").value="";document.getElementById("newMemberGender").value="";updateMemberStagePreview();await loadMemberCards();}catch(e){message.textContent="تعذرت إضافة العضو: "+e.message;}finally{button.disabled=false;}}
+
 let memberCardCache=[],attendanceScanner=null,lastScannedCode="",lastScannedAt=0;
+
+let selectedActivityId = null;
+let attendanceSessions = [];
 
 // =====================================
 // بطاقات الأعضاء - حجم ID
@@ -539,7 +636,165 @@ function printMemberCard(member, groupName, unit) {
 
 }
 
-  async function startAttendanceScanner(){const msg=document.getElementById("scanMessage");if(!["district_leader","group_leader","unit_leader"].includes(window.currentRole)){msg.textContent="هذه الخاصية متاحة للقادة فقط.";return;}if(!window.Html5Qrcode){msg.textContent="تعذر تحميل قارئ QR. تحقق من اتصال الإنترنت.";return;}try{if(!attendanceScanner)attendanceScanner=new Html5Qrcode("qr-reader");const cameras=await Html5Qrcode.getCameras();if(!cameras||!cameras.length)throw new Error("لم يتم العثور على كاميرا.");const camera=cameras.find(c=>/back|rear|environment/i.test(c.label))||cameras[0];msg.textContent="وجّه الكاميرا نحو الرمز الشخصي للعضو...";await attendanceScanner.start(camera.id,{fps:10,qrbox:{width:230,height:230}},decodedText=>handleScannedMember(decodedText),()=>{});document.getElementById("startScannerButton").disabled=true;}catch(e){msg.textContent="تعذر تشغيل الكاميرا: "+e.message+" — اسمح للمتصفح باستعمال الكاميرا وافتح الموقع عبر HTTPS.";}}
+async function loadAttendanceSessions() {
+  const select = document.getElementById("attendanceSessionSelect");
+  const message = document.getElementById("selectedSessionMessage");
+
+  if (!select || !currentUser) return;
+
+  select.replaceChildren(new Option("جارٍ تحميل الحصص...", ""));
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("scout_activities")
+      .select("id,title,activity_date,starts_at,location,responsible_id")
+      .eq("responsible_id", currentUser.id)
+      .eq("published", true)
+      .order("starts_at", { ascending: false });
+
+    if (error) throw error;
+
+    attendanceSessions = data || [];
+    select.replaceChildren(new Option("اختر الحصة", ""));
+
+    attendanceSessions.forEach(session => {
+      const date = session.activity_date || "";
+      const time = session.starts_at
+        ? new Date(session.starts_at).toLocaleTimeString("ar-DZ", {
+            hour: "2-digit",
+            minute: "2-digit"
+          })
+        : "";
+
+      select.add(new Option(
+        `${session.title} — ${date} ${time}`,
+        session.id
+      ));
+    });
+
+    if (selectedActivityId &&
+        attendanceSessions.some(x => x.id === selectedActivityId)) {
+      select.value = selectedActivityId;
+    } else {
+      selectedActivityId = null;
+      select.value = "";
+    }
+
+    selectAttendanceSession();
+
+    if (!attendanceSessions.length) {
+      message.textContent = "لا توجد حصص مسجلة باسمك. أضف حصة جديدة أولاً.";
+    }
+
+  } catch (error) {
+    select.replaceChildren(new Option("تعذر تحميل الحصص", ""));
+    message.textContent = "خطأ: " + error.message;
+  }
+}
+
+
+function selectAttendanceSession() {
+  const select = document.getElementById("attendanceSessionSelect");
+  const message = document.getElementById("selectedSessionMessage");
+
+  selectedActivityId = select.value || null;
+
+  if (!selectedActivityId) {
+    message.textContent = "⚠️ اختر حصة قبل تشغيل الكاميرا.";
+    return;
+  }
+
+  const session = attendanceSessions.find(
+    x => x.id === selectedActivityId
+  );
+
+  if (session) {
+    message.textContent =
+      `✅ الحصة المختارة: ${session.title} — ${session.activity_date || ""}`;
+
+    loadTodayAttendance();
+  }
+}
+
+
+async function createAttendanceSession() {
+  if (!["district_leader", "group_leader"].includes(window.currentRole)) {
+    alert("إنشاء الحصص غير متاح لهذا الحساب.");
+    return;
+  }
+
+  const title = document.getElementById("sessionTitle").value.trim();
+  const date = document.getElementById("sessionDate").value;
+  const time = document.getElementById("sessionTime").value;
+  const location = document.getElementById("sessionLocation").value.trim();
+  const description = document.getElementById("sessionDescription").value.trim();
+
+  const message = document.getElementById("sessionMessage");
+  const button = document.getElementById("createSessionButton");
+
+  if (!title || !date || !time) {
+    message.textContent = "يرجى إدخال عنوان الحصة والتاريخ والوقت.";
+    return;
+  }
+
+  const startsAt = new Date(`${date}T${time}:00`);
+
+  if (Number.isNaN(startsAt.getTime())) {
+    message.textContent = "التاريخ أو الوقت غير صحيح.";
+    return;
+  }
+
+  const record = {
+    title,
+    activity_date: date,
+    starts_at: startsAt.toISOString(),
+    location: location || null,
+    description: description || null,
+    details: description || null,
+    group_id: window.currentRole === "group_leader"
+      ? window.currentGroupId
+      : null,
+    created_by: currentUser.id,
+    responsible_id: currentUser.id,
+    published: true
+  };
+
+  button.disabled = true;
+  message.textContent = "جارٍ إنشاء الحصة...";
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("scout_activities")
+      .insert(record)
+      .select("id")
+      .single();
+
+    if (error) throw error;
+
+    selectedActivityId = data.id;
+
+    document.getElementById("sessionTitle").value = "";
+    document.getElementById("sessionLocation").value = "";
+    document.getElementById("sessionDescription").value = "";
+
+    message.textContent = "✅ تم إنشاء الحصة بنجاح.";
+
+    await loadAttendanceSessions();
+
+    document.getElementById("attendanceSessionSelect").value = data.id;
+    selectAttendanceSession();
+
+  } catch (error) {
+    message.textContent = "❌ تعذر إنشاء الحصة: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+}
+
+  async function startAttendanceScanner(){const msg=document.getElementById("scanMessage");if (!selectedActivityId) {
+  msg.textContent = "⚠️ اختر حصة أولاً قبل تشغيل الكاميرا.";
+  return;
+}if(!["district_leader","group_leader","unit_leader"].includes(window.currentRole)){msg.textContent="هذه الخاصية متاحة للقادة فقط.";return;}if(!window.Html5Qrcode){msg.textContent="تعذر تحميل قارئ QR. تحقق من اتصال الإنترنت.";return;}try{if(!attendanceScanner)attendanceScanner=new Html5Qrcode("qr-reader");const cameras=await Html5Qrcode.getCameras();if(!cameras||!cameras.length)throw new Error("لم يتم العثور على كاميرا.");const camera=cameras.find(c=>/back|rear|environment/i.test(c.label))||cameras[0];msg.textContent="وجّه الكاميرا نحو الرمز الشخصي للعضو...";await attendanceScanner.start(camera.id,{fps:10,qrbox:{width:230,height:230}},decodedText=>handleScannedMember(decodedText),()=>{});document.getElementById("startScannerButton").disabled=true;}catch(e){msg.textContent="تعذر تشغيل الكاميرا: "+e.message+" — اسمح للمتصفح باستعمال الكاميرا وافتح الموقع عبر HTTPS.";}}
 async function stopAttendanceScanner(){const button=document.getElementById("startScannerButton");try{if(attendanceScanner&&attendanceScanner.isScanning)await attendanceScanner.stop();}catch(e){console.warn(e);}button.disabled=false;}
 
 async function handleScannedMember(rawValue) {
