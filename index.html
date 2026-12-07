@@ -802,6 +802,7 @@ async function createAttendanceSession() {
 }if(!["district_leader","group_leader","unit_leader"].includes(window.currentRole)){msg.textContent="هذه الخاصية متاحة للقادة فقط.";return;}if(!window.Html5Qrcode){msg.textContent="تعذر تحميل قارئ QR. تحقق من اتصال الإنترنت.";return;}try{if(!attendanceScanner)attendanceScanner=new Html5Qrcode("qr-reader");const cameras=await Html5Qrcode.getCameras();if(!cameras||!cameras.length)throw new Error("لم يتم العثور على كاميرا.");const camera=cameras.find(c=>/back|rear|environment/i.test(c.label))||cameras[0];msg.textContent="وجّه الكاميرا نحو الرمز الشخصي للعضو...";await attendanceScanner.start(camera.id,{fps:10,qrbox:{width:230,height:230}},decodedText=>handleScannedMember(decodedText),()=>{});document.getElementById("startScannerButton").disabled=true;}catch(e){msg.textContent="تعذر تشغيل الكاميرا: "+e.message+" — اسمح للمتصفح باستعمال الكاميرا وافتح الموقع عبر HTTPS.";}}
 async function stopAttendanceScanner(){const button=document.getElementById("startScannerButton");try{if(attendanceScanner&&attendanceScanner.isScanning)await attendanceScanner.stop();}catch(e){console.warn(e);}button.disabled=false;}
 
+
 async function handleScannedMember(rawValue) {
   const code = String(rawValue || "").trim();
   const now = Date.now();
@@ -818,51 +819,64 @@ async function handleScannedMember(rawValue) {
     return;
   }
 
-  msg.textContent = "تمت قراءة الرمز، جارٍ تسجيل الحضور...";
+  msg.textContent = "🔍 جارٍ التعرف على العضو...";
 
   try {
-   
+    // 1- البحث عن العضو بواسطة QR Token
+    const { data: memberData, error: memberError } =
+      await supabaseClient.rpc(
+        "record_scout_attendance_by_qr_token",
+        {
+          p_qr_token: code
+        }
+      );
 
-const { data, error } = await supabaseClient.rpc(
-  "record_scout_attendance_by_qr_token",
-  {
-    p_qr_token: code
-  }
-);
+    if (memberError) throw memberError;
 
-if (error) throw error;
+    const member = Array.isArray(memberData)
+      ? memberData[0]
+      : memberData;
 
-const result = Array.isArray(data) ? data[0] : data;
+    if (!member || !member.member_id) {
+      throw new Error("لم يتم العثور على العضو.");
+    }
 
-if (!result || !result.member_id) {
-  throw new Error("لم يتم العثور على العضو.");
-}
+    msg.textContent = `👤 تم التعرف على ${member.full_name}، جارٍ تسجيل الحضور...`;
 
-msg.textContent = `✅ تم تسجيل حضور ${result.full_name} بنجاح.`;
+    // 2- تسجيل الحضور في الحصة المختارة
+    const { data: attendanceData, error: attendanceError } =
+      await supabaseClient.rpc(
+        "record_scout_attendance_by_qr",
+        {
+          p_member_id: member.member_id,
+          p_activity_id: selectedActivityId
+        }
+      );
 
-await loadTodayAttendance();
+    if (attendanceError) throw attendanceError;
 
-if (navigator.vibrate) navigator.vibrate(120);
+    const attendanceResult = Array.isArray(attendanceData)
+      ? attendanceData[0]
+      : attendanceData;
 
+    if (!attendanceResult || attendanceResult.ok !== true) {
+      throw new Error(
+        attendanceResult?.message || "لم يتم تسجيل الحضور."
+      );
+    }
 
-if (error) throw error;
+    // 3- عرض النتيجة
+    msg.textContent = attendanceResult.already_recorded
+      ? `ℹ️ ${attendanceResult.member_name || member.full_name}: مسجل في هذه الحصة مسبقاً.`
+      : `✅ تم تسجيل حضور ${attendanceResult.member_name || member.full_name} بنجاح.`;
 
-const result = Array.isArray(data) ? data[0] : data;
+    await loadTodayAttendance();
 
-if (!result || result.ok !== true) {
-  throw new Error(result?.message || "لم يتم تسجيل الحضور.");
-}
-
-msg.textContent = result.already_recorded
-  ? `ℹ️ ${result.member_name}: مسجل في هذه الحصة مسبقاً.`
-  : `✅ تم تسجيل حضور ${result.member_name} بنجاح.`;
-
-await loadTodayAttendance();
-
-if (navigator.vibrate) navigator.vibrate(120);
+    if (navigator.vibrate) navigator.vibrate(120);
 
   } catch (e) {
     msg.textContent = "❌ لم يتم تسجيل الحضور: " + e.message;
+    console.error("QR Attendance Error:", e);
   }
 }
 
