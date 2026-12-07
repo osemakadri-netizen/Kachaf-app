@@ -819,13 +819,28 @@ async function handleScannedMember(rawValue) {
 
   try {
    
+
 const { data, error } = await supabaseClient.rpc(
   "record_scout_attendance_by_qr_token",
   {
-    p_qr_token: code,
-    p_activity_id: selectedActivityId
+    p_qr_token: code
   }
 );
+
+if (error) throw error;
+
+const result = Array.isArray(data) ? data[0] : data;
+
+if (!result || !result.member_id) {
+  throw new Error("لم يتم العثور على العضو.");
+}
+
+msg.textContent = `✅ تم تسجيل حضور ${result.full_name} بنجاح.`;
+
+await loadTodayAttendance();
+
+if (navigator.vibrate) navigator.vibrate(120);
+
 
 if (error) throw error;
 
