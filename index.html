@@ -371,7 +371,7 @@ async function loadMemberCards() {
       if (window.QRCode) {
 
         new QRCode(qr, {
-          text: member.user_id,
+          text: member.qr_token,
           width: 128,
           height: 128,
           correctLevel: QRCode.CorrectLevel.H
