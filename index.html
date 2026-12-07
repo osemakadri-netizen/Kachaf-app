@@ -774,6 +774,147 @@ function renderAttendanceHistory() {
   });
 
 }
+  async function printAttendanceReport(session) {
+
+  const printWindow = window.open("", "_blank");
+
+  if (!printWindow) {
+    alert("يرجى السماح بفتح النوافذ المنبثقة للطباعة.");
+    return;
+  }
+
+  printWindow.document.write(`
+    <html dir="rtl">
+    <head>
+      <meta charset="UTF-8">
+      <title>تقرير الحضور</title>
+      <style>
+        body {
+          font-family: Arial;
+          direction: rtl;
+          padding: 30px;
+        }
+        h2, h3 { text-align: center; }
+        table {
+          width: 100%;
+          border-collapse: collapse;
+          margin-top: 25px;
+        }
+        th, td {
+          border: 1px solid #ccc;
+          padding: 10px;
+          text-align: center;
+        }
+        th { background: #eee; }
+      </style>
+    </head>
+    <body>
+      <h2>الكشافة الإسلامية الجزائرية</h2>
+      <h3>تقرير حضور حصة كشفية</h3>
+      <p>الحصة: ${escapeAttendanceHTML(session.title)}</p>
+      <p>التاريخ: ${escapeAttendanceHTML(session.activity_date || "")}</p>
+      <p>المكان: ${escapeAttendanceHTML(session.location || "")}</p>
+      <p>جارٍ تحميل القائمة...</p>
+    </body>
+    </html>
+  `);
+
+  try {
+
+    const { data, error } = await supabaseClient
+      .from("scout_attendance")
+      .select(`
+        attended_on,
+        created_at,
+        status,
+        scout_profiles!scout_attendance_member_id_fkey(
+          full_name
+        )
+      `)
+      .eq("activity_id", session.id)
+      .eq("status", "present")
+      .order("created_at", { ascending: true });
+
+    if (error) throw error;
+
+    const rows = (data || []).map((row, index) => {
+
+      const profile = Array.isArray(row.scout_profiles)
+        ? row.scout_profiles[0]
+        : row.scout_profiles;
+
+      const name = profile?.full_name || "عضو غير معروف";
+
+      const time = row.created_at
+        ? new Date(row.created_at).toLocaleTimeString("ar-DZ", {
+            hour: "2-digit",
+            minute: "2-digit"
+          })
+        : "";
+
+      return `
+        <tr>
+          <td>${index + 1}</td>
+          <td>${escapeAttendanceHTML(name)}</td>
+          <td>${escapeAttendanceHTML(row.attended_on || "")}</td>
+          <td>${escapeAttendanceHTML(time)}</td>
+        </tr>
+      `;
+
+    }).join("");
+
+    const body = printWindow.document.body;
+
+    body.querySelector("p:last-child").textContent =
+      `إجمالي الحاضرين: ${(data || []).length}`;
+
+    const table = printWindow.document.createElement("table");
+
+    table.innerHTML = `
+      <thead>
+        <tr>
+          <th>الرقم</th>
+          <th>اسم العضو</th>
+          <th>التاريخ</th>
+          <th>الساعة</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows || '<tr><td colspan="4">لا يوجد حضور مسجل</td></tr>'}
+      </tbody>
+    `;
+
+    body.append(table);
+
+    const footer = printWindow.document.createElement("p");
+    footer.textContent = "حرر بتاريخ: " +
+      new Date().toLocaleDateString("ar-DZ");
+
+    body.append(footer);
+
+    printWindow.document.close();
+    printWindow.focus();
+
+    setTimeout(() => printWindow.print(), 500);
+
+  } catch (error) {
+
+    printWindow.close();
+    alert("تعذر إعداد التقرير: " + error.message);
+
+  }
+
+}
+
+function escapeAttendanceHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
+}
 function selectAttendanceSession() {
   const select = document.getElementById("attendanceSessionSelect");
   const message = document.getElementById("selectedSessionMessage");
