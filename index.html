@@ -466,19 +466,22 @@ async function loadMemberCards() {
 
       box.append(card);
 
-      if (window.QRCode && member.qr_token) {
+     if (window.QRCode && member.qr_token) {
+
   new QRCode(qr, {
     text: String(member.qr_token),
     width: 180,
     height: 180,
     correctLevel: QRCode.CorrectLevel.M
   });
-} else {
-  qr.textContent = "رمز QR غير متوفر لهذا العضو";
-}
-      }
 
-    });
+} else {
+
+  qr.textContent = "رمز QR غير متوفر لهذا العضو";
+
+}
+
+});
 
     msg.textContent =
       `تم تحميل ${memberCardCache.length} عضو بنجاح.`;
