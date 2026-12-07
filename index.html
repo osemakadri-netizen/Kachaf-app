@@ -361,6 +361,7 @@ async function loadMemberCards() {
       .from("scout_profiles")
       .select(`
         user_id,
+        qr_token,
         full_name,
         role,
         group_id,
