@@ -541,8 +541,56 @@ function printMemberCard(member, groupName, unit) {
 
   async function startAttendanceScanner(){const msg=document.getElementById("scanMessage");if(!["district_leader","group_leader","unit_leader"].includes(window.currentRole)){msg.textContent="هذه الخاصية متاحة للقادة فقط.";return;}if(!window.Html5Qrcode){msg.textContent="تعذر تحميل قارئ QR. تحقق من اتصال الإنترنت.";return;}try{if(!attendanceScanner)attendanceScanner=new Html5Qrcode("qr-reader");const cameras=await Html5Qrcode.getCameras();if(!cameras||!cameras.length)throw new Error("لم يتم العثور على كاميرا.");const camera=cameras.find(c=>/back|rear|environment/i.test(c.label))||cameras[0];msg.textContent="وجّه الكاميرا نحو الرمز الشخصي للعضو...";await attendanceScanner.start(camera.id,{fps:10,qrbox:{width:230,height:230}},decodedText=>handleScannedMember(decodedText),()=>{});document.getElementById("startScannerButton").disabled=true;}catch(e){msg.textContent="تعذر تشغيل الكاميرا: "+e.message+" — اسمح للمتصفح باستعمال الكاميرا وافتح الموقع عبر HTTPS.";}}
 async function stopAttendanceScanner(){const button=document.getElementById("startScannerButton");try{if(attendanceScanner&&attendanceScanner.isScanning)await attendanceScanner.stop();}catch(e){console.warn(e);}button.disabled=false;}
-async function handleScannedMember(rawValue){const code=String(rawValue||"").trim(),now=Date.now();if(!code||(code===lastScannedCode&&now-lastScannedAt<4000))return;lastScannedCode=code;lastScannedAt=now;const msg=document.getElementById("scanMessage");msg.textContent="تمت قراءة الرمز، جارٍ تسجيل الحضور...";try{const {data,error}=await supabaseClient.rpc("record_scout_attendance_by_qr",{p_member_id:code});if(error)throw error;const result=Array.isArray(data)?data[0]:data;if(!result||result.ok!==true)throw new Error(result?.message||"لم يتم تسجيل الحضور.");msg.textContent=result.already_recorded?`ℹ️ ${result.member_name}: مسجل حاضر مسبقاً اليوم في فوج ${result.group_name}.`:`✅ تم تسجيل حضور ${result.member_name} في فوجِه الأصلي: ${result.group_name}.`;await loadTodayAttendance();if(navigator.vibrate)navigator.vibrate(120);}catch(e){msg.textContent="❌ لم يتم تسجيل الحضور: "+e.message;}}
-async function loadTodayAttendance(){const box=document.getElementById("todayAttendanceList");if(!box)return;box.textContent="جارٍ تحميل سجل اليوم...";const today=new Date().toLocaleDateString("en-CA");try{const {data,error}=await supabaseClient.from("scout_attendance").select("member_id,attended_on,status,scout_profiles!scout_attendance_member_id_fkey(full_name,group_id)").eq("attended_on",today).eq("status","present").order("created_at",{ascending:false});if(error)throw error;box.replaceChildren();if(!data||!data.length){box.textContent="لا توجد تسجيلات حضور ظاهرة لهذا اليوم.";return;}data.forEach(row=>{const item=document.createElement("div");item.className="group-item";const profile=row.scout_profiles||{};item.textContent=`✅ ${profile.full_name||"عضو"} — ${row.attended_on}`;box.append(item);});}catch(e){box.textContent="تعذر تحميل سجل الحضور: "+e.message;}}
+
+async function handleScannedMember(rawValue) {
+  const code = String(rawValue || "").trim();
+  const now = Date.now();
+
+  if (!code || (code === lastScannedCode && now - lastScannedAt < 4000)) return;
+
+  lastScannedCode = code;
+  lastScannedAt = now;
+
+  const msg = document.getElementById("scanMessage");
+
+  if (!selectedActivityId) {
+    msg.textContent = "⚠️ يجب فتح حصة قبل تسجيل الحضور.";
+    return;
+  }
+
+  msg.textContent = "تمت قراءة الرمز، جارٍ تسجيل الحضور...";
+
+  try {
+    const { data, error } = await supabaseClient.rpc(
+      "record_scout_attendance_by_qr",
+      {
+        p_member_id: code,
+        p_activity_id: selectedActivityId
+      }
+    );
+
+    if (error) throw error;
+
+    const result = Array.isArray(data) ? data[0] : data;
+
+    if (!result || result.ok !== true) {
+      throw new Error(result?.message || "لم يتم تسجيل الحضور.");
+    }
+
+    msg.textContent = result.already_recorded
+      ? `ℹ️ ${result.member_name}: مسجل في هذه الحصة مسبقاً.`
+      : `✅ تم تسجيل حضور ${result.member_name} بنجاح.`;
+
+    await loadTodayAttendance();
+
+    if (navigator.vibrate) navigator.vibrate(120);
+
+  } catch (e) {
+    msg.textContent = "❌ لم يتم تسجيل الحضور: " + e.message;
+  }
+}
+
+  async function loadTodayAttendance(){const box=document.getElementById("todayAttendanceList");if(!box)return;box.textContent="جارٍ تحميل سجل اليوم...";const today=new Date().toLocaleDateString("en-CA");try{const {data,error}=await supabaseClient.from("scout_attendance").select("member_id,attended_on,status,scout_profiles!scout_attendance_member_id_fkey(full_name,group_id)").eq("attended_on",today).eq("status","present").order("created_at",{ascending:false});if(error)throw error;box.replaceChildren();if(!data||!data.length){box.textContent="لا توجد تسجيلات حضور ظاهرة لهذا اليوم.";return;}data.forEach(row=>{const item=document.createElement("div");item.className="group-item";const profile=row.scout_profiles||{};item.textContent=`✅ ${profile.full_name||"عضو"} — ${row.attended_on}`;box.append(item);});}catch(e){box.textContent="تعذر تحميل سجل الحضور: "+e.message;}}
 const originalShowSection=showSection;showSection=function(sectionId){originalShowSection(sectionId);if(sectionId==="membersSection")loadMemberCards();if(sectionId==="attendanceSection")loadTodayAttendance();if(sectionId==="lessonsSection"){setContentPermissions();loadLessons();}if(sectionId==="activitiesSection"){setContentPermissions();loadActivities();}if(sectionId==="newsSection"){setContentPermissions();loadAnnouncements();}};
 
 // ===== المحتوى التكويني والأنشطة والإعلانات =====
