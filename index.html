@@ -603,7 +603,7 @@ function printMemberCard(member, groupName, unit) {
   document.body.append(printArea);
 
   new QRCode(qr, {
-    text: member.user_id,
+text: member.qr_token,
     width: 150,
     height: 150,
     correctLevel: QRCode.CorrectLevel.H
