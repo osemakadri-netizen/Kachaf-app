@@ -361,12 +361,12 @@ async function loadMemberCards() {
       .from("scout_profiles")
       .select(`
         user_id,
-        qr_token,
         full_name,
         role,
         group_id,
         unit_id,
-        active
+        active,
+        qr_token
       `)
       .eq("active", true)
       .eq("role", "scout")
