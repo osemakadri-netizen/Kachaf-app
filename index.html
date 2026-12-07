@@ -818,29 +818,30 @@ async function handleScannedMember(rawValue) {
   msg.textContent = "تمت قراءة الرمز، جارٍ تسجيل الحضور...";
 
   try {
-    const { data, error } = await supabaseClient.rpc(
-      "record_scout_attendance_by_qr",
-      {
-        p_member_id: code,
-        p_activity_id: selectedActivityId
-      }
-    );
+   
+const { data, error } = await supabaseClient.rpc(
+  "record_scout_attendance_by_qr_token",
+  {
+    p_qr_token: code,
+    p_activity_id: selectedActivityId
+  }
+);
 
-    if (error) throw error;
+if (error) throw error;
 
-    const result = Array.isArray(data) ? data[0] : data;
+const result = Array.isArray(data) ? data[0] : data;
 
-    if (!result || result.ok !== true) {
-      throw new Error(result?.message || "لم يتم تسجيل الحضور.");
-    }
+if (!result || result.ok !== true) {
+  throw new Error(result?.message || "لم يتم تسجيل الحضور.");
+}
 
-    msg.textContent = result.already_recorded
-      ? `ℹ️ ${result.member_name}: مسجل في هذه الحصة مسبقاً.`
-      : `✅ تم تسجيل حضور ${result.member_name} بنجاح.`;
+msg.textContent = result.already_recorded
+  ? `ℹ️ ${result.member_name}: مسجل في هذه الحصة مسبقاً.`
+  : `✅ تم تسجيل حضور ${result.member_name} بنجاح.`;
 
-    await loadTodayAttendance();
+await loadTodayAttendance();
 
-    if (navigator.vibrate) navigator.vibrate(120);
+if (navigator.vibrate) navigator.vibrate(120);
 
   } catch (e) {
     msg.textContent = "❌ لم يتم تسجيل الحضور: " + e.message;
