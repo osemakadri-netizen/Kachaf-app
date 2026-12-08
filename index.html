@@ -1060,6 +1060,250 @@ async function stopAttendanceScanner(){const button=document.getElementById("sta
 
 
 
+// ======================================
+// ترتيب الأعضاء حسب عدد الحصص
+// ======================================
+
+async function loadAttendanceRanking() {
+  const box = document.getElementById("attendanceRankingList");
+  const message = document.getElementById("rankingMessage");
+
+  if (!box || !message) return;
+
+  const startDate = document.getElementById("rankingStartDate").value;
+  const endDate = document.getElementById("rankingEndDate").value;
+
+  box.replaceChildren();
+
+  if (startDate && endDate && startDate > endDate) {
+    message.textContent = "⚠️ تاريخ البداية يجب أن يكون قبل تاريخ النهاية.";
+    return;
+  }
+
+  message.textContent = "⏳ جارٍ حساب عدد الحصص وترتيب الأعضاء...";
+
+  try {
+    // 1. تحميل الأعضاء النشطين
+    const fetchPages = async (makeQuery) => {
+      const all = [];
+
+      for (let from = 0; ; from += 1000) {
+        const { data, error } = await makeQuery()
+          .range(from, from + 999);
+
+        if (error) throw error;
+
+        all.push(...(data || []));
+
+        if (!data || data.length < 1000) break;
+      }
+
+      return all;
+    };
+
+    let members = await fetchPages(() =>
+      supabaseClient
+        .from("scout_profiles")
+        .select("user_id,full_name,group_id,unit_id")
+        .eq("active", true)
+        .eq("role", "scout")
+        .order("full_name")
+    );
+
+    // تحديد نطاق الأعضاء حسب صلاحية القائد
+    if (window.currentRole === "group_leader") {
+      members = members.filter(
+        m => m.group_id === window.currentGroupId
+      );
+    }
+
+    if (window.currentRole === "unit_leader") {
+      members = members.filter(
+        m => m.unit_id === window.currentUnitId
+      );
+    }
+
+    // 2. تحميل سجلات الحضور
+    const attendance = await fetchPages(() => {
+      let query = supabaseClient
+        .from("scout_attendance")
+        .select("member_id,activity_id,attended_on,status")
+        .eq("status", "present")
+        .not("activity_id", "is", null)
+        .order("attended_on", { ascending: true });
+
+      if (startDate) {
+        query = query.gte("attended_on", startDate);
+      }
+
+      if (endDate) {
+        query = query.lte("attended_on", endDate);
+      }
+
+      return query;
+    });
+
+    // 3. حساب عدد الحصص لكل عضو
+    const memberMap = new Map();
+
+    members.forEach(member => {
+      memberMap.set(member.user_id, {
+        ...member,
+        sessions: new Set()
+      });
+    });
+
+    attendance.forEach(row => {
+      const member = memberMap.get(row.member_id);
+
+      if (member && row.activity_id) {
+        member.sessions.add(row.activity_id);
+      }
+    });
+
+    const ranking = [...memberMap.values()].map(member => ({
+      ...member,
+      totalSessions: member.sessions.size
+    }));
+
+    // 4. ترتيب تنازلي
+    ranking.sort((a, b) =>
+      b.totalSessions - a.totalSessions ||
+      (a.full_name || "").localeCompare(
+        b.full_name || "", "ar"
+      )
+    );
+
+    // 5. تحميل أسماء الأفواج والوحدات
+    const groupIds = [...new Set(
+      ranking.map(m => m.group_id).filter(Boolean)
+    )];
+
+    const unitIds = [...new Set(
+      ranking.map(m => m.unit_id).filter(Boolean)
+    )];
+
+    const groupMap = {};
+    const unitMap = {};
+
+    if (groupIds.length) {
+      const { data, error } = await supabaseClient
+        .from("scout_groups")
+        .select("id,name")
+        .in("id", groupIds);
+
+      if (error) throw error;
+
+      (data || []).forEach(g => {
+        groupMap[g.id] = g.name;
+      });
+    }
+
+    if (unitIds.length) {
+      const { data, error } = await supabaseClient
+        .from("scout_units")
+        .select("id,name")
+        .in("id", unitIds);
+
+      if (error) throw error;
+
+      (data || []).forEach(u => {
+        unitMap[u.id] = u.name;
+      });
+    }
+
+    // 6. إنشاء الجدول
+    if (!ranking.length) {
+      message.textContent = "لا يوجد أعضاء لعرضهم.";
+      return;
+    }
+
+    const table = document.createElement("table");
+    table.style.width = "100%";
+    table.style.borderCollapse = "collapse";
+
+    const wrapper = document.createElement("div");
+    wrapper.style.overflowX = "auto";
+
+    const header = document.createElement("tr");
+
+    [
+      "الترتيب",
+      "اسم العضو",
+      "الفوج",
+      "الوحدة",
+      "عدد الحصص"
+    ].forEach(label => {
+      const th = document.createElement("th");
+      th.textContent = label;
+      th.style.padding = "10px";
+      th.style.borderBottom = "2px solid #ddd";
+      header.append(th);
+    });
+
+    table.append(header);
+
+    ranking.forEach((member, index) => {
+      const tr = document.createElement("tr");
+
+      const rank = index + 1;
+
+      const values = [
+        rank === 1 ? "🥇 الأول" :
+        rank === 2 ? "🥈 الثاني" :
+        rank === 3 ? "🥉 الثالث" : rank,
+
+        member.full_name || "غير معروف",
+
+        groupMap[member.group_id] || "غير محدد",
+
+        unitMap[member.unit_id] || "غير محددة",
+
+        member.totalSessions + " حصة"
+      ];
+
+      values.forEach((value, i) => {
+        const td = document.createElement("td");
+        td.textContent = value;
+        td.style.padding = "10px";
+        td.style.borderBottom = "1px solid #eee";
+        td.style.textAlign = "center";
+
+        if (i === 4 && member.totalSessions > 0) {
+          td.style.color = "#16803c";
+          td.style.fontWeight = "bold";
+        }
+
+        tr.append(td);
+      });
+
+      table.append(tr);
+    });
+
+    wrapper.append(table);
+    box.append(wrapper);
+
+    message.textContent =
+      `✅ تم ترتيب ${ranking.length} عضو بنجاح. ` +
+      `إجمالي الحصص المسجلة خلال الفترة: ${attendance.length}.`;
+
+  } catch (error) {
+    message.textContent =
+      "❌ تعذر تحميل ترتيب الأعضاء: " + error.message;
+
+    console.error("Attendance ranking error:", error);
+  }
+}
+
+
+// إعادة ضبط الفلاتر
+function resetAttendanceRanking() {
+  document.getElementById("rankingStartDate").value = "";
+  document.getElementById("rankingEndDate").value = "";
+
+  loadAttendanceRanking();
+}
+
 const originalShowSection = showSection;
 
 showSection = function(sectionId) {
