@@ -1837,6 +1837,7 @@ async function createLesson() {
   async function deleteLesson(id){if(!confirm("حذف هذا الدرس؟"))return;const {error}=await supabaseClient.from("scout_lessons").delete().eq("id",id);if(error)alert("تعذر الحذف: "+error.message);else loadLessons();}
 async function deleteLessonCategory(id,name){if(!confirm(`حذف القسم «${name}»؟ يجب حذف الدروس التابعة له أولاً.`))return;const {error}=await supabaseClient.from("lesson_categories").delete().eq("id",id);if(error)alert("تعذر الحذف: "+error.message);else loadLessons();}
 
+
 async function loadActivities() {
   const box = document.getElementById("activitiesList");
   if (!box) return;
@@ -1886,9 +1887,8 @@ async function loadActivities() {
         const d = document.createElement("button");
         d.className = "danger";
         d.textContent = "حذف النشاط";
-        d.onclick = () => deleteContentRow(
-          "scout_activities", x.id, loadActivities
-        );
+        d.onclick = () =>
+          deleteContentRow("scout_activities", x.id, loadActivities);
         card.append(d);
       }
 
@@ -1937,6 +1937,7 @@ async function createActivity() {
     await loadActivities();
   }
 }
+
 
   
 async function loadAnnouncements() {
