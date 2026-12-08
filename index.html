@@ -176,7 +176,7 @@
 <div id="homeSection" class="section active"><div class="panel"><h2>مرحباً بك في تطبيق كشّاف</h2><p id="descriptionText">المنصة الرقمية لتسيير وتنظيم النشاط الكشفي.</p><button onclick="testAccountFunction()">اختبار الاتصال بإدارة الحسابات</button><p id="functionTestMessage" class="status"></p></div><div class="grid">
 <div class="card" onclick="showSection('groupsSection')"><div class="symbol">🏕️</div><h3>الأفواج الكشفية</h3><p>إدارة أفواج المقاطعة</p></div><div class="card" onclick="showSection('membersSection')"><div class="symbol">👥</div><h3>الأعضاء</h3><p>فضاء الأعضاء والمنخرطين</p></div><div class="card" onclick="showSection('lessonsSection')"><div class="symbol">📚</div><h3>الدروس والتكوين</h3><p>المواد والبرامج التكوينية</p></div><div class="card" onclick="showSection('activitiesSection')"><div class="symbol">⚜️</div><h3>الأنشطة</h3><p>الأنشطة والمناسبات الكشفية</p></div><div class="card" onclick="showSection('newsSection')"><div class="symbol">📢</div><h3>الإعلانات</h3><p>إعلانات وأخبار المقاطعة</p></div><div class="card" onclick="showSection('attendanceSection')"><div class="symbol">📋</div><h3>الحضور</h3><p>متابعة الحضور والغياب</p></div><div id="leaderAccountsCard" class="card hidden" onclick="openLeaderAccounts()"><div class="symbol">🔐</div><h3>إدارة حسابات القادة</h3><p>إنشاء حسابات قادة الأفواج والوحدات</p></div><div class="card" onclick="showSection('settingsSection')"><div class="symbol">⚙️</div><h3>إعدادات التطبيق</h3><p>تخصيص معلومات التطبيق</p></div></div></div>
 <div id="groupsSection" class="section panel"><button class="secondary" onclick="goHome()">⬅ الرئيسية</button><h2>🏕️ إدارة الأفواج الكشفية</h2><div id="groupForm"><h3>إضافة فوج جديد</h3><input id="groupName" placeholder="اسم الفوج"><input id="groupMunicipality" placeholder="البلدية"><input id="groupLeader" placeholder="اسم قائد الفوج"><button onclick="addGroup()">حفظ الفوج</button></div><p id="groupsMessage" class="status"></p><div id="groupsList"></div><hr><h3>⚜️ الوحدات الكشفية</h3><div id="unitsArea"><p>اختر فوجاً لعرض وحداته.</p></div></div>
-<div id="membersSection" class="section panel"><button class="secondary" onclick="goHome()">⬅ الرئيسية</button><h2>👥 الأعضاء والرموز الشخصية</h2><div id="memberCreatePanel" class="panel"><h3>➕ إضافة عضو جديد</h3><p class="status">يتم تحديد المرحلة والوحدة تلقائياً اعتماداً على تاريخ الميلاد والجنس. يجب أن تكون الوحدة المطابقة منشأة مسبقاً داخل الفوج.</p><div class="form-grid"><div><label for="newMemberName">الاسم الكامل</label><input id="newMemberName" placeholder="الاسم واللقب" autocomplete="name"></div><div><label for="newMemberBirth">تاريخ الميلاد</label><input id="newMemberBirth" type="date" max=""></div><div><label for="newMemberGender">الجنس</label><select id="newMemberGender"><option value="">اختر الجنس</option><option value="male">ذكر</option><option value="female">أنثى</option></select></div><div><label for="newMemberGroup">الفوج</label><select id="newMemberGroup"><option value="">جارٍ تحميل الأفواج...</option></select></div></div><div id="memberStagePreview" class="form-note status">أدخل تاريخ الميلاد والجنس لعرض المرحلة الكشفية المتوقعة.</div><button id="createMemberButton" onclick="createScoutMember()">حفظ العضو وإسناده إلى الوحدة</button><p id="createMemberMessage" class="status" aria-live="polite"></p></div><hr><p class="status">لكل عضو رمز QR ثابت خاص به. يمكن طباعة بطاقته واستعمالها لتسجيل الحضور.</p><input id="memberSearch" placeholder="ابحث باسم العضو..." oninput="filterMemberCards()"><button onclick="loadMemberCards()">تحديث قائمة الأعضاء</button><button class="secondary" onclick="showStoppedMembers()">الأعضاء الموقوفون</button><div id="stoppedMembers"></div><p id="membersMessage" class="status"></p><div id="membersList" class="grid"></div></div>
+<div id="membersSection" class="section panel"><button class="secondary" onclick="goHome()">⬅ الرئيسية</button><h2>👥 الأعضاء والرموز الشخصية</h2><div id="memberCreatePanel" class="panel"><h3>➕ إضافة عضو جديد</h3><p class="status">يتم تحديد المرحلة والوحدة تلقائياً اعتماداً على تاريخ الميلاد والجنس. يجب أن تكون الوحدة المطابقة منشأة مسبقاً داخل الفوج.</p><div class="form-grid"><div><label for="newMemberName">الاسم الكامل</label><input id="newMemberName" placeholder="الاسم واللقب" autocomplete="name"></div><div><label for="newMemberBirth">تاريخ الميلاد</label><input id="newMemberBirth" type="date" max=""></div><div><label for="newMemberGender">الجنس</label><select id="newMemberGender"><option value="">اختر الجنس</option><option value="male">ذكر</option><option value="female">أنثى</option></select></div><div><label for="newMemberGroup">الفوج</label><select id="newMemberGroup"><option value="">جارٍ تحميل الأفواج...</option></select></div></div><div id="memberStagePreview" class="form-note status">أدخل تاريخ الميلاد والجنس لعرض المرحلة الكشفية المتوقعة.</div><button id="createMemberButton" onclick="createScoutMember()">حفظ العضو وإسناده إلى الوحدة</button><p id="createMemberMessage" class="status" aria-live="polite"></p></div><hr><p class="status">لكل عضو رمز QR ثابت خاص به. يمكن طباعة بطاقته واستعمالها لتسجيل الحضور.</p><input id="memberSearch" placeholder="ابحث باسم العضو..." oninput="filterMemberCards()"><button onclick="loadMemberCards()">تحديث قائمة الأعضاء</button><button class="secondary" onclick="showStoppedMembers()">الأعضاء الموقوفون</button><button class="secondary" onclick="promoteStages()">ترقية المراحل</button><div id="stoppedMembers"></div><p id="membersMessage" class="status"></p><div id="membersList" class="grid"></div></div>
 
 <div id="lessonsSection" class="section panel">
 <button class="secondary" onclick="goHome()">⬅ الرئيسية</button><h2>📚 الدروس والتكوين</h2>
@@ -378,9 +378,32 @@ async function loadUnitsForSelectedGroup(){const groupId=document.getElementById
 async function createLeaderAccount(){if(window.currentRole!=="district_leader"){alert("غير مسموح لك بإنشاء الحسابات.");return;}const message=document.getElementById("createLeaderMessage"),button=document.getElementById("createLeaderButton"),full_name=document.getElementById("leaderFullName").value.trim(),username=document.getElementById("leaderUsername").value.trim().toLowerCase(),password=document.getElementById("leaderPassword").value,role=document.getElementById("leaderRole").value,group_id=document.getElementById("leaderGroup").value,unit_id=role==="unit_leader"?document.getElementById("leaderUnit").value:null;if(!full_name||!username||!password||!group_id||(role==="unit_leader"&&!unit_id)){message.textContent="يرجى ملء جميع الحقول المطلوبة واختيار الفوج والوحدة عند الحاجة.";return;}if(password.length<8){message.textContent="كلمة المرور يجب أن تكون 8 أحرف على الأقل.";return;}button.disabled=true;message.textContent="جارٍ إنشاء الحساب...";try{const result=await callLeaderFunction({action:"create_account",full_name,username,password,role,group_id,unit_id});message.textContent=result.message||"تم إنشاء الحساب بنجاح.";document.getElementById("leaderFullName").value="";document.getElementById("leaderUsername").value="";document.getElementById("leaderPassword").value="";await loadLeaderManagementData();}catch(error){message.textContent="فشل إنشاء الحساب: "+error.message;}finally{button.disabled=false;}}
 async function resetLeaderPassword(userId,leaderName){if(window.currentRole!=="district_leader"){alert("غير مسموح لك بتنفيذ هذه العملية.");return;}const new_password=prompt(`أدخل كلمة المرور الجديدة للقائد: ${leaderName} (8 أحرف على الأقل)`);if(new_password===null)return;if(new_password.length<8){alert("كلمة المرور يجب أن تكون 8 أحرف على الأقل.");return;}try{const result=await callLeaderFunction({action:"reset_password",user_id:userId,new_password});alert(result.message||"تم تغيير كلمة المرور بنجاح.");}catch(error){alert("تعذر تغيير كلمة المرور: "+error.message);}}
 function showSection(sectionId){const section=document.getElementById(sectionId);if(!section)return;document.querySelectorAll(".section").forEach(item=>item.classList.remove("active"));section.classList.add("active");}function goHome(){showSection("homeSection");}
-function loadSettings(){try{const saved=localStorage.getItem("kachaf_settings");settings=saved?{...defaults,...JSON.parse(saved)}:{...defaults};}catch{settings={...defaults};}applySettings();}
+async function loadSettings(){
+  settings={...defaults};
+  applySettings();
+  const {data}=await supabaseClient.from("app_settings").select("*").eq("id",1).maybeSingle();
+  if(!data)return;
+  settings={title:data.app_name,organization:data.organization_name,district:data.district_name,welcome:data.welcome_text,description:data.description};
+  applySettings();
+}
+
 function applySettings(){document.getElementById("appTitle").textContent="⚜️ "+settings.title;document.getElementById("organizationName").textContent=settings.organization;document.getElementById("districtName").textContent=settings.district;document.getElementById("welcomeText").textContent=settings.welcome;document.getElementById("descriptionText").textContent=settings.description;document.getElementById("settingTitle").value=settings.title;document.getElementById("settingOrganization").value=settings.organization;document.getElementById("settingDistrict").value=settings.district;document.getElementById("settingWelcome").value=settings.welcome;document.getElementById("settingDescription").value=settings.description;}
-function saveSettings(){settings={title:document.getElementById("settingTitle").value.trim(),organization:document.getElementById("settingOrganization").value.trim(),district:document.getElementById("settingDistrict").value.trim(),welcome:document.getElementById("settingWelcome").value.trim(),description:document.getElementById("settingDescription").value.trim()};localStorage.setItem("kachaf_settings",JSON.stringify(settings));applySettings();alert("تم حفظ الإعدادات بنجاح");}function resetSettings(){if(!confirm("هل تريد استعادة الإعدادات الافتراضية؟"))return;settings={...defaults};localStorage.removeItem("kachaf_settings");applySettings();alert("تمت استعادة الإعدادات");}
+async function storeSettings(v){
+  const {data,error}=await supabaseClient.from("app_settings")
+    .update({app_name:v.title,organization_name:v.organization,district_name:v.district,welcome_text:v.welcome,description:v.description,updated_at:new Date().toISOString()})
+    .eq("id",1).select("id");
+  if(error||!data?.length){alert("تعذر الحفظ: "+(error?.message||"غير مصرح لك"));return;}
+  settings=v;
+  applySettings();
+  alert("تم حفظ الإعدادات للجميع");
+}
+function saveSettings(){
+  const get=id=>document.getElementById(id).value.trim();
+  storeSettings({title:get("settingTitle"),organization:get("settingOrganization"),district:get("settingDistrict"),welcome:get("settingWelcome"),description:get("settingDescription")});
+}
+function resetSettings(){
+  if(confirm("هل تريد استعادة الإعدادات الافتراضية؟"))storeSettings({...defaults});
+}
 async function getGroups(){const {data,error}=await supabaseClient.from("scout_groups").select("id,name,municipality,leader_name").order("name");if(error)throw error;return data||[];}
 async function addGroup(){if(window.currentRole!=="district_leader"){alert("إضافة الأفواج متاحة لرئيس المقاطعة فقط.");return;}const name=document.getElementById("groupName").value.trim(),municipality=document.getElementById("groupMunicipality").value.trim(),leader=document.getElementById("groupLeader").value.trim(),message=document.getElementById("groupsMessage");if(!name){message.textContent="يرجى إدخال اسم الفوج";return;}message.textContent="جارٍ حفظ الفوج...";const {error}=await supabaseClient.from("scout_groups").insert({name,municipality:municipality||null,leader_name:leader||null});if(error){message.textContent="تعذر الحفظ: "+error.message;return;}document.getElementById("groupName").value="";document.getElementById("groupMunicipality").value="";document.getElementById("groupLeader").value="";message.textContent="تمت إضافة الفوج بنجاح ⚜️";await renderGroups();await configureMemberCreation();}
 async function deleteGroup(id){if(window.currentRole!=="district_leader"){alert("غير مسموح لك بحذف الأفواج.");return;}if(!confirm("هل تريد حذف هذا الفوج؟"))return;const {error}=await supabaseClient.from("scout_groups").delete().eq("id",id);if(error){alert("تعذر حذف الفوج: "+error.message);return;}if(selectedGroupId===id){selectedGroupId=null;document.getElementById("unitsArea").innerHTML="<p>اختر فوجاً لعرض وحداته.</p>";}await renderGroups();}
@@ -598,6 +621,26 @@ function filterMemberCards() {
 }
 
 // إنشاء وطباعة بطاقة ID
+async function promoteStages() {
+  if (window.currentRole !== "district_leader") {
+    alert("متاحة لرئيس المقاطعة فقط.");
+    return;
+  }
+  try {
+    const r = await callLeaderFunction({action:"promote_stages"});
+    const miss = r.missing.length ? "\n\nوحدة غير منشأة:\n" + r.missing.join("\n") : "";
+    if (!r.moves.length) {
+      alert("لا يوجد أعضاء للنقل." + miss);
+      return;
+    }
+    const list = r.moves.map(x => x.name + " ← " + x.stage).join("\n");
+    if (!confirm("سيتم نقل " + r.moves.length + ":\n" + list + miss)) return;
+    await callLeaderFunction({action:"promote_stages", apply:true});
+    alert("تمت الترقية.");
+    await loadMemberCards();
+  } catch (e) { alert(e.message); }
+}
+
 async function showStoppedMembers() {
   const box = document.getElementById("stoppedMembers");
   if (!["district_leader","group_leader"].includes(window.currentRole)) {
