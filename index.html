@@ -1038,65 +1038,41 @@ async function handleScannedMember(rawValue) {
 
   msg.textContent = "🔍 جارٍ التعرف على العضو...";
 
-  try {
-    // 1- البحث عن العضو بواسطة QR Token
-    const { data: memberData, error: memberError } =
-      await supabaseClient.rpc(
+ try {
+    if (!selectedActivityId) {
+        throw new Error("يرجى اختيار الحصة أولاً.");
+    }
+
+    msg.textContent = "⏳ جارٍ تسجيل الحضور...";
+
+    const { data, error } = await supabaseClient.rpc(
         "record_scout_attendance_by_qr_token",
         {
-          p_qr_token: code
+            p_qr_token: code,
+            p_activity_id: selectedActivityId
         }
-      );
+    );
 
-    if (memberError) throw memberError;
+    if (error) throw error;
 
-    const member = Array.isArray(memberData)
-      ? memberData[0]
-      : memberData;
+    const result = Array.isArray(data) ? data[0] : data;
 
-    if (!member || !member.member_id) {
-      throw new Error("لم يتم العثور على العضو.");
+    if (!result || result.ok !== true) {
+        throw new Error(result?.message || "لم يتم تسجيل الحضور.");
     }
 
-    msg.textContent = `👤 تم التعرف على ${member.full_name}، جارٍ تسجيل الحضور...`;
-
-    // 2- تسجيل الحضور في الحصة المختارة
-    const { data: attendanceData, error: attendanceError } =
-      await supabaseClient.rpc(
-        "record_scout_attendance_by_qr",
-        {
-          p_member_id: member.member_id,
-          p_activity_id: selectedActivityId
-        }
-      );
-
-    if (attendanceError) throw attendanceError;
-
-    const attendanceResult = Array.isArray(attendanceData)
-      ? attendanceData[0]
-      : attendanceData;
-
-    if (!attendanceResult || attendanceResult.ok !== true) {
-      throw new Error(
-        attendanceResult?.message || "لم يتم تسجيل الحضور."
-      );
-    }
-
-    // 3- عرض النتيجة
-    msg.textContent = attendanceResult.already_recorded
-      ? `ℹ️ ${attendanceResult.member_name || member.full_name}: مسجل في هذه الحصة مسبقاً.`
-      : `✅ تم تسجيل حضور ${attendanceResult.member_name || member.full_name} بنجاح.`;
+    msg.textContent = result.already_recorded
+        ? `ℹ️ ${result.member_name}: مسجل في هذه الحصة مسبقاً.`
+        : `✅ تم تسجيل حضور ${result.member_name} بنجاح.`;
 
     await loadTodayAttendance();
 
     if (navigator.vibrate) navigator.vibrate(120);
 
-  } catch (e) {
+} catch (e) {
     msg.textContent = "❌ لم يتم تسجيل الحضور: " + e.message;
     console.error("QR Attendance Error:", e);
-  }
 }
-
 
 
 async function loadTodayAttendance() {
