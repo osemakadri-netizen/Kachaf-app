@@ -1037,9 +1037,8 @@ if (!selectedActivityId) {
   return;
 }
 
-try {
-  msg.textContent = "⏳ جارٍ التعرف على العضو وتسجيل حضوره...";
 
+try {
   const { data, error } = await supabaseClient.rpc(
     "record_scout_attendance_by_qr_token",
     {
@@ -1050,26 +1049,23 @@ try {
 
   if (error) throw error;
 
-  const result = Array.isArray(data) ? data[0] : data;
-
-  if (!result || result.ok !== true) {
-    throw new Error(
-      result?.message || "تعذر تسجيل الحضور."
-    );
+  if (!data || data.ok !== true) {
+    throw new Error(data?.message || "لم يتم تسجيل الحضور.");
   }
 
-  msg.textContent = result.already_recorded
-    ? `ℹ️ ${result.member_name}: مسجل مسبقاً في هذه الحصة.`
-    : `✅ تم تسجيل حضور ${result.member_name} بنجاح في ${result.activity_title}.`;
+  msg.textContent = data.already_recorded
+    ? `ℹ️ ${data.member_name}: مسجل في هذه الحصة مسبقاً.`
+    : `✅ تم تسجيل حضور ${data.member_name} بنجاح.`;
 
   await loadTodayAttendance();
 
   if (navigator.vibrate) navigator.vibrate(120);
 
 } catch (e) {
-  msg.textContent = "❌ خطأ: " + e.message;
-  console.error("QR Attendance Error:", e);
+  msg.textContent = "❌ لم يتم تسجيل الحضور: " + e.message;
+  console.error(e);
 }
+
 
 
 
