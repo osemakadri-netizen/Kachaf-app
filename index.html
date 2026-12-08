@@ -176,81 +176,7 @@
 <div id="homeSection" class="section active"><div class="panel"><h2>مرحباً بك في تطبيق كشّاف</h2><p id="descriptionText">المنصة الرقمية لتسيير وتنظيم النشاط الكشفي.</p><button onclick="testAccountFunction()">اختبار الاتصال بإدارة الحسابات</button><p id="functionTestMessage" class="status"></p></div><div class="grid">
 <div class="card" onclick="showSection('groupsSection')"><div class="symbol">🏕️</div><h3>الأفواج الكشفية</h3><p>إدارة أفواج المقاطعة</p></div><div class="card" onclick="showSection('membersSection')"><div class="symbol">👥</div><h3>الأعضاء</h3><p>فضاء الأعضاء والمنخرطين</p></div><div class="card" onclick="showSection('lessonsSection')"><div class="symbol">📚</div><h3>الدروس والتكوين</h3><p>المواد والبرامج التكوينية</p></div><div class="card" onclick="showSection('activitiesSection')"><div class="symbol">⚜️</div><h3>الأنشطة</h3><p>الأنشطة والمناسبات الكشفية</p></div><div class="card" onclick="showSection('newsSection')"><div class="symbol">📢</div><h3>الإعلانات</h3><p>إعلانات وأخبار المقاطعة</p></div><div class="card" onclick="showSection('attendanceSection')"><div class="symbol">📋</div><h3>الحضور</h3><p>متابعة الحضور والغياب</p></div><div id="leaderAccountsCard" class="card hidden" onclick="openLeaderAccounts()"><div class="symbol">🔐</div><h3>إدارة حسابات القادة</h3><p>إنشاء حسابات قادة الأفواج والوحدات</p></div><div class="card" onclick="showSection('settingsSection')"><div class="symbol">⚙️</div><h3>إعدادات التطبيق</h3><p>تخصيص معلومات التطبيق</p></div></div></div>
 <div id="groupsSection" class="section panel"><button class="secondary" onclick="goHome()">⬅ الرئيسية</button><h2>🏕️ إدارة الأفواج الكشفية</h2><div id="groupForm"><h3>إضافة فوج جديد</h3><input id="groupName" placeholder="اسم الفوج"><input id="groupMunicipality" placeholder="البلدية"><input id="groupLeader" placeholder="اسم قائد الفوج"><button onclick="addGroup()">حفظ الفوج</button></div><p id="groupsMessage" class="status"></p><div id="groupsList"></div><hr><h3>⚜️ الوحدات الكشفية</h3><div id="unitsArea"><p>اختر فوجاً لعرض وحداته.</p></div></div>
-<div id="membersSection" class="section panel"><button class="secondary" onclick="goHome()">⬅ الرئيسية</button><h2>👥 الأعضاء والرموز الشخصية</h2><div id="memberCreatePanel" class="panel"><h3>➕ إضافة عضو جديد</h3><p class="status">يتم تحديد المرحلة والوحدة تلقائياً اعتماداً على تاريخ الميلاد والجنس. يجب أن تكون الوحدة المطابقة منشأة مسبقاً داخل الفوج.</p>
-<div class="form-grid">
-
-  <div>
-    <label>الاسم واللقب</label>
-    <input id="newMemberName" placeholder="الاسم واللقب">
-  </div>
-
-  <div>
-    <label>تاريخ الميلاد</label>
-    <input id="newMemberBirth" type="date" max="">
-  </div>
-
-  <div>
-    <label>الجنس</label>
-    <select id="newMemberGender">
-      <option value="">اختر الجنس</option>
-      <option value="male">ذكر</option>
-      <option value="female">أنثى</option>
-    </select>
-  </div>
-
-  <div>
-    <label>الفوج</label>
-    <select id="newMemberGroup">
-      <option value="">اختر الفوج</option>
-    </select>
-  </div>
-
-  <div>
-    <label>الزمرة الدموية</label>
-    <select id="newMemberBlood">
-      <option value="">اختر الزمرة الدموية</option>
-      <option value="A+">A+</option>
-      <option value="A-">A-</option>
-      <option value="B+">B+</option>
-      <option value="B-">B-</option>
-      <option value="AB+">AB+</option>
-      <option value="AB-">AB-</option>
-      <option value="O+">O+</option>
-      <option value="O-">O-</option>
-    </select>
-  </div>
-
-  <div>
-    <label>رقم هاتف الولي</label>
-    <input id="newMemberGuardian" type="tel"
-      placeholder="رقم هاتف الولي">
-  </div>
-
-  <div>
-    <label>المستوى الدراسي</label>
-    <select id="newMemberEducation">
-      <option value="">اختر المستوى</option>
-      <option value="ابتدائي">ابتدائي</option>
-      <option value="متوسط">متوسط</option>
-      <option value="ثانوي">ثانوي</option>
-      <option value="جامعي">جامعي</option>
-    </select>
-  </div>
-
-  <div>
-    <label>المؤسسة التعليمية</label>
-    <input id="newMemberInstitution"
-      placeholder="اسم المؤسسة">
-  </div>
-
-  <div>
-    <label>الصورة الشخصية</label>
-    <input id="newMemberPhoto" type="file"
-      accept="image/*">
-  </div>
-
-</div>
-
+<div id="membersSection" class="section panel"><button class="secondary" onclick="goHome()">⬅ الرئيسية</button><h2>👥 الأعضاء والرموز الشخصية</h2><div id="memberCreatePanel" class="panel"><h3>➕ إضافة عضو جديد</h3><p class="status">يتم تحديد المرحلة والوحدة تلقائياً اعتماداً على تاريخ الميلاد والجنس. يجب أن تكون الوحدة المطابقة منشأة مسبقاً داخل الفوج.</p><div class="form-grid"><div><label for="newMemberName">الاسم الكامل</label><input id="newMemberName" placeholder="الاسم واللقب" autocomplete="name"></div><div><label for="newMemberBirth">تاريخ الميلاد</label><input id="newMemberBirth" type="date" max=""></div><div><label for="newMemberGender">الجنس</label><select id="newMemberGender"><option value="">اختر الجنس</option><option value="male">ذكر</option><option value="female">أنثى</option></select></div><div><label for="newMemberGroup">الفوج</label><select id="newMemberGroup"><option value="">جارٍ تحميل الأفواج...</option></select></div></div><div id="memberStagePreview" class="form-note status">أدخل تاريخ الميلاد والجنس لعرض المرحلة الكشفية المتوقعة.</div><button id="createMemberButton" onclick="createScoutMember()">حفظ العضو وإسناده إلى الوحدة</button><p id="createMemberMessage" class="status" aria-live="polite"></p></div><hr><p class="status">لكل عضو رمز QR ثابت خاص به. يمكن طباعة بطاقته واستعمالها لتسجيل الحضور.</p><input id="memberSearch" placeholder="ابحث باسم العضو..." oninput="filterMemberCards()"><button onclick="loadMemberCards()">تحديث قائمة الأعضاء</button><p id="membersMessage" class="status"></p><div id="membersList" class="grid"></div></div>
 
 <div id="lessonsSection" class="section panel">
 <button class="secondary" onclick="goHome()">⬅ الرئيسية</button><h2>📚 الدروس والتكوين</h2>
@@ -1032,71 +958,6 @@ function escapeAttendanceHTML(value) {
     "'": "&#39;"
   })[char]);
 }
-  
-async function loadTodayAttendance() {
-  const box = document.getElementById("todayAttendanceList");
-
-  if (!box) return;
-
-  if (!selectedActivityId) {
-    box.textContent = "يرجى اختيار حصة أولاً.";
-    return;
-  }
-
-  box.textContent = "جارٍ تحميل قائمة الحضور...";
-
-  try {
-    const { data, error } = await supabaseClient
-      .from("scout_attendance")
-      .select(`
-        attended_on,
-        created_at,
-        status,
-        scout_profiles!scout_attendance_member_id_fkey(
-          full_name
-        )
-      `)
-      .eq("activity_id", selectedActivityId)
-      .eq("status", "present")
-      .order("created_at", { ascending: true });
-
-    if (error) throw error;
-
-    box.replaceChildren();
-
-    const title = document.createElement("h4");
-    title.textContent = `إجمالي الحاضرين: ${(data || []).length}`;
-    box.appendChild(title);
-
-    if (!data || data.length === 0) {
-      box.append("لم يتم تسجيل أي حضور في هذه الحصة.");
-      return;
-    }
-
-    data.forEach((row, index) => {
-      const profile = Array.isArray(row.scout_profiles)
-        ? row.scout_profiles[0]
-        : row.scout_profiles;
-
-      const item = document.createElement("div");
-      item.className = "group-item";
-
-      const name = document.createElement("strong");
-      name.textContent = `${index + 1}. ${profile?.full_name || "عضو غير معروف"}`;
-
-      const date = document.createElement("span");
-      date.textContent = row.attended_on || "";
-
-      item.append(name, date);
-      box.appendChild(item);
-    });
-
-  } catch (error) {
-    box.textContent = "تعذر تحميل الحضور: " + error.message;
-    console.error("loadTodayAttendance error:", error);
-  }
-}
-
 function selectAttendanceSession() {
   const select = document.getElementById("attendanceSessionSelect");
   const message = document.getElementById("selectedSessionMessage");
@@ -1209,7 +1070,245 @@ async function stopAttendanceScanner(){const button=document.getElementById("sta
 // ترتيب الأعضاء حسب عدد الحصص
 // ======================================
 
+async function loadAttendanceRanking() {
+  const box = document.getElementById("attendanceRankingList");
+  const message = document.getElementById("rankingMessage");
 
+  if (!box || !message) return;
+
+  const startDate = document.getElementById("rankingStartDate").value;
+  const endDate = document.getElementById("rankingEndDate").value;
+
+  box.replaceChildren();
+
+  if (startDate && endDate && startDate > endDate) {
+    message.textContent = "⚠️ تاريخ البداية يجب أن يكون قبل تاريخ النهاية.";
+    return;
+  }
+
+  message.textContent = "⏳ جارٍ حساب عدد الحصص وترتيب الأعضاء...";
+
+  try {
+    // 1. تحميل الأعضاء النشطين
+    const fetchPages = async (makeQuery) => {
+      const all = [];
+
+      for (let from = 0; ; from += 1000) {
+        const { data, error } = await makeQuery()
+          .range(from, from + 999);
+
+        if (error) throw error;
+
+        all.push(...(data || []));
+
+        if (!data || data.length < 1000) break;
+      }
+
+      return all;
+    };
+
+    let members = await fetchPages(() =>
+      supabaseClient
+        .from("scout_profiles")
+        .select("user_id,full_name,group_id,unit_id")
+        .eq("active", true)
+        .eq("role", "scout")
+        .order("full_name")
+    );
+
+    // تحديد نطاق الأعضاء حسب صلاحية القائد
+    if (window.currentRole === "group_leader") {
+      members = members.filter(
+        m => m.group_id === window.currentGroupId
+      );
+    }
+
+    if (window.currentRole === "unit_leader") {
+      members = members.filter(
+        m => m.unit_id === window.currentUnitId
+      );
+    }
+
+    // 2. تحميل سجلات الحضور
+    const attendance = await fetchPages(() => {
+      let query = supabaseClient
+        .from("scout_attendance")
+        .select("member_id,activity_id,attended_on,status")
+        .eq("status", "present")
+        .not("activity_id", "is", null)
+        .order("attended_on", { ascending: true });
+
+      if (startDate) {
+        query = query.gte("attended_on", startDate);
+      }
+
+      if (endDate) {
+        query = query.lte("attended_on", endDate);
+      }
+
+      return query;
+    });
+
+    // 3. حساب عدد الحصص لكل عضو
+    const memberMap = new Map();
+
+    members.forEach(member => {
+      memberMap.set(member.user_id, {
+        ...member,
+        sessions: new Set()
+      });
+    });
+
+    attendance.forEach(row => {
+      const member = memberMap.get(row.member_id);
+
+      if (member && row.activity_id) {
+        member.sessions.add(row.activity_id);
+      }
+    });
+
+    const ranking = [...memberMap.values()].map(member => ({
+      ...member,
+      totalSessions: member.sessions.size
+    }));
+
+    // 4. ترتيب تنازلي
+    ranking.sort((a, b) =>
+      b.totalSessions - a.totalSessions ||
+      (a.full_name || "").localeCompare(
+        b.full_name || "", "ar"
+      )
+    );
+
+    // 5. تحميل أسماء الأفواج والوحدات
+    const groupIds = [...new Set(
+      ranking.map(m => m.group_id).filter(Boolean)
+    )];
+
+    const unitIds = [...new Set(
+      ranking.map(m => m.unit_id).filter(Boolean)
+    )];
+
+    const groupMap = {};
+    const unitMap = {};
+
+    if (groupIds.length) {
+      const { data, error } = await supabaseClient
+        .from("scout_groups")
+        .select("id,name")
+        .in("id", groupIds);
+
+      if (error) throw error;
+
+      (data || []).forEach(g => {
+        groupMap[g.id] = g.name;
+      });
+    }
+
+    if (unitIds.length) {
+      const { data, error } = await supabaseClient
+        .from("scout_units")
+        .select("id,name")
+        .in("id", unitIds);
+
+      if (error) throw error;
+
+      (data || []).forEach(u => {
+        unitMap[u.id] = u.name;
+      });
+    }
+
+    // 6. إنشاء الجدول
+    if (!ranking.length) {
+      message.textContent = "لا يوجد أعضاء لعرضهم.";
+      return;
+    }
+
+    const table = document.createElement("table");
+    table.style.width = "100%";
+    table.style.borderCollapse = "collapse";
+
+    const wrapper = document.createElement("div");
+    wrapper.style.overflowX = "auto";
+
+    const header = document.createElement("tr");
+
+    [
+      "الترتيب",
+      "اسم العضو",
+      "الفوج",
+      "الوحدة",
+      "عدد الحصص"
+    ].forEach(label => {
+      const th = document.createElement("th");
+      th.textContent = label;
+      th.style.padding = "10px";
+      th.style.borderBottom = "2px solid #ddd";
+      header.append(th);
+    });
+
+    table.append(header);
+
+    ranking.forEach((member, index) => {
+      const tr = document.createElement("tr");
+
+      const rank = index + 1;
+
+      const values = [
+        rank === 1 ? "🥇 الأول" :
+        rank === 2 ? "🥈 الثاني" :
+        rank === 3 ? "🥉 الثالث" : rank,
+
+        member.full_name || "غير معروف",
+
+        groupMap[member.group_id] || "غير محدد",
+
+        unitMap[member.unit_id] || "غير محددة",
+
+        member.totalSessions + " حصة"
+      ];
+
+      values.forEach((value, i) => {
+        const td = document.createElement("td");
+        td.textContent = value;
+        td.style.padding = "10px";
+        td.style.borderBottom = "1px solid #eee";
+        td.style.textAlign = "center";
+
+        if (i === 4 && member.totalSessions > 0) {
+          td.style.color = "#16803c";
+          td.style.fontWeight = "bold";
+        }
+
+        tr.append(td);
+      });
+
+      table.append(tr);
+    });
+
+    wrapper.append(table);
+    box.append(wrapper);
+
+    message.textContent =
+      `✅ تم ترتيب ${ranking.length} عضو بنجاح. ` +
+      `إجمالي الحصص المسجلة خلال الفترة: ${attendance.length}.`;
+
+  } catch (error) {
+    message.textContent =
+      "❌ تعذر تحميل ترتيب الأعضاء: " + error.message;
+
+    console.error("Attendance ranking error:", error);
+  }
+}
+
+
+// إعادة ضبط الفلاتر
+function resetAttendanceRanking() {
+  document.getElementById("rankingStartDate").value = "";
+  document.getElementById("rankingEndDate").value = "";
+
+  loadAttendanceRanking();
+}
 
 // ========================================
 // ترتيب الأعضاء حسب عدد الحصص المحضورة
@@ -1457,7 +1556,6 @@ function resetAttendanceRanking() {
   loadAttendanceRanking();
 }
 
-
 const originalShowSection = showSection;
 
 showSection = function(sectionId) {
@@ -1468,9 +1566,77 @@ showSection = function(sectionId) {
   }
 
   if (sectionId === "attendanceSection") {
-    loadAttendanceSessions();
-    loadAttendanceRanking();
+  loadAttendanceSessions();
+  loadTodayAttendance();
+  loadAttendanceRanking();
+}
+async function handleScannedMember(rawValue) {
+  const code = String(rawValue || "").trim();
+  const msg = document.getElementById("scanMessage");
+
+  if (!code) return;
+
+  if (!selectedActivityId) {
+    msg.textContent = "⚠️ يجب اختيار حصة أولاً.";
+    return;
   }
+
+  const activityId = selectedActivityId;
+  const scanKey = `${activityId}:${code}`;
+
+  // منع تكرار طلب التسجيل أثناء معالجة المسح
+  if (pendingAttendanceScans.has(scanKey)) return;
+
+  // منع إعادة معالجة الرمز بعد تسجيله بنجاح
+  if (processedAttendanceScans.has(scanKey)) return;
+
+  pendingAttendanceScans.add(scanKey);
+
+  try {
+    msg.textContent = "⏳ جارٍ التحقق من العضو وتسجيل حضوره...";
+
+    const { data, error } = await supabaseClient.rpc(
+      "record_scout_attendance_by_qr_token",
+      {
+        p_qr_token: code,
+        p_activity_id: activityId
+      }
+    );
+
+    if (error) throw error;
+
+    if (!data || data.ok !== true) {
+      throw new Error(data?.message || "لم يتم تسجيل الحضور.");
+    }
+
+    // حفظ الرمز لمنع إعادة معالجته في الحصة نفسها
+    processedAttendanceScans.add(scanKey);
+
+    if (data.already_recorded) {
+      msg.textContent =
+        `ℹ️ ${data.member_name}: سبق تسجيل حضوره في هذه الحصة.`;
+    } else {
+      msg.textContent =
+        `✅ تم تسجيل حضور ${data.member_name} بنجاح.`;
+    }
+
+    await loadTodayAttendance();
+
+    if (navigator.vibrate) {
+      navigator.vibrate(data.already_recorded ? 60 : 150);
+    }
+
+  } catch (error) {
+    msg.textContent =
+      "❌ لم يتم تسجيل الحضور: " + error.message;
+
+    console.error("QR Attendance Error:", error);
+
+  } finally {
+    pendingAttendanceScans.delete(scanKey);
+  }
+}
+
 
   if (sectionId === "lessonsSection") {
     setContentPermissions();
@@ -1488,65 +1654,6 @@ showSection = function(sectionId) {
   }
 };
 
-async function handleScannedMember(rawValue) {
-  const code = String(rawValue || "").trim();
-  const msg = document.getElementById("scanMessage");
-
-  if (!code) return;
-
-  if (!selectedActivityId) {
-    msg.textContent = "⚠️ يجب اختيار حصة أولاً.";
-    return;
-  }
-
-  const activityId = selectedActivityId;
-  const scanKey = `${activityId}:${code}`;
-
-  if (pendingAttendanceScans.has(scanKey)) return;
-  if (processedAttendanceScans.has(scanKey)) return;
-
-  pendingAttendanceScans.add(scanKey);
-
-  try {
-    msg.textContent = "⏳ جارٍ تسجيل الحضور...";
-
-    const { data, error } = await supabaseClient.rpc(
-      "record_scout_attendance_by_qr_token",
-      {
-        p_qr_token: code,
-        p_activity_id: activityId
-      }
-    );
-
-    if (error) throw error;
-
-    if (!data || data.ok !== true) {
-      throw new Error("لم يتم تسجيل الحضور.");
-    }
-
-    processedAttendanceScans.add(scanKey);
-
-    msg.textContent = data.already_recorded
-      ? `ℹ️ ${data.member_name}: سبق تسجيل حضوره في هذه الحصة.`
-      : `✅ تم تسجيل حضور ${data.member_name} بنجاح.`;
-
-    await loadTodayAttendance();
-    await loadAttendanceRanking();
-
-    if (navigator.vibrate) {
-      navigator.vibrate(data.already_recorded ? 60 : 150);
-    }
-
-  } catch (error) {
-    msg.textContent = "❌ لم يتم تسجيل الحضور: " + error.message;
-    console.error("QR Attendance Error:", error);
-
-  } finally {
-    pendingAttendanceScans.delete(scanKey);
-  }
-}
-
-
 
 
 // ===== المحتوى التكويني والأنشطة والإعلانات =====
@@ -1561,371 +1668,30 @@ function setContentPermissions(){
   ["lessonAdmin","activityAdmin","announcementAdmin"].forEach(id=>document.getElementById(id)?.classList.toggle("hidden",!contentCanManage()));
 }
 function safeText(tag,text,cls){const el=document.createElement(tag);el.textContent=text??"";if(cls)el.className=cls;return el;}
-
-async function loadLessons() {
-  const categoriesBox = document.getElementById("lessonCategories");
-  const list = document.getElementById("lessonsList");
-  const filter = document.getElementById("lessonFilter");
-  const select = document.getElementById("lessonCategorySelect");
-
-  if (!categoriesBox || !list) return;
-
-  categoriesBox.textContent = "جارٍ تحميل الأقسام...";
-  list.replaceChildren();
-
-  try {
-    let q = supabaseClient
-      .from("lesson_categories")
-      .select("id,name,group_id,created_at")
-      .order("name");
-
-    q = contentScopeQuery(q);
-
-    const { data: cats, error } = await q;
-    if (error) throw error;
-
-    const chosen = filter?.value || "";
-
-    if (filter) {
-      filter.replaceChildren(new Option("كل الأقسام", ""));
-    }
-
-    if (select) {
-      select.replaceChildren(new Option("اختر القسم", ""));
-    }
-
-    (cats || []).forEach(c => {
-      filter?.add(new Option(c.name, c.id));
-      select?.add(new Option(c.name, c.id));
-    });
-
-    if (filter && cats.some(c => c.id === chosen)) {
-      filter.value = chosen;
-    }
-
-    categoriesBox.replaceChildren();
-
-    if (!cats?.length) {
-      categoriesBox.append(
-        safeText("p", "لا توجد أقسام فرعية بعد.", "status")
-      );
-    }
-
-    cats.forEach(c => {
-      const card = document.createElement("div");
-      card.className = "card";
-
-      card.append(
-        safeText("div", "📚"),
-        safeText("h3", c.name)
-      );
-
-      const b = document.createElement("button");
-      b.textContent = "عرض الدروس";
-      b.onclick = () => {
-        if (filter) {
-          filter.value = c.id;
-          loadLessons();
-        }
-      };
-
-      card.append(b);
-      categoriesBox.append(card);
-    });
-
-    let lq = supabaseClient
-      .from("scout_lessons")
-      .select("id,category_id,title,summary,body,stage,published,created_at")
-      .eq("published", true)
-      .order("created_at", { ascending: false });
-
-    if (filter?.value) {
-      lq = lq.eq("category_id", filter.value);
-    }
-
-    const { data: lessons, error: le } = await lq;
-    if (le) throw le;
-
-    window._kachafLessons = lessons || [];
-    renderLessons();
-
-  } catch (e) {
-    categoriesBox.textContent = "تعذر تحميل الأقسام: " + e.message;
-  }
+async function loadLessons(){
+ const categoriesBox=document.getElementById("lessonCategories"),list=document.getElementById("lessonsList"),filter=document.getElementById("lessonFilter"),select=document.getElementById("lessonCategorySelect");
+ if(!categoriesBox||!list)return;categoriesBox.textContent="جارٍ تحميل الأقسام...";list.replaceChildren();
+ try{
+  let q=supabaseClient.from("lesson_categories").select("id,name,group_id,created_at").order("name");q=contentScopeQuery(q);
+  const {data:cats,error}=await q;if(error)throw error;
+  const chosen=filter.value;filter.replaceChildren(new Option("كل الأقسام",""));select.replaceChildren(new Option("اختر القسم",""));
+  (cats||[]).forEach(c=>{filter.add(new Option(c.name,c.id));select.add(new Option(c.name,c.id));});if(chosen&&cats.some(c=>c.id===chosen))filter.value=chosen;
+  categoriesBox.replaceChildren();if(!cats?.length)categoriesBox.append(safeText("p","لا توجد أقسام فرعية منشورة بعد.","status"));
+  cats.forEach(c=>{const card=document.createElement("div");card.className="card";card.append(safeText("div","📚","symbol"),safeText("h3",c.name));const b=document.createElement("button");b.textContent="عرض الدروس";b.onclick=()=>{filter.value=c.id;loadLessons();};card.append(b);if(contentCanManage()&&(window.currentRole==="district_leader"||c.group_id===window.currentGroupId)){const d=document.createElement("button");d.className="danger";d.textContent="حذف القسم";d.onclick=()=>deleteLessonCategory(c.id,c.name);card.append(d);}categoriesBox.append(card);});
+  let lq=supabaseClient.from("scout_lessons").select("id,category_id,title,content,attachment_url,group_id,created_at").order("created_at",{ascending:false});lq=contentScopeQuery(lq);if(filter.value)lq=lq.eq("category_id",filter.value);const {data:lessons,error:le}=await lq;if(le)throw le;
+  window._kachafLessons=lessons||[];renderLessons();
+ }catch(e){categoriesBox.textContent="تعذر تحميل الأقسام: "+e.message;}
 }
-
-
-function renderLessons() {
-  const box = document.getElementById("lessonsList");
-  if (!box) return;
-
-  box.replaceChildren();
-
-  const term = (
-    document.getElementById("lessonSearch")?.value || ""
-  ).trim().toLowerCase();
-
-  const rows = (window._kachafLessons || []).filter(x =>
-    (x.title || "").toLowerCase().includes(term) ||
-    (x.summary || "").toLowerCase().includes(term) ||
-    (x.body || "").toLowerCase().includes(term)
-  );
-
-  if (!rows.length) {
-    box.append(safeText("p", "لا توجد دروس مطابقة.", "status"));
-    return;
-  }
-
-  rows.forEach(x => {
-    const card = document.createElement("article");
-    card.className = "panel";
-
-    card.append(
-      safeText("h3", "📖 " + x.title),
-      safeText("p", x.summary || ""),
-      safeText("p", x.body || ""),
-      safeText("small", "المرحلة: " + (x.stage || "غير محددة"))
-    );
-
-    box.append(card);
-  });
-}
-
-  async function createLessonCategory(){if(!contentCanManage())return;const name=document.getElementById("lessonCategoryName").value.trim(),msg=document.getElementById("lessonCategoryMessage");if(!name){msg.textContent="أدخل اسم القسم.";return;}const {error}=await supabaseClient.from("lesson_categories").insert({name,group_id:contentWriteScope(),created_by:currentUser.id});msg.textContent=error?"تعذر الحفظ: "+error.message:"تم إنشاء القسم.";if(!error){document.getElementById("lessonCategoryName").value="";await loadLessons();}}
-
-async function createLesson() {
-  if (!contentCanManage()) return;
-
-  const category_id = document.getElementById("lessonCategorySelect").value;
-  const title = document.getElementById("lessonTitle").value.trim();
-  const body = document.getElementById("lessonContent").value.trim();
-  const msg = document.getElementById("lessonMessage");
-
-  if (!category_id || !title || !body) {
-    msg.textContent = "اختر القسم وأدخل عنوان الدرس ومحتواه.";
-    return;
-  }
-
-  const { error } = await supabaseClient
-    .from("scout_lessons")
-    .insert({
-      category_id,
-      title,
-      body,
-      published: true,
-      created_by: currentUser.id
-    });
-
-  msg.textContent = error
-    ? "تعذر النشر: " + error.message
-    : "تم نشر الدرس بنجاح.";
-
-  if (!error) {
-    document.getElementById("lessonTitle").value = "";
-    document.getElementById("lessonContent").value = "";
-    await loadLessons();
-  }
-}
-
-  async function deleteLesson(id){if(!confirm("حذف هذا الدرس؟"))return;const {error}=await supabaseClient.from("scout_lessons").delete().eq("id",id);if(error)alert("تعذر الحذف: "+error.message);else loadLessons();}
+function renderLessons(){const box=document.getElementById("lessonsList");if(!box)return;box.replaceChildren();const term=(document.getElementById("lessonSearch")?.value||"").trim().toLowerCase();const rows=(window._kachafLessons||[]).filter(x=>(x.title||"").toLowerCase().includes(term));if(!rows.length){box.append(safeText("p","لا توجد دروس مطابقة.","status"));return;}rows.forEach(x=>{const card=document.createElement("article");card.className="panel";card.append(safeText("h3","📖 "+x.title),safeText("p",x.content||""));if(x.attachment_url){const a=document.createElement("a");a.href=x.attachment_url;a.target="_blank";a.rel="noopener";a.textContent="📎 فتح المرفق";card.append(a);}if(contentCanManage()&&(window.currentRole==="district_leader"||x.group_id===window.currentGroupId)){const del=document.createElement("button");del.className="danger";del.textContent="حذف الدرس";del.onclick=()=>deleteLesson(x.id);card.append(del);}box.append(card);});}
+async function createLessonCategory(){if(!contentCanManage())return;const name=document.getElementById("lessonCategoryName").value.trim(),msg=document.getElementById("lessonCategoryMessage");if(!name){msg.textContent="أدخل اسم القسم.";return;}const {error}=await supabaseClient.from("lesson_categories").insert({name,group_id:contentWriteScope(),created_by:currentUser.id});msg.textContent=error?"تعذر الحفظ: "+error.message:"تم إنشاء القسم.";if(!error){document.getElementById("lessonCategoryName").value="";await loadLessons();}}
+async function createLesson(){if(!contentCanManage())return;const category_id=document.getElementById("lessonCategorySelect").value,title=document.getElementById("lessonTitle").value.trim(),content=document.getElementById("lessonContent").value.trim(),attachment_url=document.getElementById("lessonAttachment").value.trim()||null,msg=document.getElementById("lessonMessage");if(!category_id||!title||!content){msg.textContent="اختر القسم وأدخل عنوان الدرس ومحتواه.";return;}const {error}=await supabaseClient.from("scout_lessons").insert({category_id,title,content,attachment_url,group_id:contentWriteScope(),created_by:currentUser.id});msg.textContent=error?"تعذر النشر: "+error.message:"تم نشر الدرس بنجاح.";if(!error){["lessonTitle","lessonContent","lessonAttachment"].forEach(id=>document.getElementById(id).value="");await loadLessons();}}
+async function deleteLesson(id){if(!confirm("حذف هذا الدرس؟"))return;const {error}=await supabaseClient.from("scout_lessons").delete().eq("id",id);if(error)alert("تعذر الحذف: "+error.message);else loadLessons();}
 async function deleteLessonCategory(id,name){if(!confirm(`حذف القسم «${name}»؟ يجب حذف الدروس التابعة له أولاً.`))return;const {error}=await supabaseClient.from("lesson_categories").delete().eq("id",id);if(error)alert("تعذر الحذف: "+error.message);else loadLessons();}
-
-
-async function loadActivities() {
-  const box = document.getElementById("activitiesList");
-  if (!box) return;
-
-  box.textContent = "جارٍ تحميل الأنشطة...";
-
-  try {
-    let q = supabaseClient
-      .from("scout_activities")
-      .select("id,title,description,activity_date,location,group_id,created_at")
-      .order("activity_date", { ascending: true });
-
-    q = contentScopeQuery(q);
-
-    const f = document.getElementById("activityFilter")?.value;
-    const today = new Date().toISOString().slice(0, 10);
-
-    if (f === "upcoming") q = q.gte("activity_date", today);
-    if (f === "past") q = q.lt("activity_date", today);
-
-    const { data, error } = await q;
-    if (error) throw error;
-
-    box.replaceChildren();
-
-    if (!data?.length) {
-      box.append(safeText("p", "لا توجد أنشطة في هذا التصنيف.", "status"));
-      return;
-    }
-
-    data.forEach(x => {
-      const card = document.createElement("article");
-      card.className = "panel";
-
-      card.append(
-        safeText("h3", "⚜️ " + x.title),
-        safeText("p", "📅 التاريخ: " + (x.activity_date || "غير محدد")),
-        safeText("p", "📍 المكان: " + (x.location || "غير محدد")),
-        safeText("p", x.description || "")
-      );
-
-      if (
-        contentCanManage() &&
-        (window.currentRole === "district_leader" ||
-         x.group_id === window.currentGroupId)
-      ) {
-        const d = document.createElement("button");
-        d.className = "danger";
-        d.textContent = "حذف النشاط";
-        d.onclick = () =>
-          deleteContentRow("scout_activities", x.id, loadActivities);
-        card.append(d);
-      }
-
-      box.append(card);
-    });
-
-  } catch (e) {
-    box.textContent = "تعذر تحميل الأنشطة: " + e.message;
-  }
-}
-
-
-async function createActivity() {
-  if (!contentCanManage()) return;
-
-  const title = document.getElementById("activityTitle").value.trim();
-  const description = document.getElementById("activityDescription").value.trim();
-  const activity_date = document.getElementById("activityDate").value;
-  const location = document.getElementById("activityLocation").value.trim() || null;
-  const msg = document.getElementById("activityMessage");
-
-  if (!title || !activity_date) {
-    msg.textContent = "اسم النشاط وتاريخه إجباريان.";
-    return;
-  }
-
-  const { error } = await supabaseClient
-    .from("scout_activities")
-    .insert({
-      title,
-      description,
-      activity_date,
-      location,
-      group_id: contentWriteScope(),
-      created_by: currentUser.id
-    });
-
-  msg.textContent = error
-    ? "تعذر النشر: " + error.message
-    : "تم نشر النشاط بنجاح.";
-
-  if (!error) {
-    ["activityTitle", "activityDescription", "activityDate", "activityLocation"]
-      .forEach(id => document.getElementById(id).value = "");
-
-    await loadActivities();
-  }
-}
-
-
-  
-async function loadAnnouncements() {
-  const box = document.getElementById("announcementsList");
-  if (!box) return;
-
-  box.textContent = "جارٍ تحميل الإعلانات...";
-
-  try {
-    let q = supabaseClient
-      .from("scout_announcements")
-      .select("id,title,content,group_id,created_at")
-      .order("created_at", { ascending: false });
-
-    q = contentScopeQuery(q);
-
-    const { data, error } = await q;
-    if (error) throw error;
-
-    box.replaceChildren();
-
-    if (!data?.length) {
-      box.append(safeText("p", "لا توجد إعلانات منشورة حالياً.", "status"));
-      return;
-    }
-
-    data.forEach(x => {
-      const card = document.createElement("article");
-      card.className = "panel";
-
-      card.append(
-        safeText("h3", "📢 " + x.title),
-        safeText("p", x.content || ""),
-        safeText("small",
-          new Date(x.created_at).toLocaleString("ar-DZ"),
-          "status"
-        )
-      );
-
-      if (
-        contentCanManage() &&
-        (window.currentRole === "district_leader" ||
-         x.group_id === window.currentGroupId)
-      ) {
-        const d = document.createElement("button");
-        d.className = "danger";
-        d.textContent = "حذف الإعلان";
-        d.onclick = () => deleteContentRow(
-          "scout_announcements", x.id, loadAnnouncements
-        );
-        card.append(d);
-      }
-
-      box.append(card);
-    });
-
-  } catch (e) {
-    box.textContent = "تعذر تحميل الإعلانات: " + e.message;
-  }
-}
-
-
-async function createAnnouncement() {
-  if (!contentCanManage()) return;
-
-  const title = document.getElementById("announcementTitle").value.trim();
-  const content = document.getElementById("announcementBody").value.trim();
-  const msg = document.getElementById("announcementMessage");
-
-  if (!title || !content) {
-    msg.textContent = "أدخل عنوان الإعلان ونصه.";
-    return;
-  }
-
-  const { error } = await supabaseClient
-    .from("scout_announcements")
-    .insert({
-      title,
-      content,
-      group_id: contentWriteScope(),
-      created_by: currentUser.id
-    });
-
-  msg.textContent = error
-    ? "تعذر النشر: " + error.message
-    : "تم نشر الإعلان بنجاح.";
-
-  if (!error) {
-    document.getElementById("announcementTitle").value = "";
-    document.getElementById("announcementBody").value = "";
-    await loadAnnouncements();
-  }
-}
-
-  async function deleteContentRow(table,id,reload){if(!confirm("هل تريد حذف هذا المحتوى؟"))return;const {error}=await supabaseClient.from(table).delete().eq("id",id);if(error)alert("تعذر الحذف: "+error.message);else reload();}
+async function loadActivities(){const box=document.getElementById("activitiesList");if(!box)return;box.textContent="جارٍ تحميل الأنشطة...";try{let q=supabaseClient.from("scout_activities").select("id,title,description,event_date,location,group_id,created_at").order("event_date",{ascending:true});q=contentScopeQuery(q);const f=document.getElementById("activityFilter").value,today=new Date().toISOString().slice(0,10);if(f==="upcoming")q=q.gte("event_date",today);if(f==="past")q=q.lt("event_date",today);const {data,error}=await q;if(error)throw error;box.replaceChildren();if(!data?.length){box.append(safeText("p","لا توجد أنشطة في هذا التصنيف.","status"));return;}data.forEach(x=>{const card=document.createElement("article");card.className="panel";card.append(safeText("h3","⚜️ "+x.title),safeText("p","📅 التاريخ: "+x.event_date),safeText("p","📍 المكان: "+(x.location||"غير محدد")),safeText("p",x.description||""));if(contentCanManage()&&(window.currentRole==="district_leader"||x.group_id===window.currentGroupId)){const d=document.createElement("button");d.className="danger";d.textContent="حذف النشاط";d.onclick=()=>deleteContentRow("scout_activities",x.id,loadActivities);card.append(d);}box.append(card);});}catch(e){box.textContent="تعذر تحميل الأنشطة: "+e.message;}}
+async function createActivity(){if(!contentCanManage())return;const title=document.getElementById("activityTitle").value.trim(),description=document.getElementById("activityDescription").value.trim(),event_date=document.getElementById("activityDate").value,location=document.getElementById("activityLocation").value.trim()||null,msg=document.getElementById("activityMessage");if(!title||!event_date){msg.textContent="اسم النشاط وتاريخه إجباريان.";return;}const {error}=await supabaseClient.from("scout_activities").insert({title,description,event_date,location,group_id:contentWriteScope(),created_by:currentUser.id});msg.textContent=error?"تعذر النشر: "+error.message:"تم نشر النشاط.";if(!error){["activityTitle","activityDescription","activityDate","activityLocation"].forEach(id=>document.getElementById(id).value="");loadActivities();}}
+async function loadAnnouncements(){const box=document.getElementById("announcementsList");if(!box)return;box.textContent="جارٍ تحميل الإعلانات...";try{let q=supabaseClient.from("scout_announcements").select("id,title,body,pinned,group_id,created_at").order("pinned",{ascending:false}).order("created_at",{ascending:false});q=contentScopeQuery(q);const {data,error}=await q;if(error)throw error;box.replaceChildren();if(!data?.length){box.append(safeText("p","لا توجد إعلانات منشورة حالياً.","status"));return;}data.forEach(x=>{const card=document.createElement("article");card.className="panel";if(x.pinned)card.style.borderRight="5px solid #e87522";card.append(safeText("h3",(x.pinned?"📌 ":"📢 ")+x.title),safeText("p",x.body||""),safeText("small",new Date(x.created_at).toLocaleString("ar-DZ"),"status"));if(contentCanManage()&&(window.currentRole==="district_leader"||x.group_id===window.currentGroupId)){const d=document.createElement("button");d.className="danger";d.textContent="حذف الإعلان";d.onclick=()=>deleteContentRow("scout_announcements",x.id,loadAnnouncements);card.append(d);}box.append(card);});}catch(e){box.textContent="تعذر تحميل الإعلانات: "+e.message;}}
+async function createAnnouncement(){if(!contentCanManage())return;const title=document.getElementById("announcementTitle").value.trim(),body=document.getElementById("announcementBody").value.trim(),pinned=document.getElementById("announcementPinned").checked,msg=document.getElementById("announcementMessage");if(!title||!body){msg.textContent="أدخل عنوان الإعلان ونصه.";return;}const {error}=await supabaseClient.from("scout_announcements").insert({title,body,pinned,group_id:contentWriteScope(),created_by:currentUser.id});msg.textContent=error?"تعذر النشر: "+error.message:"تم نشر الإعلان.";if(!error){["announcementTitle","announcementBody"].forEach(id=>document.getElementById(id).value="");document.getElementById("announcementPinned").checked=false;loadAnnouncements();}}
+async function deleteContentRow(table,id,reload){if(!confirm("هل تريد حذف هذا المحتوى؟"))return;const {error}=await supabaseClient.from(table).delete().eq("id",id);if(error)alert("تعذر الحذف: "+error.message);else reload();}
 
 document.addEventListener("DOMContentLoaded",async()=>{const groupPicker=document.getElementById("leaderGroup");if(groupPicker)groupPicker.addEventListener("change",loadUnitsForSelectedGroup);document.getElementById("newMemberBirth").addEventListener("change",updateMemberStagePreview);document.getElementById("newMemberGender").addEventListener("change",updateMemberStagePreview);document.getElementById("newMemberBirth").max=new Date().toISOString().slice(0,10);loadSettings();await checkLogin();});
 </script></body></html>
