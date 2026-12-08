@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -526,6 +527,28 @@ async function loadMemberCards() {
       };
 
       card.append(title, group, qr, printButton);
+      if (["district_leader","group_leader"].includes(window.currentRole)) {
+        const act = async (extra) => {
+          try {
+            await callLeaderFunction({action:"update_scout",user_id:member.user_id,...extra});
+            await loadMemberCards();
+          } catch (e) { alert(e.message); }
+        };
+        const edit = document.createElement("button");
+        edit.className = "secondary";
+        edit.textContent = "تعديل الاسم";
+        edit.onclick = () => {
+          const n = prompt("الاسم الكامل", member.full_name);
+          if (n && n.trim()) act({full_name:n.trim()});
+        };
+        const stop = document.createElement("button");
+        stop.className = "danger";
+        stop.textContent = "توقيف العضو";
+        stop.onclick = () => {
+          if (confirm("توقيف العضو: " + member.full_name + "؟")) act({active:false});
+        };
+        card.append(edit, stop);
+      }
 
       box.append(card);
 
