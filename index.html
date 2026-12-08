@@ -176,7 +176,7 @@
 <div id="homeSection" class="section active"><div class="panel"><h2>مرحباً بك في تطبيق كشّاف</h2><p id="descriptionText">المنصة الرقمية لتسيير وتنظيم النشاط الكشفي.</p><button onclick="testAccountFunction()">اختبار الاتصال بإدارة الحسابات</button><p id="functionTestMessage" class="status"></p></div><div class="grid">
 <div class="card" onclick="showSection('groupsSection')"><div class="symbol">🏕️</div><h3>الأفواج الكشفية</h3><p>إدارة أفواج المقاطعة</p></div><div class="card" onclick="showSection('membersSection')"><div class="symbol">👥</div><h3>الأعضاء</h3><p>فضاء الأعضاء والمنخرطين</p></div><div class="card" onclick="showSection('lessonsSection')"><div class="symbol">📚</div><h3>الدروس والتكوين</h3><p>المواد والبرامج التكوينية</p></div><div class="card" onclick="showSection('activitiesSection')"><div class="symbol">⚜️</div><h3>الأنشطة</h3><p>الأنشطة والمناسبات الكشفية</p></div><div class="card" onclick="showSection('newsSection')"><div class="symbol">📢</div><h3>الإعلانات</h3><p>إعلانات وأخبار المقاطعة</p></div><div class="card" onclick="showSection('attendanceSection')"><div class="symbol">📋</div><h3>الحضور</h3><p>متابعة الحضور والغياب</p></div><div id="leaderAccountsCard" class="card hidden" onclick="openLeaderAccounts()"><div class="symbol">🔐</div><h3>إدارة حسابات القادة</h3><p>إنشاء حسابات قادة الأفواج والوحدات</p></div><div class="card" onclick="showSection('settingsSection')"><div class="symbol">⚙️</div><h3>إعدادات التطبيق</h3><p>تخصيص معلومات التطبيق</p></div></div></div>
 <div id="groupsSection" class="section panel"><button class="secondary" onclick="goHome()">⬅ الرئيسية</button><h2>🏕️ إدارة الأفواج الكشفية</h2><div id="groupForm"><h3>إضافة فوج جديد</h3><input id="groupName" placeholder="اسم الفوج"><input id="groupMunicipality" placeholder="البلدية"><input id="groupLeader" placeholder="اسم قائد الفوج"><button onclick="addGroup()">حفظ الفوج</button></div><p id="groupsMessage" class="status"></p><div id="groupsList"></div><hr><h3>⚜️ الوحدات الكشفية</h3><div id="unitsArea"><p>اختر فوجاً لعرض وحداته.</p></div></div>
-<div id="membersSection" class="section panel"><button class="secondary" onclick="goHome()">⬅ الرئيسية</button><h2>👥 الأعضاء والرموز الشخصية</h2><div id="memberCreatePanel" class="panel"><h3>➕ إضافة عضو جديد</h3><p class="status">يتم تحديد المرحلة والوحدة تلقائياً اعتماداً على تاريخ الميلاد والجنس. يجب أن تكون الوحدة المطابقة منشأة مسبقاً داخل الفوج.</p><div class="form-grid"><div><label for="newMemberName">الاسم الكامل</label><input id="newMemberName" placeholder="الاسم واللقب" autocomplete="name"></div><div><label for="newMemberBirth">تاريخ الميلاد</label><input id="newMemberBirth" type="date" max=""></div><div><label for="newMemberGender">الجنس</label><select id="newMemberGender"><option value="">اختر الجنس</option><option value="male">ذكر</option><option value="female">أنثى</option></select></div><div><label for="newMemberGroup">الفوج</label><select id="newMemberGroup"><option value="">جارٍ تحميل الأفواج...</option></select></div></div><div id="memberStagePreview" class="form-note status">أدخل تاريخ الميلاد والجنس لعرض المرحلة الكشفية المتوقعة.</div><button id="createMemberButton" onclick="createScoutMember()">حفظ العضو وإسناده إلى الوحدة</button><p id="createMemberMessage" class="status" aria-live="polite"></p></div><hr><p class="status">لكل عضو رمز QR ثابت خاص به. يمكن طباعة بطاقته واستعمالها لتسجيل الحضور.</p><input id="memberSearch" placeholder="ابحث باسم العضو..." oninput="filterMemberCards()"><button onclick="loadMemberCards()">تحديث قائمة الأعضاء</button><p id="membersMessage" class="status"></p><div id="membersList" class="grid"></div></div>
+<div id="membersSection" class="section panel"><button class="secondary" onclick="goHome()">⬅ الرئيسية</button><h2>👥 الأعضاء والرموز الشخصية</h2><div id="memberCreatePanel" class="panel"><h3>➕ إضافة عضو جديد</h3><p class="status">يتم تحديد المرحلة والوحدة تلقائياً اعتماداً على تاريخ الميلاد والجنس. يجب أن تكون الوحدة المطابقة منشأة مسبقاً داخل الفوج.</p><div class="form-grid"><div><label for="newMemberName">الاسم الكامل</label><input id="newMemberName" placeholder="الاسم واللقب" autocomplete="name"></div><div><label for="newMemberBirth">تاريخ الميلاد</label><input id="newMemberBirth" type="date" max=""></div><div><label for="newMemberGender">الجنس</label><select id="newMemberGender"><option value="">اختر الجنس</option><option value="male">ذكر</option><option value="female">أنثى</option></select></div><div><label for="newMemberGroup">الفوج</label><select id="newMemberGroup"><option value="">جارٍ تحميل الأفواج...</option></select></div></div><div id="memberStagePreview" class="form-note status">أدخل تاريخ الميلاد والجنس لعرض المرحلة الكشفية المتوقعة.</div><button id="createMemberButton" onclick="createScoutMember()">حفظ العضو وإسناده إلى الوحدة</button><p id="createMemberMessage" class="status" aria-live="polite"></p></div><hr><p class="status">لكل عضو رمز QR ثابت خاص به. يمكن طباعة بطاقته واستعمالها لتسجيل الحضور.</p><input id="memberSearch" placeholder="ابحث باسم العضو..." oninput="filterMemberCards()"><button onclick="loadMemberCards()">تحديث قائمة الأعضاء</button><button class="secondary" onclick="showStoppedMembers()">الأعضاء الموقوفون</button><div id="stoppedMembers"></div><p id="membersMessage" class="status"></p><div id="membersList" class="grid"></div></div>
 
 <div id="lessonsSection" class="section panel">
 <button class="secondary" onclick="goHome()">⬅ الرئيسية</button><h2>📚 الدروس والتكوين</h2>
@@ -598,6 +598,40 @@ function filterMemberCards() {
 }
 
 // إنشاء وطباعة بطاقة ID
+async function showStoppedMembers() {
+  const box = document.getElementById("stoppedMembers");
+  if (!["district_leader","group_leader"].includes(window.currentRole)) {
+    box.textContent = "غير مصرح لك.";
+    return;
+  }
+  box.textContent = "جارٍ التحميل...";
+  const {data, error} = await supabaseClient.from("scout_profiles")
+    .select("user_id, full_name").eq("role", "scout").eq("active", false)
+    .order("full_name");
+  if (error || !data.length) {
+    box.textContent = error ? error.message : "لا يوجد أعضاء موقوفون.";
+    return;
+  }
+  box.replaceChildren();
+  data.forEach(m => {
+    const row = document.createElement("div");
+    row.className = "group-item";
+    const name = document.createElement("strong");
+    name.textContent = m.full_name;
+    const on = document.createElement("button");
+    on.textContent = "تفعيل";
+    on.onclick = async () => {
+      try {
+        await callLeaderFunction({action:"update_scout", user_id:m.user_id, active:true});
+        await showStoppedMembers();
+        await loadMemberCards();
+      } catch (e) { alert(e.message); }
+    };
+    row.append(name, on);
+    box.append(row);
+  });
+}
+
 function openMemberFile(m) {
   const box = document.createElement("div");
   box.style.cssText = "position:fixed;inset:0;z-index:9999;background:#fff;overflow:auto;padding:18px";
