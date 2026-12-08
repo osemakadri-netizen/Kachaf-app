@@ -1020,289 +1020,7 @@ async function createAttendanceSession() {
 async function stopAttendanceScanner(){const button=document.getElementById("startScannerButton");try{if(attendanceScanner&&attendanceScanner.isScanning)await attendanceScanner.stop();}catch(e){console.warn(e);}button.disabled=false;}
 
 
-async function handleScannedMember(rawValue) {
-  const code = String(rawValue || "").trim();
-  const now = Date.now();
 
-  if (!code || (code === lastScannedCode && now - lastScannedAt < 4000)) return;
-
-  lastScannedCode = code;
-  lastScannedAt = now;
-
-  const msg = document.getElementById("scanMessage");
-
- 
-if (!selectedActivityId) {
-  msg.textContent = "⚠️ يجب اختيار حصة أولاً.";
-  return;
-}
-
-
-try {
-  const { data, error } = await supabaseClient.rpc(
-    "record_scout_attendance_by_qr_token",
-    {
-      p_qr_token: code,
-      p_activity_id: selectedActivityId
-    }
-  );
-
-  if (error) throw error;
-
-  if (!data || data.ok !== true) {
-    throw new Error(data?.message || "لم يتم تسجيل الحضور.");
-  }
-
-  msg.textContent = data.already_recorded
-    ? `ℹ️ ${data.member_name}: مسجل في هذه الحصة مسبقاً.`
-    : `✅ تم تسجيل حضور ${data.member_name} بنجاح.`;
-
-  await loadTodayAttendance();
-
-  if (navigator.vibrate) navigator.vibrate(120);
-
-} catch (e) {
-  msg.textContent = "❌ لم يتم تسجيل الحضور: " + e.message;
-  console.error(e);
-}
-}
-
-
-
-async function loadTodayAttendance() {
-  const box = document.getElementById("todayAttendanceList");
-  if (!box) return;
-
-  if (!selectedActivityId) {
-    box.textContent = "اختر حصة لعرض سجل الحضور.";
-    return;
-  }
-
-  box.textContent = "⏳ جارٍ تحميل سجل الحصة...";
-
-  try {
-    const session = attendanceSessions.find(
-      x => x.id === selectedActivityId
-    );
-
-    if (!session) {
-      throw new Error("تعذر العثور على بيانات الحصة.");
-    }
-
-    // 1. تحميل الأعضاء النشطين
-    let membersQuery = supabaseClient
-      .from("scout_profiles")
-      .select("user_id,full_name,group_id,unit_id")
-      .eq("active", true)
-      .eq("role", "scout");
-
-    // تحديد نطاق الأعضاء حسب صلاحية القائد
-    if (window.currentRole === "unit_leader") {
-      membersQuery = membersQuery.eq("unit_id", window.currentUnitId);
-    } else if (session.group_id) {
-      membersQuery = membersQuery.eq("group_id", session.group_id);
-    } else if (window.currentRole === "group_leader") {
-      membersQuery = membersQuery.eq("group_id", window.currentGroupId);
-    }
-
-    const { data: members, error: membersError } =
-      await membersQuery.order("full_name");
-
-    if (membersError) throw membersError;
-
-    // 2. تحميل الحاضرين
-    const { data: attendance, error: attendanceError } =
-      await supabaseClient
-        .from("scout_attendance")
-        .select(`
-          member_id,
-          attended_on,
-          created_at,
-          status,
-          scout_profiles!scout_attendance_member_id_fkey(
-            full_name,
-            group_id,
-            unit_id
-          )
-        `)
-        .eq("activity_id", selectedActivityId)
-        .eq("status", "present")
-        .order("created_at", { ascending: true });
-
-    if (attendanceError) throw attendanceError;
-
-    const memberList = members || [];
-    const attendanceList = attendance || [];
-
-    const presentIds = new Set(
-      attendanceList.map(row => row.member_id)
-    );
-
-    const present = memberList.filter(
-      member => presentIds.has(member.user_id)
-    );
-
-    const absent = memberList.filter(
-      member => !presentIds.has(member.user_id)
-    );
-
-    const total = memberList.length;
-    const presentCount = present.length;
-    const absentCount = absent.length;
-    const percentage = total
-      ? Math.round((presentCount / total) * 100)
-      : 0;
-
-    // 3. تحميل أسماء الأفواج والوحدات
-    const groupIds = [...new Set(
-      memberList.map(m => m.group_id).filter(Boolean)
-    )];
-
-    const unitIds = [...new Set(
-      memberList.map(m => m.unit_id).filter(Boolean)
-    )];
-
-    const groupMap = {};
-    const unitMap = {};
-
-    if (groupIds.length) {
-      const { data, error } = await supabaseClient
-        .from("scout_groups")
-        .select("id,name")
-        .in("id", groupIds);
-
-      if (error) throw error;
-
-      (data || []).forEach(g => {
-        groupMap[g.id] = g.name;
-      });
-    }
-
-    if (unitIds.length) {
-      const { data, error } = await supabaseClient
-        .from("scout_units")
-        .select("id,name,stage")
-        .in("id", unitIds);
-
-      if (error) throw error;
-
-      (data || []).forEach(u => {
-        unitMap[u.id] = u.name;
-      });
-    }
-
-    // 4. إنشاء واجهة التقرير
-    box.replaceChildren();
-
-    const heading = document.createElement("h3");
-    heading.textContent = `📚 ${session.title}`;
-    box.append(heading);
-
-    const summary = document.createElement("div");
-    summary.className = "grid";
-
-    const cards = [
-      ["👥 إجمالي الأعضاء", total],
-      ["✅ الحاضرون", presentCount],
-      ["❌ لم يسجل حضورهم", absentCount],
-      ["📊 نسبة الحضور", percentage + "%"]
-    ];
-
-    cards.forEach(([label, value]) => {
-      const card = document.createElement("div");
-      card.className = "panel";
-      card.style.textAlign = "center";
-
-      const name = document.createElement("strong");
-      name.textContent = label;
-
-      const number = document.createElement("h2");
-      number.textContent = value;
-
-      card.append(name, number);
-      summary.append(card);
-    });
-
-    box.append(summary);
-
-    // إنشاء جدول
-    function createAttendanceTable(title, rows, type) {
-      const section = document.createElement("div");
-      section.className = "panel";
-
-      const h = document.createElement("h3");
-      h.textContent = title;
-      section.append(h);
-
-      if (!rows.length) {
-        const empty = document.createElement("p");
-        empty.textContent = "لا توجد أسماء في هذه القائمة.";
-        section.append(empty);
-        box.append(section);
-        return;
-      }
-
-      const table = document.createElement("table");
-      table.style.width = "100%";
-      table.style.borderCollapse = "collapse";
-
-      const header = document.createElement("tr");
-
-      ["#", "اسم العضو", "الفوج", "الوحدة", "الحالة"]
-        .forEach(label => {
-          const th = document.createElement("th");
-          th.textContent = label;
-          th.style.padding = "10px";
-          th.style.borderBottom = "1px solid #ddd";
-          header.append(th);
-        });
-
-      table.append(header);
-
-      rows.forEach((member, index) => {
-        const tr = document.createElement("tr");
-
-        const values = [
-          index + 1,
-          member.full_name || "غير معروف",
-          groupMap[member.group_id] || "غير محدد",
-          unitMap[member.unit_id] || "غير محددة",
-          type === "present" ? "✅ حاضر" : "❌ لم يسجل"
-        ];
-
-        values.forEach(value => {
-          const td = document.createElement("td");
-          td.textContent = value;
-          td.style.padding = "10px";
-          td.style.borderBottom = "1px solid #eee";
-          tr.append(td);
-        });
-
-        table.append(tr);
-      });
-
-      section.append(table);
-      box.append(section);
-    }
-
-    createAttendanceTable(
-      "✅ قائمة الحاضرين",
-      present,
-      "present"
-    );
-
-    createAttendanceTable(
-      "❌ قائمة الأعضاء الذين لم يسجلوا حضورهم",
-      absent,
-      "absent"
-    );
-
-  } catch (error) {
-    box.textContent =
-      "❌ تعذر تحميل تقرير الحضور: " + error.message;
-    console.error("Attendance report error:", error);
-  }
-}
 
 
 const originalShowSection = showSection;
@@ -1318,6 +1036,73 @@ showSection = function(sectionId) {
     loadAttendanceSessions();
     loadTodayAttendance();
   }
+async function handleScannedMember(rawValue) {
+  const code = String(rawValue || "").trim();
+  const msg = document.getElementById("scanMessage");
+
+  if (!code) return;
+
+  if (!selectedActivityId) {
+    msg.textContent = "⚠️ يجب اختيار حصة أولاً.";
+    return;
+  }
+
+  const activityId = selectedActivityId;
+  const scanKey = `${activityId}:${code}`;
+
+  // منع تكرار طلب التسجيل أثناء معالجة المسح
+  if (pendingAttendanceScans.has(scanKey)) return;
+
+  // منع إعادة معالجة الرمز بعد تسجيله بنجاح
+  if (processedAttendanceScans.has(scanKey)) return;
+
+  pendingAttendanceScans.add(scanKey);
+
+  try {
+    msg.textContent = "⏳ جارٍ التحقق من العضو وتسجيل حضوره...";
+
+    const { data, error } = await supabaseClient.rpc(
+      "record_scout_attendance_by_qr_token",
+      {
+        p_qr_token: code,
+        p_activity_id: activityId
+      }
+    );
+
+    if (error) throw error;
+
+    if (!data || data.ok !== true) {
+      throw new Error(data?.message || "لم يتم تسجيل الحضور.");
+    }
+
+    // حفظ الرمز لمنع إعادة معالجته في الحصة نفسها
+    processedAttendanceScans.add(scanKey);
+
+    if (data.already_recorded) {
+      msg.textContent =
+        `ℹ️ ${data.member_name}: سبق تسجيل حضوره في هذه الحصة.`;
+    } else {
+      msg.textContent =
+        `✅ تم تسجيل حضور ${data.member_name} بنجاح.`;
+    }
+
+    await loadTodayAttendance();
+
+    if (navigator.vibrate) {
+      navigator.vibrate(data.already_recorded ? 60 : 150);
+    }
+
+  } catch (error) {
+    msg.textContent =
+      "❌ لم يتم تسجيل الحضور: " + error.message;
+
+    console.error("QR Attendance Error:", error);
+
+  } finally {
+    pendingAttendanceScans.delete(scanKey);
+  }
+}
+
 
   if (sectionId === "lessonsSection") {
     setContentPermissions();
