@@ -1687,11 +1687,202 @@ async function createLessonCategory(){if(!contentCanManage())return;const name=d
 async function createLesson(){if(!contentCanManage())return;const category_id=document.getElementById("lessonCategorySelect").value,title=document.getElementById("lessonTitle").value.trim(),content=document.getElementById("lessonContent").value.trim(),attachment_url=document.getElementById("lessonAttachment").value.trim()||null,msg=document.getElementById("lessonMessage");if(!category_id||!title||!content){msg.textContent="اختر القسم وأدخل عنوان الدرس ومحتواه.";return;}const {error}=await supabaseClient.from("scout_lessons").insert({category_id,title,content,attachment_url,group_id:contentWriteScope(),created_by:currentUser.id});msg.textContent=error?"تعذر النشر: "+error.message:"تم نشر الدرس بنجاح.";if(!error){["lessonTitle","lessonContent","lessonAttachment"].forEach(id=>document.getElementById(id).value="");await loadLessons();}}
 async function deleteLesson(id){if(!confirm("حذف هذا الدرس؟"))return;const {error}=await supabaseClient.from("scout_lessons").delete().eq("id",id);if(error)alert("تعذر الحذف: "+error.message);else loadLessons();}
 async function deleteLessonCategory(id,name){if(!confirm(`حذف القسم «${name}»؟ يجب حذف الدروس التابعة له أولاً.`))return;const {error}=await supabaseClient.from("lesson_categories").delete().eq("id",id);if(error)alert("تعذر الحذف: "+error.message);else loadLessons();}
-async function loadActivities(){const box=document.getElementById("activitiesList");if(!box)return;box.textContent="جارٍ تحميل الأنشطة...";try{let q=supabaseClient.from("scout_activities").select("id,title,description,event_date,location,group_id,created_at").order("event_date",{ascending:true});q=contentScopeQuery(q);const f=document.getElementById("activityFilter").value,today=new Date().toISOString().slice(0,10);if(f==="upcoming")q=q.gte("event_date",today);if(f==="past")q=q.lt("event_date",today);const {data,error}=await q;if(error)throw error;box.replaceChildren();if(!data?.length){box.append(safeText("p","لا توجد أنشطة في هذا التصنيف.","status"));return;}data.forEach(x=>{const card=document.createElement("article");card.className="panel";card.append(safeText("h3","⚜️ "+x.title),safeText("p","📅 التاريخ: "+x.event_date),safeText("p","📍 المكان: "+(x.location||"غير محدد")),safeText("p",x.description||""));if(contentCanManage()&&(window.currentRole==="district_leader"||x.group_id===window.currentGroupId)){const d=document.createElement("button");d.className="danger";d.textContent="حذف النشاط";d.onclick=()=>deleteContentRow("scout_activities",x.id,loadActivities);card.append(d);}box.append(card);});}catch(e){box.textContent="تعذر تحميل الأنشطة: "+e.message;}}
-async function createActivity(){if(!contentCanManage())return;const title=document.getElementById("activityTitle").value.trim(),description=document.getElementById("activityDescription").value.trim(),event_date=document.getElementById("activityDate").value,location=document.getElementById("activityLocation").value.trim()||null,msg=document.getElementById("activityMessage");if(!title||!event_date){msg.textContent="اسم النشاط وتاريخه إجباريان.";return;}const {error}=await supabaseClient.from("scout_activities").insert({title,description,event_date,location,group_id:contentWriteScope(),created_by:currentUser.id});msg.textContent=error?"تعذر النشر: "+error.message:"تم نشر النشاط.";if(!error){["activityTitle","activityDescription","activityDate","activityLocation"].forEach(id=>document.getElementById(id).value="");loadActivities();}}
-async function loadAnnouncements(){const box=document.getElementById("announcementsList");if(!box)return;box.textContent="جارٍ تحميل الإعلانات...";try{let q=supabaseClient.from("scout_announcements").select("id,title,body,pinned,group_id,created_at").order("pinned",{ascending:false}).order("created_at",{ascending:false});q=contentScopeQuery(q);const {data,error}=await q;if(error)throw error;box.replaceChildren();if(!data?.length){box.append(safeText("p","لا توجد إعلانات منشورة حالياً.","status"));return;}data.forEach(x=>{const card=document.createElement("article");card.className="panel";if(x.pinned)card.style.borderRight="5px solid #e87522";card.append(safeText("h3",(x.pinned?"📌 ":"📢 ")+x.title),safeText("p",x.body||""),safeText("small",new Date(x.created_at).toLocaleString("ar-DZ"),"status"));if(contentCanManage()&&(window.currentRole==="district_leader"||x.group_id===window.currentGroupId)){const d=document.createElement("button");d.className="danger";d.textContent="حذف الإعلان";d.onclick=()=>deleteContentRow("scout_announcements",x.id,loadAnnouncements);card.append(d);}box.append(card);});}catch(e){box.textContent="تعذر تحميل الإعلانات: "+e.message;}}
-async function createAnnouncement(){if(!contentCanManage())return;const title=document.getElementById("announcementTitle").value.trim(),body=document.getElementById("announcementBody").value.trim(),pinned=document.getElementById("announcementPinned").checked,msg=document.getElementById("announcementMessage");if(!title||!body){msg.textContent="أدخل عنوان الإعلان ونصه.";return;}const {error}=await supabaseClient.from("scout_announcements").insert({title,body,pinned,group_id:contentWriteScope(),created_by:currentUser.id});msg.textContent=error?"تعذر النشر: "+error.message:"تم نشر الإعلان.";if(!error){["announcementTitle","announcementBody"].forEach(id=>document.getElementById(id).value="");document.getElementById("announcementPinned").checked=false;loadAnnouncements();}}
-async function deleteContentRow(table,id,reload){if(!confirm("هل تريد حذف هذا المحتوى؟"))return;const {error}=await supabaseClient.from(table).delete().eq("id",id);if(error)alert("تعذر الحذف: "+error.message);else reload();}
+
+async function loadActivities() {
+  const box = document.getElementById("activitiesList");
+  if (!box) return;
+
+  box.textContent = "جارٍ تحميل الأنشطة...";
+
+  try {
+    let q = supabaseClient
+      .from("scout_activities")
+      .select("id,title,description,activity_date,location,group_id,created_at")
+      .order("activity_date", { ascending: true });
+
+    q = contentScopeQuery(q);
+
+    const f = document.getElementById("activityFilter")?.value;
+    const today = new Date().toISOString().slice(0, 10);
+
+    if (f === "upcoming") q = q.gte("activity_date", today);
+    if (f === "past") q = q.lt("activity_date", today);
+
+    const { data, error } = await q;
+    if (error) throw error;
+
+    box.replaceChildren();
+
+    if (!data?.length) {
+      box.append(safeText("p", "لا توجد أنشطة في هذا التصنيف.", "status"));
+      return;
+    }
+
+    data.forEach(x => {
+      const card = document.createElement("article");
+      card.className = "panel";
+
+      card.append(
+        safeText("h3", "⚜️ " + x.title),
+        safeText("p", "📅 التاريخ: " + (x.activity_date || "غير محدد")),
+        safeText("p", "📍 المكان: " + (x.location || "غير محدد")),
+        safeText("p", x.description || "")
+      );
+
+      if (
+        contentCanManage() &&
+        (window.currentRole === "district_leader" ||
+         x.group_id === window.currentGroupId)
+      ) {
+        const d = document.createElement("button");
+        d.className = "danger";
+        d.textContent = "حذف النشاط";
+        d.onclick = () => deleteContentRow(
+          "scout_activities", x.id, loadActivities
+        );
+        card.append(d);
+      }
+
+      box.append(card);
+    });
+
+  } catch (e) {
+    box.textContent = "تعذر تحميل الأنشطة: " + e.message;
+  }
+}
+
+
+async function createActivity() {
+  if (!contentCanManage()) return;
+
+  const title = document.getElementById("activityTitle").value.trim();
+  const description = document.getElementById("activityDescription").value.trim();
+  const activity_date = document.getElementById("activityDate").value;
+  const location = document.getElementById("activityLocation").value.trim() || null;
+  const msg = document.getElementById("activityMessage");
+
+  if (!title || !activity_date) {
+    msg.textContent = "اسم النشاط وتاريخه إجباريان.";
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("scout_activities")
+    .insert({
+      title,
+      description,
+      activity_date,
+      location,
+      group_id: contentWriteScope(),
+      created_by: currentUser.id
+    });
+
+  msg.textContent = error
+    ? "تعذر النشر: " + error.message
+    : "تم نشر النشاط بنجاح.";
+
+  if (!error) {
+    ["activityTitle", "activityDescription", "activityDate", "activityLocation"]
+      .forEach(id => document.getElementById(id).value = "");
+
+    await loadActivities();
+  }
+}
+
+  
+async function loadAnnouncements() {
+  const box = document.getElementById("announcementsList");
+  if (!box) return;
+
+  box.textContent = "جارٍ تحميل الإعلانات...";
+
+  try {
+    let q = supabaseClient
+      .from("scout_announcements")
+      .select("id,title,content,group_id,created_at")
+      .order("created_at", { ascending: false });
+
+    q = contentScopeQuery(q);
+
+    const { data, error } = await q;
+    if (error) throw error;
+
+    box.replaceChildren();
+
+    if (!data?.length) {
+      box.append(safeText("p", "لا توجد إعلانات منشورة حالياً.", "status"));
+      return;
+    }
+
+    data.forEach(x => {
+      const card = document.createElement("article");
+      card.className = "panel";
+
+      card.append(
+        safeText("h3", "📢 " + x.title),
+        safeText("p", x.content || ""),
+        safeText("small",
+          new Date(x.created_at).toLocaleString("ar-DZ"),
+          "status"
+        )
+      );
+
+      if (
+        contentCanManage() &&
+        (window.currentRole === "district_leader" ||
+         x.group_id === window.currentGroupId)
+      ) {
+        const d = document.createElement("button");
+        d.className = "danger";
+        d.textContent = "حذف الإعلان";
+        d.onclick = () => deleteContentRow(
+          "scout_announcements", x.id, loadAnnouncements
+        );
+        card.append(d);
+      }
+
+      box.append(card);
+    });
+
+  } catch (e) {
+    box.textContent = "تعذر تحميل الإعلانات: " + e.message;
+  }
+}
+
+
+async function createAnnouncement() {
+  if (!contentCanManage()) return;
+
+  const title = document.getElementById("announcementTitle").value.trim();
+  const content = document.getElementById("announcementBody").value.trim();
+  const msg = document.getElementById("announcementMessage");
+
+  if (!title || !content) {
+    msg.textContent = "أدخل عنوان الإعلان ونصه.";
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("scout_announcements")
+    .insert({
+      title,
+      content,
+      group_id: contentWriteScope(),
+      created_by: currentUser.id
+    });
+
+  msg.textContent = error
+    ? "تعذر النشر: " + error.message
+    : "تم نشر الإعلان بنجاح.";
+
+  if (!error) {
+    document.getElementById("announcementTitle").value = "";
+    document.getElementById("announcementBody").value = "";
+    await loadAnnouncements();
+  }
+}
+
+  async function deleteContentRow(table,id,reload){if(!confirm("هل تريد حذف هذا المحتوى؟"))return;const {error}=await supabaseClient.from(table).delete().eq("id",id);if(error)alert("تعذر الحذف: "+error.message);else reload();}
 
 document.addEventListener("DOMContentLoaded",async()=>{const groupPicker=document.getElementById("leaderGroup");if(groupPicker)groupPicker.addEventListener("change",loadUnitsForSelectedGroup);document.getElementById("newMemberBirth").addEventListener("change",updateMemberStagePreview);document.getElementById("newMemberGender").addEventListener("change",updateMemberStagePreview);document.getElementById("newMemberBirth").max=new Date().toISOString().slice(0,10);loadSettings();await checkLogin();});
 </script></body></html>
