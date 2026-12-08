@@ -1595,9 +1595,10 @@ showSection = function(sectionId) {
   }
 
   if (sectionId === "attendanceSection") {
-    loadAttendanceSessions();
-    loadTodayAttendance();
-  }
+  loadAttendanceSessions();
+  loadTodayAttendance();
+  loadAttendanceRanking();
+}
 async function handleScannedMember(rawValue) {
   const code = String(rawValue || "").trim();
   const msg = document.getElementById("scanMessage");
