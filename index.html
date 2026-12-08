@@ -1305,10 +1305,37 @@ async function loadTodayAttendance() {
 }
 
 
-  const originalShowSection=showSection;showSection=function(sectionId){originalShowSection(sectionId);if(sectionId==="membersSection")loadMemberCards();if(sectionId==="attendanceSection"){
-  loadAttendanceSessions();
-  loadTodayAttendance();
-};if(sectionId==="lessonsSection"){setContentPermissions();loadLessons();}if(sectionId==="activitiesSection"){setContentPermissions();loadActivities();}if(sectionId==="newsSection"){setContentPermissions();loadAnnouncements();}};
+const originalShowSection = showSection;
+
+showSection = function(sectionId) {
+  originalShowSection(sectionId);
+
+  if (sectionId === "membersSection") {
+    loadMemberCards();
+  }
+
+  if (sectionId === "attendanceSection") {
+    loadAttendanceSessions();
+    loadTodayAttendance();
+  }
+
+  if (sectionId === "lessonsSection") {
+    setContentPermissions();
+    loadLessons();
+  }
+
+  if (sectionId === "activitiesSection") {
+    setContentPermissions();
+    loadActivities();
+  }
+
+  if (sectionId === "newsSection") {
+    setContentPermissions();
+    loadAnnouncements();
+  }
+};
+
+
 
 // ===== المحتوى التكويني والأنشطة والإعلانات =====
 const contentCanManage=()=>["district_leader","group_leader"].includes(window.currentRole);
