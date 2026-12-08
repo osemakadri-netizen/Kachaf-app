@@ -1339,6 +1339,252 @@ function resetAttendanceRanking() {
   loadAttendanceRanking();
 }
 
+// ========================================
+// ترتيب الأعضاء حسب عدد الحصص المحضورة
+// ========================================
+
+// تحميل جميع الصفوف مع تجاوز حد 1000 سجل
+async function fetchAllAttendanceRows(makeQuery) {
+  const allRows = [];
+  const pageSize = 1000;
+  let from = 0;
+
+  while (true) {
+    const { data, error } = await makeQuery()
+      .range(from, from + pageSize - 1);
+
+    if (error) throw error;
+
+    const rows = data || [];
+    allRows.push(...rows);
+
+    if (rows.length < pageSize) break;
+
+    from += pageSize;
+  }
+
+  return allRows;
+}
+
+
+// تحميل وعرض الترتيب
+async function loadAttendanceRanking() {
+  const box = document.getElementById("attendanceRankingList");
+  const message = document.getElementById("rankingMessage");
+
+  const startDate =
+    document.getElementById("rankingStartDate").value;
+
+  const endDate =
+    document.getElementById("rankingEndDate").value;
+
+  if (startDate && endDate && startDate > endDate) {
+    message.textContent = "❌ تاريخ البداية يجب أن يسبق تاريخ النهاية.";
+    return;
+  }
+
+  box.replaceChildren();
+  message.textContent = "⏳ جارٍ حساب عدد الحصص وترتيب الأعضاء...";
+
+  try {
+
+    // 1. تحميل الأعضاء النشطين
+    const members = await fetchAllAttendanceRows(() =>
+      supabaseClient
+        .from("scout_profiles")
+        .select("user_id,full_name,group_id,unit_id")
+        .eq("role", "scout")
+        .eq("active", true)
+        .order("full_name")
+    );
+
+    // 2. تحميل سجلات الحضور ضمن الفترة
+    const attendance = await fetchAllAttendanceRows(() => {
+      let query = supabaseClient
+        .from("scout_attendance")
+        .select("member_id,attended_on,activity_id,status")
+        .eq("status", "present")
+        .not("activity_id", "is", null);
+
+      if (startDate) {
+        query = query.gte("attended_on", startDate);
+      }
+
+      if (endDate) {
+        query = query.lte("attended_on", endDate);
+      }
+
+      return query.order("attended_on", { ascending: false });
+    });
+
+    // 3. حساب عدد الحصص لكل عضو
+    const attendanceCounts = {};
+
+    attendance.forEach(row => {
+      attendanceCounts[row.member_id] =
+        (attendanceCounts[row.member_id] || 0) + 1;
+    });
+
+    // 4. تجهيز قائمة الأعضاء
+    const ranking = members.map(member => ({
+      user_id: member.user_id,
+      full_name: member.full_name || "عضو بدون اسم",
+      group_id: member.group_id,
+      unit_id: member.unit_id,
+      count: attendanceCounts[member.user_id] || 0
+    }));
+
+    // 5. الترتيب من الأكثر حضوراً إلى الأقل
+    ranking.sort((a, b) =>
+      b.count - a.count ||
+      a.full_name.localeCompare(b.full_name, "ar")
+    );
+
+    // 6. تحميل أسماء الأفواج
+    const groupIds = [
+      ...new Set(ranking.map(m => m.group_id).filter(Boolean))
+    ];
+
+    const groupMap = {};
+
+    if (groupIds.length) {
+      const { data, error } = await supabaseClient
+        .from("scout_groups")
+        .select("id,name")
+        .in("id", groupIds);
+
+      if (error) throw error;
+
+      (data || []).forEach(g => {
+        groupMap[g.id] = g.name;
+      });
+    }
+
+    // 7. تحميل أسماء الوحدات
+    const unitIds = [
+      ...new Set(ranking.map(m => m.unit_id).filter(Boolean))
+    ];
+
+    const unitMap = {};
+
+    if (unitIds.length) {
+      const { data, error } = await supabaseClient
+        .from("scout_units")
+        .select("id,name")
+        .in("id", unitIds);
+
+      if (error) throw error;
+
+      (data || []).forEach(u => {
+        unitMap[u.id] = u.name;
+      });
+    }
+
+    // 8. إنشاء الجدول
+    box.replaceChildren();
+
+    const summary = document.createElement("div");
+    summary.className = "form-note";
+
+    const totalAttendance = ranking.reduce(
+      (sum, member) => sum + member.count, 0
+    );
+
+    summary.textContent =
+      `عدد الأعضاء: ${ranking.length} — إجمالي مرات الحضور: ${totalAttendance}`;
+
+    box.append(summary);
+
+    if (!ranking.length) {
+      message.textContent = "لا توجد أعضاء في القائمة.";
+      return;
+    }
+
+    const table = document.createElement("table");
+    table.style.width = "100%";
+    table.style.borderCollapse = "collapse";
+
+    const headers = [
+      "الترتيب",
+      "اسم العضو",
+      "الفوج",
+      "الوحدة",
+      "عدد الحصص"
+    ];
+
+    const thead = document.createElement("thead");
+    const headerRow = document.createElement("tr");
+
+    headers.forEach(label => {
+      const th = document.createElement("th");
+      th.textContent = label;
+      th.style.padding = "10px";
+      th.style.background = "#fff1e5";
+      th.style.borderBottom = "2px solid #e87522";
+      headerRow.append(th);
+    });
+
+    thead.append(headerRow);
+    table.append(thead);
+
+    const tbody = document.createElement("tbody");
+
+    ranking.forEach((member, index) => {
+      const tr = document.createElement("tr");
+
+      const values = [
+        index + 1,
+        member.full_name,
+        groupMap[member.group_id] || "غير محدد",
+        unitMap[member.unit_id] || "غير محددة",
+        member.count
+      ];
+
+      values.forEach((value, columnIndex) => {
+        const td = document.createElement("td");
+        td.textContent = value;
+        td.style.padding = "10px";
+        td.style.borderBottom = "1px solid #eee";
+
+        if (columnIndex === 0 && index < 3) {
+          td.style.fontWeight = "bold";
+          td.textContent = ["🥇", "🥈", "🥉"][index];
+        }
+
+        if (columnIndex === 4) {
+          td.style.fontWeight = "bold";
+          td.style.color = "#e87522";
+        }
+
+        tr.append(td);
+      });
+
+      tbody.append(tr);
+    });
+
+    table.append(tbody);
+    box.append(table);
+
+    message.textContent =
+      `✅ تم ترتيب ${ranking.length} عضواً بنجاح.`;
+
+  } catch (error) {
+    console.error("Attendance ranking error:", error);
+
+    message.textContent =
+      "❌ تعذر تحميل الترتيب: " + error.message;
+  }
+}
+
+
+// إعادة ضبط التاريخ وعرض جميع الحصص
+function resetAttendanceRanking() {
+  document.getElementById("rankingStartDate").value = "";
+  document.getElementById("rankingEndDate").value = "";
+
+  loadAttendanceRanking();
+}
+
 const originalShowSection = showSection;
 
 showSection = function(sectionId) {
