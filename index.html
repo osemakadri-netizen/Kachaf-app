@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -430,7 +429,7 @@ async function loadMemberCards() {
         group_id,
         unit_id,
         active,
-        qr_token
+        qr_token, birth_date, blood_type, guardian_phone, school_level, school_name, photo_path
       `)
       .eq("active", true)
       .eq("role", "scout")
@@ -536,11 +535,8 @@ async function loadMemberCards() {
         };
         const edit = document.createElement("button");
         edit.className = "secondary";
-        edit.textContent = "تعديل الاسم";
-        edit.onclick = () => {
-          const n = prompt("الاسم الكامل", member.full_name);
-          if (n && n.trim()) act({full_name:n.trim()});
-        };
+        edit.textContent = "ملف العضو";
+        edit.onclick = () => openMemberFile(member);
         const stop = document.createElement("button");
         stop.className = "danger";
         stop.textContent = "توقيف العضو";
@@ -602,7 +598,68 @@ function filterMemberCards() {
 }
 
 // إنشاء وطباعة بطاقة ID
-function printMemberCard(member, groupName, unit) {
+function openMemberFile(m) {
+  const box = document.createElement("div");
+  box.style.cssText = "position:fixed;inset:0;z-index:9999;background:#fff;overflow:auto;padding:18px";
+  const add = (label, el, value) => {
+    const l = document.createElement("label");
+    l.textContent = label;
+    if (value) el.value = value;
+    box.append(l, el);
+    return el;
+  };
+  const input = (type) => Object.assign(document.createElement("input"), {type});
+  const select = (list) => {
+    const el = document.createElement("select");
+    el.add(new Option("—", ""));
+    list.forEach(v => el.add(new Option(v, v)));
+    return el;
+  };
+  const name = add("الاسم واللقب", input("text"), m.full_name);
+  const blood = add("الزمرة الدموية", select(["A+","A-","B+","B-","AB+","AB-","O+","O-"]), m.blood_type);
+  const phone = add("رقم هاتف الولي", input("tel"), m.guardian_phone);
+  const level = add("المستوى الدراسي", select(["ابتدائي","متوسط","ثانوي","جامعي"]), m.school_level);
+  const school = add("المؤسسة التعليمية", input("text"), m.school_name);
+  const photo = add("صورة شخصية", input("file"));
+  photo.accept = "image/*";
+  const save = document.createElement("button");
+  save.textContent = "حفظ";
+  save.onclick = async () => {
+    save.disabled = true;
+    try {
+      let photo_path;
+      if (photo.files[0]) {
+        const img = await createImageBitmap(photo.files[0]);
+        const k = Math.min(1, 500 / Math.max(img.width, img.height));
+        const c = document.createElement("canvas");
+        c.width = img.width * k;
+        c.height = img.height * k;
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        const blob = await new Promise(r => c.toBlob(r, "image/jpeg", 0.85));
+        photo_path = m.user_id + ".jpg";
+        const {error} = await supabaseClient.storage.from("member-photos")
+          .upload(photo_path, blob, {upsert: true, contentType: "image/jpeg"});
+        if (error) throw error;
+      }
+      await callLeaderFunction({action:"update_scout", user_id:m.user_id,
+        full_name:name.value, blood_type:blood.value, guardian_phone:phone.value,
+        school_level:level.value, school_name:school.value, photo_path});
+      box.remove();
+      await loadMemberCards();
+    } catch (e) {
+      alert(e.message);
+      save.disabled = false;
+    }
+  };
+  const close = document.createElement("button");
+  close.className = "secondary";
+  close.textContent = "إلغاء";
+  close.onclick = () => box.remove();
+  box.append(save, close);
+  document.body.append(box);
+}
+
+async function printMemberCard(member, groupName, unit) {
 
   if (!window.QRCode) {
     alert("مكتبة QR غير متاحة.");
@@ -669,13 +726,25 @@ function printMemberCard(member, groupName, unit) {
 
   stageField.append(stageLabel, stageText);
 
-  info.append(
-    label,
-    name,
-    group,
-    unitField,
-    stageField
-  );
+  const field = (t, v) => {
+    const d = document.createElement("div");
+    d.className = "id-field";
+    d.textContent = t + ": " + (v || "—");
+    return d;
+  };
+  info.append(label, name, field("تاريخ الميلاد", member.birth_date),
+    unitField, field("الزمرة الدموية", member.blood_type));
+  if (member.photo_path) {
+    const {data} = await supabaseClient.storage.from("member-photos")
+      .createSignedUrl(member.photo_path, 300);
+    if (data) {
+      const pic = new Image();
+      pic.style.cssText = "width:20mm;height:25mm;object-fit:cover";
+      pic.src = data.signedUrl + "&v=" + Date.now();
+      await pic.decode().catch(() => {});
+      body.prepend(pic);
+    }
+  }
 
   const qr = document.createElement("div");
   qr.className = "id-qr";
