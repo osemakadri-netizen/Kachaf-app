@@ -958,6 +958,71 @@ function escapeAttendanceHTML(value) {
     "'": "&#39;"
   })[char]);
 }
+  
+async function loadTodayAttendance() {
+  const box = document.getElementById("todayAttendanceList");
+
+  if (!box) return;
+
+  if (!selectedActivityId) {
+    box.textContent = "يرجى اختيار حصة أولاً.";
+    return;
+  }
+
+  box.textContent = "جارٍ تحميل قائمة الحضور...";
+
+  try {
+    const { data, error } = await supabaseClient
+      .from("scout_attendance")
+      .select(`
+        attended_on,
+        created_at,
+        status,
+        scout_profiles!scout_attendance_member_id_fkey(
+          full_name
+        )
+      `)
+      .eq("activity_id", selectedActivityId)
+      .eq("status", "present")
+      .order("created_at", { ascending: true });
+
+    if (error) throw error;
+
+    box.replaceChildren();
+
+    const title = document.createElement("h4");
+    title.textContent = `إجمالي الحاضرين: ${(data || []).length}`;
+    box.appendChild(title);
+
+    if (!data || data.length === 0) {
+      box.append("لم يتم تسجيل أي حضور في هذه الحصة.");
+      return;
+    }
+
+    data.forEach((row, index) => {
+      const profile = Array.isArray(row.scout_profiles)
+        ? row.scout_profiles[0]
+        : row.scout_profiles;
+
+      const item = document.createElement("div");
+      item.className = "group-item";
+
+      const name = document.createElement("strong");
+      name.textContent = `${index + 1}. ${profile?.full_name || "عضو غير معروف"}`;
+
+      const date = document.createElement("span");
+      date.textContent = row.attended_on || "";
+
+      item.append(name, date);
+      box.appendChild(item);
+    });
+
+  } catch (error) {
+    box.textContent = "تعذر تحميل الحضور: " + error.message;
+    console.error("loadTodayAttendance error:", error);
+  }
+}
+
 function selectAttendanceSession() {
   const select = document.getElementById("attendanceSessionSelect");
   const message = document.getElementById("selectedSessionMessage");
