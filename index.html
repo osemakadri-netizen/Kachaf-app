@@ -1668,24 +1668,173 @@ function setContentPermissions(){
   ["lessonAdmin","activityAdmin","announcementAdmin"].forEach(id=>document.getElementById(id)?.classList.toggle("hidden",!contentCanManage()));
 }
 function safeText(tag,text,cls){const el=document.createElement(tag);el.textContent=text??"";if(cls)el.className=cls;return el;}
-async function loadLessons(){
- const categoriesBox=document.getElementById("lessonCategories"),list=document.getElementById("lessonsList"),filter=document.getElementById("lessonFilter"),select=document.getElementById("lessonCategorySelect");
- if(!categoriesBox||!list)return;categoriesBox.textContent="جارٍ تحميل الأقسام...";list.replaceChildren();
- try{
-  let q=supabaseClient.from("lesson_categories").select("id,name,group_id,created_at").order("name");q=contentScopeQuery(q);
-  const {data:cats,error}=await q;if(error)throw error;
-  const chosen=filter.value;filter.replaceChildren(new Option("كل الأقسام",""));select.replaceChildren(new Option("اختر القسم",""));
-  (cats||[]).forEach(c=>{filter.add(new Option(c.name,c.id));select.add(new Option(c.name,c.id));});if(chosen&&cats.some(c=>c.id===chosen))filter.value=chosen;
-  categoriesBox.replaceChildren();if(!cats?.length)categoriesBox.append(safeText("p","لا توجد أقسام فرعية منشورة بعد.","status"));
-  cats.forEach(c=>{const card=document.createElement("div");card.className="card";card.append(safeText("div","📚","symbol"),safeText("h3",c.name));const b=document.createElement("button");b.textContent="عرض الدروس";b.onclick=()=>{filter.value=c.id;loadLessons();};card.append(b);if(contentCanManage()&&(window.currentRole==="district_leader"||c.group_id===window.currentGroupId)){const d=document.createElement("button");d.className="danger";d.textContent="حذف القسم";d.onclick=()=>deleteLessonCategory(c.id,c.name);card.append(d);}categoriesBox.append(card);});
-  let lq=supabaseClient.from("scout_lessons").select("id,category_id,title,content,attachment_url,group_id,created_at").order("created_at",{ascending:false});lq=contentScopeQuery(lq);if(filter.value)lq=lq.eq("category_id",filter.value);const {data:lessons,error:le}=await lq;if(le)throw le;
-  window._kachafLessons=lessons||[];renderLessons();
- }catch(e){categoriesBox.textContent="تعذر تحميل الأقسام: "+e.message;}
+
+async function loadLessons() {
+  const categoriesBox = document.getElementById("lessonCategories");
+  const list = document.getElementById("lessonsList");
+  const filter = document.getElementById("lessonFilter");
+  const select = document.getElementById("lessonCategorySelect");
+
+  if (!categoriesBox || !list) return;
+
+  categoriesBox.textContent = "جارٍ تحميل الأقسام...";
+  list.replaceChildren();
+
+  try {
+    let q = supabaseClient
+      .from("lesson_categories")
+      .select("id,name,group_id,created_at")
+      .order("name");
+
+    q = contentScopeQuery(q);
+
+    const { data: cats, error } = await q;
+    if (error) throw error;
+
+    const chosen = filter?.value || "";
+
+    if (filter) {
+      filter.replaceChildren(new Option("كل الأقسام", ""));
+    }
+
+    if (select) {
+      select.replaceChildren(new Option("اختر القسم", ""));
+    }
+
+    (cats || []).forEach(c => {
+      filter?.add(new Option(c.name, c.id));
+      select?.add(new Option(c.name, c.id));
+    });
+
+    if (filter && cats.some(c => c.id === chosen)) {
+      filter.value = chosen;
+    }
+
+    categoriesBox.replaceChildren();
+
+    if (!cats?.length) {
+      categoriesBox.append(
+        safeText("p", "لا توجد أقسام فرعية بعد.", "status")
+      );
+    }
+
+    cats.forEach(c => {
+      const card = document.createElement("div");
+      card.className = "card";
+
+      card.append(
+        safeText("div", "📚"),
+        safeText("h3", c.name)
+      );
+
+      const b = document.createElement("button");
+      b.textContent = "عرض الدروس";
+      b.onclick = () => {
+        if (filter) {
+          filter.value = c.id;
+          loadLessons();
+        }
+      };
+
+      card.append(b);
+      categoriesBox.append(card);
+    });
+
+    let lq = supabaseClient
+      .from("scout_lessons")
+      .select("id,category_id,title,summary,body,stage,published,created_at")
+      .eq("published", true)
+      .order("created_at", { ascending: false });
+
+    if (filter?.value) {
+      lq = lq.eq("category_id", filter.value);
+    }
+
+    const { data: lessons, error: le } = await lq;
+    if (le) throw le;
+
+    window._kachafLessons = lessons || [];
+    renderLessons();
+
+  } catch (e) {
+    categoriesBox.textContent = "تعذر تحميل الأقسام: " + e.message;
+  }
 }
-function renderLessons(){const box=document.getElementById("lessonsList");if(!box)return;box.replaceChildren();const term=(document.getElementById("lessonSearch")?.value||"").trim().toLowerCase();const rows=(window._kachafLessons||[]).filter(x=>(x.title||"").toLowerCase().includes(term));if(!rows.length){box.append(safeText("p","لا توجد دروس مطابقة.","status"));return;}rows.forEach(x=>{const card=document.createElement("article");card.className="panel";card.append(safeText("h3","📖 "+x.title),safeText("p",x.content||""));if(x.attachment_url){const a=document.createElement("a");a.href=x.attachment_url;a.target="_blank";a.rel="noopener";a.textContent="📎 فتح المرفق";card.append(a);}if(contentCanManage()&&(window.currentRole==="district_leader"||x.group_id===window.currentGroupId)){const del=document.createElement("button");del.className="danger";del.textContent="حذف الدرس";del.onclick=()=>deleteLesson(x.id);card.append(del);}box.append(card);});}
-async function createLessonCategory(){if(!contentCanManage())return;const name=document.getElementById("lessonCategoryName").value.trim(),msg=document.getElementById("lessonCategoryMessage");if(!name){msg.textContent="أدخل اسم القسم.";return;}const {error}=await supabaseClient.from("lesson_categories").insert({name,group_id:contentWriteScope(),created_by:currentUser.id});msg.textContent=error?"تعذر الحفظ: "+error.message:"تم إنشاء القسم.";if(!error){document.getElementById("lessonCategoryName").value="";await loadLessons();}}
-async function createLesson(){if(!contentCanManage())return;const category_id=document.getElementById("lessonCategorySelect").value,title=document.getElementById("lessonTitle").value.trim(),content=document.getElementById("lessonContent").value.trim(),attachment_url=document.getElementById("lessonAttachment").value.trim()||null,msg=document.getElementById("lessonMessage");if(!category_id||!title||!content){msg.textContent="اختر القسم وأدخل عنوان الدرس ومحتواه.";return;}const {error}=await supabaseClient.from("scout_lessons").insert({category_id,title,content,attachment_url,group_id:contentWriteScope(),created_by:currentUser.id});msg.textContent=error?"تعذر النشر: "+error.message:"تم نشر الدرس بنجاح.";if(!error){["lessonTitle","lessonContent","lessonAttachment"].forEach(id=>document.getElementById(id).value="");await loadLessons();}}
-async function deleteLesson(id){if(!confirm("حذف هذا الدرس؟"))return;const {error}=await supabaseClient.from("scout_lessons").delete().eq("id",id);if(error)alert("تعذر الحذف: "+error.message);else loadLessons();}
+
+
+function renderLessons() {
+  const box = document.getElementById("lessonsList");
+  if (!box) return;
+
+  box.replaceChildren();
+
+  const term = (
+    document.getElementById("lessonSearch")?.value || ""
+  ).trim().toLowerCase();
+
+  const rows = (window._kachafLessons || []).filter(x =>
+    (x.title || "").toLowerCase().includes(term) ||
+    (x.summary || "").toLowerCase().includes(term) ||
+    (x.body || "").toLowerCase().includes(term)
+  );
+
+  if (!rows.length) {
+    box.append(safeText("p", "لا توجد دروس مطابقة.", "status"));
+    return;
+  }
+
+  rows.forEach(x => {
+    const card = document.createElement("article");
+    card.className = "panel";
+
+    card.append(
+      safeText("h3", "📖 " + x.title),
+      safeText("p", x.summary || ""),
+      safeText("p", x.body || ""),
+      safeText("small", "المرحلة: " + (x.stage || "غير محددة"))
+    );
+
+    box.append(card);
+  });
+}
+
+  async function createLessonCategory(){if(!contentCanManage())return;const name=document.getElementById("lessonCategoryName").value.trim(),msg=document.getElementById("lessonCategoryMessage");if(!name){msg.textContent="أدخل اسم القسم.";return;}const {error}=await supabaseClient.from("lesson_categories").insert({name,group_id:contentWriteScope(),created_by:currentUser.id});msg.textContent=error?"تعذر الحفظ: "+error.message:"تم إنشاء القسم.";if(!error){document.getElementById("lessonCategoryName").value="";await loadLessons();}}
+
+async function createLesson() {
+  if (!contentCanManage()) return;
+
+  const category_id = document.getElementById("lessonCategorySelect").value;
+  const title = document.getElementById("lessonTitle").value.trim();
+  const body = document.getElementById("lessonContent").value.trim();
+  const msg = document.getElementById("lessonMessage");
+
+  if (!category_id || !title || !body) {
+    msg.textContent = "اختر القسم وأدخل عنوان الدرس ومحتواه.";
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("scout_lessons")
+    .insert({
+      category_id,
+      title,
+      body,
+      published: true,
+      created_by: currentUser.id
+    });
+
+  msg.textContent = error
+    ? "تعذر النشر: " + error.message
+    : "تم نشر الدرس بنجاح.";
+
+  if (!error) {
+    document.getElementById("lessonTitle").value = "";
+    document.getElementById("lessonContent").value = "";
+    await loadLessons();
+  }
+}
+
+  async function deleteLesson(id){if(!confirm("حذف هذا الدرس؟"))return;const {error}=await supabaseClient.from("scout_lessons").delete().eq("id",id);if(error)alert("تعذر الحذف: "+error.message);else loadLessons();}
 async function deleteLessonCategory(id,name){if(!confirm(`حذف القسم «${name}»؟ يجب حذف الدروس التابعة له أولاً.`))return;const {error}=await supabaseClient.from("lesson_categories").delete().eq("id",id);if(error)alert("تعذر الحذف: "+error.message);else loadLessons();}
 
 async function loadActivities() {
