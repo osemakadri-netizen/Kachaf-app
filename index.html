@@ -615,8 +615,12 @@ async function loadMemberCards() {
 
       };
 
-      card.append(title, group, qr, printButton);
+const editButton = document.createElement("button");
+editButton.className = "secondary";
+editButton.textContent = "✏️ تعديل البيانات";
+editButton.onclick = () => editScoutMember(member);
 
+card.append(title, group, qr, printButton, editButton);
       box.append(card);
 
      if (window.QRCode && member.qr_token) {
