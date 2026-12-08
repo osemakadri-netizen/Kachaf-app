@@ -1556,6 +1556,7 @@ function resetAttendanceRanking() {
   loadAttendanceRanking();
 }
 
+
 const originalShowSection = showSection;
 
 showSection = function(sectionId) {
@@ -1566,77 +1567,9 @@ showSection = function(sectionId) {
   }
 
   if (sectionId === "attendanceSection") {
-  loadAttendanceSessions();
-  loadTodayAttendance();
-  loadAttendanceRanking();
-}
-async function handleScannedMember(rawValue) {
-  const code = String(rawValue || "").trim();
-  const msg = document.getElementById("scanMessage");
-
-  if (!code) return;
-
-  if (!selectedActivityId) {
-    msg.textContent = "⚠️ يجب اختيار حصة أولاً.";
-    return;
+    loadAttendanceSessions();
+    loadAttendanceRanking();
   }
-
-  const activityId = selectedActivityId;
-  const scanKey = `${activityId}:${code}`;
-
-  // منع تكرار طلب التسجيل أثناء معالجة المسح
-  if (pendingAttendanceScans.has(scanKey)) return;
-
-  // منع إعادة معالجة الرمز بعد تسجيله بنجاح
-  if (processedAttendanceScans.has(scanKey)) return;
-
-  pendingAttendanceScans.add(scanKey);
-
-  try {
-    msg.textContent = "⏳ جارٍ التحقق من العضو وتسجيل حضوره...";
-
-    const { data, error } = await supabaseClient.rpc(
-      "record_scout_attendance_by_qr_token",
-      {
-        p_qr_token: code,
-        p_activity_id: activityId
-      }
-    );
-
-    if (error) throw error;
-
-    if (!data || data.ok !== true) {
-      throw new Error(data?.message || "لم يتم تسجيل الحضور.");
-    }
-
-    // حفظ الرمز لمنع إعادة معالجته في الحصة نفسها
-    processedAttendanceScans.add(scanKey);
-
-    if (data.already_recorded) {
-      msg.textContent =
-        `ℹ️ ${data.member_name}: سبق تسجيل حضوره في هذه الحصة.`;
-    } else {
-      msg.textContent =
-        `✅ تم تسجيل حضور ${data.member_name} بنجاح.`;
-    }
-
-    await loadTodayAttendance();
-
-    if (navigator.vibrate) {
-      navigator.vibrate(data.already_recorded ? 60 : 150);
-    }
-
-  } catch (error) {
-    msg.textContent =
-      "❌ لم يتم تسجيل الحضور: " + error.message;
-
-    console.error("QR Attendance Error:", error);
-
-  } finally {
-    pendingAttendanceScans.delete(scanKey);
-  }
-}
-
 
   if (sectionId === "lessonsSection") {
     setContentPermissions();
@@ -1653,6 +1586,65 @@ async function handleScannedMember(rawValue) {
     loadAnnouncements();
   }
 };
+
+async function handleScannedMember(rawValue) {
+  const code = String(rawValue || "").trim();
+  const msg = document.getElementById("scanMessage");
+
+  if (!code) return;
+
+  if (!selectedActivityId) {
+    msg.textContent = "⚠️ يجب اختيار حصة أولاً.";
+    return;
+  }
+
+  const activityId = selectedActivityId;
+  const scanKey = `${activityId}:${code}`;
+
+  if (pendingAttendanceScans.has(scanKey)) return;
+  if (processedAttendanceScans.has(scanKey)) return;
+
+  pendingAttendanceScans.add(scanKey);
+
+  try {
+    msg.textContent = "⏳ جارٍ تسجيل الحضور...";
+
+    const { data, error } = await supabaseClient.rpc(
+      "record_scout_attendance_by_qr_token",
+      {
+        p_qr_token: code,
+        p_activity_id: activityId
+      }
+    );
+
+    if (error) throw error;
+
+    if (!data || data.ok !== true) {
+      throw new Error("لم يتم تسجيل الحضور.");
+    }
+
+    processedAttendanceScans.add(scanKey);
+
+    msg.textContent = data.already_recorded
+      ? `ℹ️ ${data.member_name}: سبق تسجيل حضوره في هذه الحصة.`
+      : `✅ تم تسجيل حضور ${data.member_name} بنجاح.`;
+
+    await loadTodayAttendance();
+    await loadAttendanceRanking();
+
+    if (navigator.vibrate) {
+      navigator.vibrate(data.already_recorded ? 60 : 150);
+    }
+
+  } catch (error) {
+    msg.textContent = "❌ لم يتم تسجيل الحضور: " + error.message;
+    console.error("QR Attendance Error:", error);
+
+  } finally {
+    pendingAttendanceScans.delete(scanKey);
+  }
+}
+
 
 
 
