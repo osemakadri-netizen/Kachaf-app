@@ -1031,48 +1031,46 @@ async function handleScannedMember(rawValue) {
 
   const msg = document.getElementById("scanMessage");
 
-  if (!selectedActivityId) {
-    msg.textContent = "⚠️ يجب فتح حصة قبل تسجيل الحضور.";
-    return;
+ 
+if (!selectedActivityId) {
+  msg.textContent = "⚠️ يجب اختيار حصة أولاً.";
+  return;
+}
+
+try {
+  msg.textContent = "⏳ جارٍ التعرف على العضو وتسجيل حضوره...";
+
+  const { data, error } = await supabaseClient.rpc(
+    "record_scout_attendance_by_qr_token",
+    {
+      p_qr_token: code,
+      p_activity_id: selectedActivityId
+    }
+  );
+
+  if (error) throw error;
+
+  const result = Array.isArray(data) ? data[0] : data;
+
+  if (!result || result.ok !== true) {
+    throw new Error(
+      result?.message || "تعذر تسجيل الحضور."
+    );
   }
 
-  msg.textContent = "🔍 جارٍ التعرف على العضو...";
+  msg.textContent = result.already_recorded
+    ? `ℹ️ ${result.member_name}: مسجل مسبقاً في هذه الحصة.`
+    : `✅ تم تسجيل حضور ${result.member_name} بنجاح في ${result.activity_title}.`;
 
- try {
-    if (!selectedActivityId) {
-        throw new Error("يرجى اختيار الحصة أولاً.");
-    }
+  await loadTodayAttendance();
 
-    msg.textContent = "⏳ جارٍ تسجيل الحضور...";
-
-    const { data, error } = await supabaseClient.rpc(
-        "record_scout_attendance_by_qr_token",
-        {
-            p_qr_token: code,
-            p_activity_id: selectedActivityId
-        }
-    );
-
-    if (error) throw error;
-
-    const result = Array.isArray(data) ? data[0] : data;
-
-    if (!result || result.ok !== true) {
-        throw new Error(result?.message || "لم يتم تسجيل الحضور.");
-    }
-
-    msg.textContent = result.already_recorded
-        ? `ℹ️ ${result.member_name}: مسجل في هذه الحصة مسبقاً.`
-        : `✅ تم تسجيل حضور ${result.member_name} بنجاح.`;
-
-    await loadTodayAttendance();
-
-    if (navigator.vibrate) navigator.vibrate(120);
+  if (navigator.vibrate) navigator.vibrate(120);
 
 } catch (e) {
-    msg.textContent = "❌ لم يتم تسجيل الحضور: " + e.message;
-    console.error("QR Attendance Error:", e);
+  msg.textContent = "❌ خطأ: " + e.message;
+  console.error("QR Attendance Error:", e);
 }
+
 
 
 async function loadTodayAttendance() {
