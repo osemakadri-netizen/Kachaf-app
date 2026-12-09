@@ -737,7 +737,7 @@ async function forgotPassword() {
   const v = document.getElementById("loginEmail").value.trim();
   if (!v) { msg.textContent = "أدخل اسم المستخدم أو البريد الإلكتروني أولاً"; return; }
   if (v.includes("@")) {
-    const {error} = await supabaseClient.auth.resetPasswordForEmail(v, {redirectTo: location.origin + location.pathname});
+    const {error} = await supabaseClient.auth.resetPasswordForEmail(v, {redirectTo: "https://osemakadri-netizen.github.io/Kachaf-app/"});
     msg.textContent = error ? "تعذر الإرسال: " + error.message : "إذا كان البريد مسجلاً، سيصلك رابط لتغيير كلمة المرور.";
   } else {
     await supabaseClient.rpc("request_password_reset", {p_username: v});
