@@ -426,7 +426,7 @@ footer{text-align:center;padding:20px 16px 28px;color:var(--muted);font-size:12.
 </div>
 
   <div id="leaderAccountsSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2>إدارة حسابات القادة</h2><p class="status">هذه الصفحة متاحة لرئيس المقاطعة فقط.</p><div class="panel"><h3>إنشاء حساب قائد</h3><label>الاسم الكامل</label><input id="leaderFullName" placeholder="الاسم واللقب" autocomplete="name"><label>اسم المستخدم (بالأحرف الإنجليزية)</label><input id="leaderUsername" placeholder="مثال: ahmed_scout" autocomplete="off" dir="ltr"><label>كلمة المرور (8 أحرف على الأقل)</label><input id="leaderPassword" type="password" placeholder="كلمة مرور أولية" autocomplete="new-password"><label>نوع الحساب</label><select id="leaderRole" onchange="toggleLeaderUnit()"><option value="group_leader">قائد فوج</option><option value="unit_leader">قائد وحدة</option></select><label>الفوج</label><select id="leaderGroup"><option value="">جارٍ تحميل الأفواج...</option></select><div id="unitPicker" class="hidden"><label>الوحدة</label><select id="leaderUnit"><option value="">اختر الوحدة</option></select></div><button id="createLeaderButton" onclick="createLeaderAccount()">إنشاء الحساب</button><p id="createLeaderMessage" class="status" aria-live="polite"></p></div><div class="panel"><div class="topbar"><h3>حسابات القادة</h3><button class="secondary" onclick="loadLeaderManagementData()">تحديث القائمة</button></div><div id="leadersList"><p class="status">لم يتم تحميل القائمة بعد.</p></div></div></div>
-<div id="subscriptionsSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2>الاشتراكات السنوية</h2><p id="subSummary" class="status"></p><div id="subConfig" class="panel hidden"><h3>إعداد الموسم</h3><label for="subSeasonInput">الموسم</label><input id="subSeasonInput" placeholder="2026-2027"><label for="subAmountInput">الاشتراك السنوي (دج)</label><input id="subAmountInput" type="number" min="0" inputmode="numeric"><button onclick="saveSubConfig()">حفظ</button></div><div id="subPending" class="panel hidden"></div><input id="subSearch" placeholder="ابحث باسم العضو..." oninput="renderSubMembers()"><p id="subMessage" class="status" aria-live="polite"></p><div id="subMembers"></div></div><div id="auditSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2>سجل العمليات</h2><p class="status">آخر 300 عملية: من أضاف أو عدّل أو أوقف عضواً أو قائداً ومتى.</p><input id="auditSearch" placeholder="ابحث بالاسم أو نوع العملية..." oninput="renderAudit()"><div id="auditList"></div></div><div id="backupSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2>النسخ الاحتياطي</h2><p class="status">تُنشأ نسخة من بيانات المقاطعة تلقائياً كل يوم جمعة، وتُحفظ آخر 8 نسخ. لا تشمل النسخة الصور الشخصية.</p><button id="backupNowButton" onclick="runBackupNow()">نسخ احتياطي الآن</button><p id="backupMessage" class="status" aria-live="polite"></p><div id="backupList"></div></div><div id="settingsSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2>إعدادات التطبيق</h2><label>اسم التطبيق</label><input id="settingTitle"><label>اسم المنظمة</label><input id="settingOrganization"><label>اسم المقاطعة</label><input id="settingDistrict"><label>رسالة الترحيب</label><input id="settingWelcome"><label>وصف التطبيق</label><textarea id="settingDescription"></textarea><button onclick="saveSettings()">حفظ الإعدادات</button><button class="secondary" onclick="resetSettings()">استعادة الافتراضي</button></div>
+<div id="subscriptionsSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2>الاشتراكات السنوية</h2><p id="subSummary" class="status"></p><div id="subConfig" class="panel hidden"><h3>مبلغ الاشتراك</h3><label for="subAmountInput">الاشتراك السنوي (دج)</label><input id="subAmountInput" type="number" min="0" inputmode="numeric"><button onclick="saveSubConfig()">حفظ</button></div><div id="subPending" class="panel hidden"></div><input id="subSearch" placeholder="ابحث باسم العضو..." oninput="renderSubMembers()"><p id="subMessage" class="status" aria-live="polite"></p><div id="subMembers"></div></div><div id="auditSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2>سجل العمليات</h2><p class="status">آخر 300 عملية: من أضاف أو عدّل أو أوقف عضواً أو قائداً ومتى.</p><input id="auditSearch" placeholder="ابحث بالاسم أو نوع العملية..." oninput="renderAudit()"><div id="auditList"></div></div><div id="backupSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2>النسخ الاحتياطي</h2><p class="status">تُنشأ نسخة من بيانات المقاطعة تلقائياً كل يوم جمعة، وتُحفظ آخر 8 نسخ. لا تشمل النسخة الصور الشخصية.</p><button id="backupNowButton" onclick="runBackupNow()">نسخ احتياطي الآن</button><p id="backupMessage" class="status" aria-live="polite"></p><div id="backupList"></div></div><div id="settingsSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2>إعدادات التطبيق</h2><label>اسم التطبيق</label><input id="settingTitle"><label>اسم المنظمة</label><input id="settingOrganization"><label>اسم المقاطعة</label><input id="settingDistrict"><label>رسالة الترحيب</label><input id="settingWelcome"><label>وصف التطبيق</label><textarea id="settingDescription"></textarea><button onclick="saveSettings()">حفظ الإعدادات</button><button class="secondary" onclick="resetSettings()">استعادة الافتراضي</button></div>
 </div><nav id="bottomNav"><button data-s="homeSection" onclick="goHome()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5V20H4v-8.5Z"/><path d="M10 20v-5h4v5"/></svg><span>الرئيسية</span></button><button data-s="lessonsSection" onclick="showSection('lessonsSection')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.3 5.3 8 4.8 4 5v13c4-.2 6.3.3 8 1.5 1.7-1.2 4-1.7 8-1.5V5c-4-.2-6.3.3-8 1.5Z"/><path d="M12 6.5v13"/></svg><span>الدروس</span></button><button data-s="activitiesSection" onclick="showSection('activitiesSection')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg><span>الأنشطة</span></button><button data-s="attendanceSection" onclick="showSection('attendanceSection')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5h6V7H9z"/><path d="m9 14 2.2 2.2L15.5 12"/></svg><span>الحضور</span></button><button data-s="newsSection" onclick="showSection('newsSection')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l7 4V6L7 10H4Z"/><path d="M17.5 9a4 4 0 0 1 0 6"/></svg><span>الإعلانات</span></button></nav><footer>الكشافة الإسلامية الجزائرية ⚜️<br>تطبيق كشّاف – مقاطعة سيدي عيسى</footer></div>
 <script>
 const SUPABASE_URL="https://ehwsotvvhyidrojvvbxj.supabase.co";
@@ -2260,15 +2260,16 @@ async function loadAbsencePanel(force){
 window.loadAbsencePanel=loadAbsencePanel;
 
 /* ---------- الاشتراكات ---------- */
-let season="",amount=null,subMembers=[],paidMap=new Map();
+const currentSeason=()=>{const d=new Date(),y=d.getFullYear();return d.getMonth()>=8?`${y}-${y+1}`:`${y-1}-${y}`;};
+let season=currentSeason(),amount=500,subMembers=[],paidMap=new Map();
 async function loadSubscriptions(){
   const msg=$("subMessage");msg.textContent="جارٍ التحميل...";
   try{
     const cfg=await sb().from("subscription_config").select("season,annual_amount").eq("id",1).maybeSingle();
-    season=cfg.data?.season||"";amount=cfg.data?.annual_amount??null;
+    season=currentSeason();amount=cfg.data?.annual_amount??500;
     $("subConfig").classList.toggle("hidden",!isDistrict());
-    if(isDistrict()){$("subSeasonInput").value=season;$("subAmountInput").value=amount??"";}
-    $("subSummary").textContent=season?`موسم ${season} — الاشتراك السنوي ${amount!=null?money(amount):"غير محدد"}`:(isDistrict()?"حدّد الموسم والمبلغ ثم احفظ.":"لم يحدد رئيس المقاطعة موسم الاشتراك بعد.");
+    if(isDistrict())$("subAmountInput").value=amount;
+    $("subSummary").textContent=`موسم ${season} (من سبتمبر إلى أوت) — الاشتراك السنوي ${money(amount)} لكل الفئات`;
     if(!season){subMembers=[];renderSubMembers();$("subPending").classList.add("hidden");msg.textContent="";return;}
     const [m,p]=await Promise.all([
       sb().from("scout_profiles").select("user_id,full_name").eq("role","scout").eq("active",true).order("full_name"),
@@ -2295,9 +2296,8 @@ function renderSubMembers(){
   });
 }
 async function collectSub(m){
-  const v=prompt(`المبلغ المحصّل من ${m.full_name} (دج)`,amount??"");
-  if(v===null)return;
-  const n=Number(v);if(!isFinite(n)||n<0||v.trim()===""){alert("أدخل مبلغاً صحيحاً.");return;}
+  if(!confirm(`تأكيد استلام ${money(amount)} من ${m.full_name}؟`))return;
+  const n=amount;
   const msg=$("subMessage");msg.textContent="جارٍ التسجيل...";
   const {data,error}=await sb().rpc("collect_subscription",{p_member_id:m.user_id,p_season:season,p_amount:n,p_note:null});
   if(error||!data?.ok){msg.textContent="❌ "+(error?.message||data?.message||"تعذر التسجيل");return;}
@@ -2326,9 +2326,9 @@ async function loadSubPending(){
 }
 window.saveSubConfig=async function(){
   if(!isDistrict())return;
-  const s=$("subSeasonInput").value.trim(),a=$("subAmountInput").value;
-  if(!s||a===""||Number(a)<0){alert("أدخل الموسم والمبلغ.");return;}
-  const {data,error}=await sb().from("subscription_config").update({season:s,annual_amount:Number(a)}).eq("id",1).select("id");
+  const a=$("subAmountInput").value;
+  if(a===""||Number(a)<0){alert("أدخل المبلغ.");return;}
+  const {data,error}=await sb().from("subscription_config").update({annual_amount:Number(a)}).eq("id",1).select("id");
   if(error||!data?.length){alert("تعذر الحفظ: "+(error?.message||"غير مصرح"));return;}
   loadSubscriptions();
 };
