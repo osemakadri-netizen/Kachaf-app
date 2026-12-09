@@ -243,6 +243,8 @@ footer{text-align:center;padding:20px 16px 28px;color:var(--muted);font-size:12.
 .bell{position:absolute;top:10px;left:10px;margin:0;padding:0;width:46px;background:var(--g1);color:var(--g8)}#bellBadge{position:absolute;top:-4px;left:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--red);color:#fff;font-size:11.5px;font-weight:700;display:grid;place-items:center}.note{padding:12px;margin:8px 0;border-radius:14px;background:var(--g1);border:1.5px solid var(--g6);cursor:pointer}.note.read{background:#fff;border:1px solid var(--line);opacity:.75;cursor:default}.note .status{margin:2px 0}
 .mlist{display:flex;flex-direction:column;gap:8px}.member-row{padding:0;text-align:right}.row-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;cursor:pointer}.row-head .status{margin:2px 0 0;font-size:12.5px}.row-detail{padding:0 14px 14px;text-align:center;border-top:1px solid var(--line)}.member-row.open{border-color:var(--g6)}.filters{display:flex;gap:8px}.filters select{margin:6px 0}
 #myCardFrame{display:block;width:100%;max-width:350px;height:235px;border:0;margin:6px auto}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}.stat{background:var(--g1);border-radius:14px;padding:12px;text-align:center;cursor:pointer}.stat strong{display:block;font-size:24px;color:var(--g8)}.stat span{font-size:12.5px;color:var(--muted)}
+.readers{margin-top:10px;padding:12px;border-radius:14px;background:var(--g0);border:1px solid var(--line)}.readers .filters{margin:8px 0}.readers-btn{margin-top:8px}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3a29"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'"></head>
 <body>
@@ -250,8 +252,8 @@ footer{text-align:center;padding:20px 16px 28px;color:var(--muted);font-size:12.
 <div id="loginBox" class="panel login"><img class="brand" src="icon-192.png" alt=""><h2>تطبيق كشّاف</h2><p>فضاء إدارة المقاطعة الكشفية</p><input id="loginEmail" type="text" placeholder="البريد الإلكتروني أو اسم المستخدم" autocomplete="username"><input id="loginPassword" type="password" placeholder="كلمة المرور" autocomplete="current-password"><button id="loginButton" onclick="loginUser()">تسجيل الدخول</button><button class="secondary" onclick="forgotPassword()">نسيت كلمة المرور؟</button><button class="secondary" onclick="startScoutLogin()">دخول الكشاف بمسح بطاقتي</button><button class="secondary" onclick="document.getElementById('cardFile').click()">دخول من صورة الرمز</button><input id="cardFile" type="file" accept="image/*" class="hidden"><div id="scoutScanner" style="width:100%"></div><p id="loginMessage" class="status" aria-live="polite"></p></div>
 <div id="appContent" class="hidden"><header><h1 id="appTitle">⚜️ كشّاف</h1><p id="welcomeText">مرحباً بك في فضاء المقاطعة الكشفية</p></header><div class="container">
 <div class="panel topbar"><div><strong id="organizationName">الكشافة الإسلامية الجزائرية</strong><div class="status" id="districtName">مقاطعة سيدي عيسى</div></div><button class="danger" onclick="logoutUser()">تسجيل الخروج</button></div>
-<div id="homeSection" class="section active"><div class="panel" style="position:relative"><button id="bellButton" class="bell" onclick="openNotes()" aria-label="التنبيهات"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span id="bellBadge" class="hidden"></span></button><h2>مرحباً بك في تطبيق كشّاف</h2><p id="descriptionText">المنصة الرقمية لتسيير وتنظيم النشاط الكشفي.</p><p id="functionTestMessage" class="status"></p><button id="pushButton" class="secondary hidden" onclick="enablePush()">تفعيل التنبيهات</button><button id="pushTestButton" class="secondary hidden" onclick="testPush()">اختبار التنبيه</button></div><div id="absencePanel" class="panel hidden"></div><div class="grid">
-<div class="card" onclick="showSection('groupsSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20 12 4l9 16"/><path d="M9.5 20 12 15l2.5 5"/><path d="M2 20h20"/></svg></div><h3>الأفواج الكشفية</h3><p>إدارة أفواج المقاطعة</p></div><div class="card" onclick="showSection('membersSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2c2.4.2 4.3 2.2 4.3 4.8"/></svg></div><h3>الأعضاء</h3><p>فضاء الأعضاء والمنخرطين</p></div><div class="card" onclick="showSection('lessonsSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.3 5.3 8 4.8 4 5v13c4-.2 6.3.3 8 1.5 1.7-1.2 4-1.7 8-1.5V5c-4-.2-6.3.3-8 1.5Z"/><path d="M12 6.5v13"/></svg></div><h3>الدروس والتكوين</h3><p>المواد والبرامج التكوينية</p></div><div class="card" onclick="showSection('activitiesSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg></div><h3>الأنشطة</h3><p>الأنشطة والمناسبات الكشفية</p></div><div class="card" onclick="showSection('newsSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l7 4V6L7 10H4Z"/><path d="M17.5 9a4 4 0 0 1 0 6"/></svg></div><h3>الإعلانات</h3><p>إعلانات وأخبار المقاطعة</p></div><div class="card" onclick="showSection('attendanceSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5h6V7H9z"/><path d="m9 14 2.2 2.2L15.5 12"/></svg></div><h3>الحضور</h3><p>متابعة الحضور والغياب</p></div><div id="leaderAccountsCard" class="card hidden" onclick="openLeaderAccounts()"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><circle cx="12" cy="15.2" r="1.2"/></svg></div><h3>إدارة حسابات القادة</h3><p>إنشاء حسابات قادة الأفواج والوحدات</p></div><div class="card hidden" onclick="showSection('subscriptionsSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v.01M17.5 14.5v.01"/></svg></div><h3>الاشتراكات</h3><p>تحصيل الاشتراك السنوي</p></div><div class="card hidden" onclick="showSection('auditSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h9l3 3V20.5H6z"/><path d="M9 11h6M9 14.5h6M9 8h3"/></svg></div><h3>سجل العمليات</h3><p>من أضاف أو عدّل أو أوقف ومتى</p></div><div class="card hidden" onclick="showSection('backupSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6"/><path d="M5 12v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-6"/></svg></div><h3>النسخ الاحتياطي</h3><p>نسخة أسبوعية لقاعدة البيانات</p></div><div id="myCardHomeCard" class="card hidden" onclick="openMyCard()"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7 10h4M7 14h6"/><rect x="15" y="9" width="3" height="3"/></svg></div><h3>بطاقتي</h3><p>بطاقتي الافتراضية للدخول</p></div><div class="card" onclick="showSection('settingsSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9"/><path d="M17 7h3"/><circle cx="15" cy="7" r="2"/><path d="M4 17h3"/><path d="M11 17h9"/><circle cx="9" cy="17" r="2"/></svg></div><h3>إعدادات التطبيق</h3><p>تخصيص معلومات التطبيق</p></div></div></div>
+<div id="homeSection" class="section active"><div class="panel" style="position:relative"><button id="bellButton" class="bell" onclick="openNotes()" aria-label="التنبيهات"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span id="bellBadge" class="hidden"></span></button><h2>مرحباً بك في تطبيق كشّاف</h2><p id="descriptionText">المنصة الرقمية لتسيير وتنظيم النشاط الكشفي.</p><p id="functionTestMessage" class="status"></p><p id="lastSeenLine" class="status"></p><button id="pushButton" class="secondary hidden" onclick="enablePush()">تفعيل التنبيهات</button><button id="pushTestButton" class="secondary hidden" onclick="testPush()">اختبار التنبيه</button></div><div id="absencePanel" class="panel hidden"></div><div class="grid">
+<div class="card" onclick="showSection('groupsSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20 12 4l9 16"/><path d="M9.5 20 12 15l2.5 5"/><path d="M2 20h20"/></svg></div><h3>الأفواج الكشفية</h3><p>إدارة أفواج المقاطعة</p></div><div class="card" onclick="showSection('membersSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2c2.4.2 4.3 2.2 4.3 4.8"/></svg></div><h3>الأعضاء</h3><p>فضاء الأعضاء والمنخرطين</p></div><div class="card" onclick="showSection('lessonsSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.3 5.3 8 4.8 4 5v13c4-.2 6.3.3 8 1.5 1.7-1.2 4-1.7 8-1.5V5c-4-.2-6.3.3-8 1.5Z"/><path d="M12 6.5v13"/></svg></div><h3>الدروس والتكوين</h3><p>المواد والبرامج التكوينية</p></div><div class="card" onclick="showSection('activitiesSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg></div><h3>الأنشطة</h3><p>الأنشطة والمناسبات الكشفية</p></div><div class="card" onclick="showSection('newsSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l7 4V6L7 10H4Z"/><path d="M17.5 9a4 4 0 0 1 0 6"/></svg></div><h3>الإعلانات</h3><p>إعلانات وأخبار المقاطعة</p></div><div class="card" onclick="showSection('attendanceSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5h6V7H9z"/><path d="m9 14 2.2 2.2L15.5 12"/></svg></div><h3>الحضور</h3><p>متابعة الحضور والغياب</p></div><div id="leaderAccountsCard" class="card hidden" onclick="openLeaderAccounts()"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><circle cx="12" cy="15.2" r="1.2"/></svg></div><h3>إدارة حسابات القادة</h3><p>إنشاء حسابات قادة الأفواج والوحدات</p></div><div class="card hidden" onclick="showSection('subscriptionsSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v.01M17.5 14.5v.01"/></svg></div><h3>الاشتراكات</h3><p>تحصيل الاشتراك السنوي</p></div><div class="card hidden" onclick="showSection('auditSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h9l3 3V20.5H6z"/><path d="M9 11h6M9 14.5h6M9 8h3"/></svg></div><h3>سجل العمليات</h3><p>من أضاف أو عدّل أو أوقف ومتى</p></div><div class="card hidden" onclick="showSection('backupSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6"/><path d="M5 12v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-6"/></svg></div><h3>النسخ الاحتياطي</h3><p>نسخة أسبوعية لقاعدة البيانات</p></div><div id="loginStatsCard" class="card hidden" onclick="showSection('loginStatsSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg></div><h3>نشاط الدخول</h3><p>من دخل التطبيق ومتى</p></div><div id="myCardHomeCard" class="card hidden" onclick="openMyCard()"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7 10h4M7 14h6"/><rect x="15" y="9" width="3" height="3"/></svg></div><h3>بطاقتي</h3><p>بطاقتي الافتراضية للدخول</p></div><div class="card" onclick="showSection('settingsSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9"/><path d="M17 7h3"/><circle cx="15" cy="7" r="2"/><path d="M4 17h3"/><path d="M11 17h9"/><circle cx="9" cy="17" r="2"/></svg></div><h3>إعدادات التطبيق</h3><p>تخصيص معلومات التطبيق</p></div></div></div>
 <div id="groupsSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2>إدارة الأفواج الكشفية</h2><div id="groupForm"><h3>إضافة فوج جديد</h3><input id="groupName" placeholder="اسم الفوج"><input id="groupMunicipality" placeholder="البلدية"><input id="groupLeader" placeholder="اسم قائد الفوج"><button onclick="addGroup()">حفظ الفوج</button></div><p id="groupsMessage" class="status"></p><div id="groupsList"></div><hr><h3>الوحدات الكشفية</h3><div id="unitsArea"><p>اختر فوجاً لعرض وحداته.</p></div></div>
 <div id="membersSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2>الأعضاء والرموز الشخصية</h2><div id="importPanel" class="panel hidden"><h3>استيراد قائمة من Excel</h3><p class="status">اختر الفوج ثم ملف القائمة (.xlsx). يُنشأ لكل عضو رمز QR خاص به، ويُسند تلقائياً إلى وحدة مرحلته حسب العمر. تُتجاهل أسطر القادة والأسماء الموجودة مسبقاً.</p><label for="importGroup">الفوج</label><select id="importGroup"></select><input id="importFile" type="file" accept=".xlsx"><div id="importPreview" class="status"></div><button id="importButton" onclick="runImport()" disabled>استيراد الأعضاء</button><button class="secondary" onclick="printAllCards()">🖨️ طباعة بطاقات الفوج كلها</button><div id="importLog" class="status" aria-live="polite"></div></div><div id="memberCreatePanel" class="panel"><h3>إضافة عضو جديد</h3><p class="status">يتم تحديد المرحلة والوحدة تلقائياً اعتماداً على تاريخ الميلاد والجنس. يجب أن تكون الوحدة المطابقة منشأة مسبقاً داخل الفوج.</p><div class="form-grid"><div><label for="newMemberName">الاسم الكامل</label><input id="newMemberName" placeholder="الاسم واللقب" autocomplete="name"></div><div><label for="newMemberBirth">تاريخ الميلاد</label><input id="newMemberBirth" type="date" max=""></div><div><label for="newMemberGender">الجنس</label><select id="newMemberGender"><option value="">اختر الجنس</option><option value="male">ذكر</option><option value="female">أنثى</option></select></div><div><label for="newMemberGroup">الفوج</label><select id="newMemberGroup"><option value="">جارٍ تحميل الأفواج...</option></select></div></div><div id="memberStagePreview" class="form-note status">أدخل تاريخ الميلاد والجنس لعرض المرحلة الكشفية المتوقعة.</div><button id="createMemberButton" onclick="createScoutMember()">حفظ العضو وإسناده إلى الوحدة</button><p id="createMemberMessage" class="status" aria-live="polite"></p></div><hr><p class="status">لكل عضو رمز QR ثابت خاص به. يمكن طباعة بطاقته واستعمالها لتسجيل الحضور.</p><input id="memberSearch" placeholder="ابحث باسم العضو..." oninput="filterMemberCards()"><div class="filters"><select id="memberUnitFilter" onchange="filterMemberCards()"><option value="">كل الوحدات</option></select><select id="memberSubFilter" class="hidden" onchange="filterMemberCards()"><option value="">كل الاشتراكات</option><option value="yes">مشترك</option><option value="pending">بانتظار التأكيد</option><option value="no">غير مشترك</option></select></div><button onclick="loadMemberCards()">تحديث قائمة الأعضاء</button><button class="secondary" onclick="showStoppedMembers()">الأعضاء الموقوفون</button><button class="secondary" onclick="promoteStages()">ترقية المراحل</button><button class="secondary" onclick="exportMembers()">تصدير Excel</button><div id="stoppedMembers"></div><p id="membersMessage" class="status"></p><div id="membersList" class="mlist"></div></div>
 
@@ -429,7 +431,7 @@ footer{text-align:center;padding:20px 16px 28px;color:var(--muted);font-size:12.
 </div>
 
   <div id="leaderAccountsSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2>إدارة حسابات القادة</h2><p class="status">هذه الصفحة متاحة لرئيس المقاطعة فقط.</p><div class="panel"><h3>إنشاء حساب قائد</h3><label>الاسم الكامل</label><input id="leaderFullName" placeholder="الاسم واللقب" autocomplete="name"><label>اسم المستخدم (بالأحرف الإنجليزية)</label><input id="leaderUsername" placeholder="مثال: ahmed_scout" autocomplete="off" dir="ltr"><label>كلمة المرور (8 أحرف على الأقل)</label><input id="leaderPassword" type="password" placeholder="كلمة مرور أولية" autocomplete="new-password"><label>نوع الحساب</label><select id="leaderRole" onchange="toggleLeaderUnit()"><option value="group_leader">قائد فوج</option><option value="unit_leader">قائد وحدة</option></select><label>الفوج</label><select id="leaderGroup"><option value="">جارٍ تحميل الأفواج...</option></select><div id="unitPicker" class="hidden"><label>الوحدة</label><select id="leaderUnit"><option value="">اختر الوحدة</option></select></div><button id="createLeaderButton" onclick="createLeaderAccount()">إنشاء الحساب</button><p id="createLeaderMessage" class="status" aria-live="polite"></p></div><div class="panel"><div class="topbar"><h3>حسابات القادة</h3><button class="secondary" onclick="loadLeaderManagementData()">تحديث القائمة</button></div><div id="leadersList"><p class="status">لم يتم تحميل القائمة بعد.</p></div></div></div>
-<div id="subscriptionsSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2>الاشتراكات السنوية</h2><p id="subSummary" class="status"></p><div id="subConfig" class="panel hidden"><h3>مبلغ الاشتراك</h3><label for="subAmountInput">الاشتراك السنوي (دج)</label><input id="subAmountInput" type="number" min="0" inputmode="numeric"><button onclick="saveSubConfig()">حفظ</button></div><div id="subPending" class="panel hidden"></div><input id="subSearch" placeholder="ابحث باسم العضو..." oninput="renderSubMembers()"><p id="subMessage" class="status" aria-live="polite"></p><div id="subMembers"></div></div><div id="auditSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2>سجل العمليات</h2><p class="status">آخر 300 عملية: من أضاف أو عدّل أو أوقف عضواً أو قائداً ومتى.</p><input id="auditSearch" placeholder="ابحث بالاسم أو نوع العملية..." oninput="renderAudit()"><div id="auditList"></div></div><div id="backupSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2>النسخ الاحتياطي</h2><p class="status">تُنشأ نسخة من بيانات المقاطعة تلقائياً كل يوم جمعة، وتُحفظ آخر 8 نسخ. لا تشمل النسخة الصور الشخصية.</p><button id="backupNowButton" onclick="runBackupNow()">نسخ احتياطي الآن</button><p id="backupMessage" class="status" aria-live="polite"></p><div id="backupList"></div></div><div id="myCardSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2 id="myCardTitle">البطاقة الافتراضية</h2><iframe id="myCardFrame" title="البطاقة الافتراضية"></iframe><p id="myCardNote" class="status" aria-live="polite"></p><div id="myCardActions"></div></div><div id="notificationsSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2>التنبيهات</h2><button id="notesReadAll" class="secondary hidden" onclick="markAllNotes()">تعليم الكل كمقروء</button><div id="notesList"></div></div><div id="settingsSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2>إعدادات التطبيق</h2><label>اسم التطبيق</label><input id="settingTitle"><label>اسم المنظمة</label><input id="settingOrganization"><label>اسم المقاطعة</label><input id="settingDistrict"><label>رسالة الترحيب</label><input id="settingWelcome"><label>وصف التطبيق</label><textarea id="settingDescription"></textarea><button onclick="saveSettings()">حفظ الإعدادات</button><button class="secondary" onclick="resetSettings()">استعادة الافتراضي</button></div>
+<div id="subscriptionsSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2>الاشتراكات السنوية</h2><p id="subSummary" class="status"></p><div id="subConfig" class="panel hidden"><h3>مبلغ الاشتراك</h3><label for="subAmountInput">الاشتراك السنوي (دج)</label><input id="subAmountInput" type="number" min="0" inputmode="numeric"><button onclick="saveSubConfig()">حفظ</button></div><div id="subPending" class="panel hidden"></div><input id="subSearch" placeholder="ابحث باسم العضو..." oninput="renderSubMembers()"><p id="subMessage" class="status" aria-live="polite"></p><div id="subMembers"></div></div><div id="auditSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2>سجل العمليات</h2><p class="status">آخر 300 عملية: من أضاف أو عدّل أو أوقف عضواً أو قائداً ومتى.</p><input id="auditSearch" placeholder="ابحث بالاسم أو نوع العملية..." oninput="renderAudit()"><div id="auditList"></div></div><div id="backupSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2>النسخ الاحتياطي</h2><p class="status">تُنشأ نسخة من بيانات المقاطعة تلقائياً كل يوم جمعة، وتُحفظ آخر 8 نسخ. لا تشمل النسخة الصور الشخصية.</p><button id="backupNowButton" onclick="runBackupNow()">نسخ احتياطي الآن</button><p id="backupMessage" class="status" aria-live="polite"></p><div id="backupList"></div></div><div id="loginStatsSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2>نشاط الدخول</h2><p class="status">آخر مرة دخل فيها كل عضو أو قائد إلى التطبيق. اضغط على رقم لتصفية القائمة.</p><div id="loginStatsSummary" class="stats"></div><div class="filters"><select id="statsKind" onchange="renderLoginStats()"><option value="all">الجميع</option><option value="leaders">القادة</option><option value="scouts">الأعضاء</option></select><select id="statsStatus" onchange="renderLoginStats()"><option value="">كل الحالات</option><option value="w">خلال 7 أيام</option><option value="m">8 إلى 15 يوماً</option><option value="old">أكثر من 15 يوماً</option><option value="never">لم يدخلوا بعد</option></select></div><input id="statsSearch" placeholder="ابحث بالاسم..." oninput="renderLoginStats()"><div id="loginStatsList"></div></div><div id="myCardSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2 id="myCardTitle">البطاقة الافتراضية</h2><iframe id="myCardFrame" title="البطاقة الافتراضية"></iframe><p id="myCardNote" class="status" aria-live="polite"></p><div id="myCardActions"></div></div><div id="notificationsSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2>التنبيهات</h2><button id="notesReadAll" class="secondary hidden" onclick="markAllNotes()">تعليم الكل كمقروء</button><div id="notesList"></div></div><div id="settingsSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2>إعدادات التطبيق</h2><label>اسم التطبيق</label><input id="settingTitle"><label>اسم المنظمة</label><input id="settingOrganization"><label>اسم المقاطعة</label><input id="settingDistrict"><label>رسالة الترحيب</label><input id="settingWelcome"><label>وصف التطبيق</label><textarea id="settingDescription"></textarea><button onclick="saveSettings()">حفظ الإعدادات</button><button class="secondary" onclick="resetSettings()">استعادة الافتراضي</button></div>
 </div><nav id="bottomNav"><button data-s="homeSection" onclick="goHome()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5V20H4v-8.5Z"/><path d="M10 20v-5h4v5"/></svg><span>الرئيسية</span></button><button data-s="lessonsSection" onclick="showSection('lessonsSection')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.3 5.3 8 4.8 4 5v13c4-.2 6.3.3 8 1.5 1.7-1.2 4-1.7 8-1.5V5c-4-.2-6.3.3-8 1.5Z"/><path d="M12 6.5v13"/></svg><span>الدروس</span></button><button data-s="activitiesSection" onclick="showSection('activitiesSection')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg><span>الأنشطة</span></button><button data-s="attendanceSection" onclick="showSection('attendanceSection')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5h6V7H9z"/><path d="m9 14 2.2 2.2L15.5 12"/></svg><span>الحضور</span></button><button data-s="newsSection" onclick="showSection('newsSection')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l7 4V6L7 10H4Z"/><path d="M17.5 9a4 4 0 0 1 0 6"/></svg><span>الإعلانات</span></button></nav><footer>الكشافة الإسلامية الجزائرية ⚜️<br>تطبيق كشّاف – مقاطعة سيدي عيسى</footer></div>
 <script>
 const SUPABASE_URL="https://ehwsotvvhyidrojvvbxj.supabase.co";
@@ -2230,14 +2232,14 @@ async function loadLessons(){
   window._kachafLessons=lessons||[];renderLessons();
  }catch(e){categoriesBox.textContent="تعذر تحميل الأقسام: "+e.message;}
 }
-function renderLessons(){const box=document.getElementById("lessonsList");if(!box)return;box.replaceChildren();const term=(document.getElementById("lessonSearch")?.value||"").trim().toLowerCase();const rows=(window._kachafLessons||[]).filter(x=>(x.title||"").toLowerCase().includes(term));if(!rows.length){box.append(safeText("p","لا توجد دروس مطابقة.","status"));return;}rows.forEach(x=>{const card=document.createElement("article");card.className="panel";card.append(safeText("h3","📖 "+x.title),safeText("p",x.content||""));if(/^https?:\/\//i.test(x.attachment_url||"")){const a=document.createElement("a");a.href=x.attachment_url;a.target="_blank";a.rel="noopener";a.textContent="📎 فتح المرفق";card.append(a);}if(contentCanManage()&&(window.currentRole==="district_leader"||x.group_id===window.currentGroupId)){const del=document.createElement("button");del.className="danger";del.textContent="حذف الدرس";del.onclick=()=>deleteLesson(x.id);card.append(del);}box.append(card);});}
+function renderLessons(){const box=document.getElementById("lessonsList");if(!box)return;box.replaceChildren();const term=(document.getElementById("lessonSearch")?.value||"").trim().toLowerCase();const rows=(window._kachafLessons||[]).filter(x=>(x.title||"").toLowerCase().includes(term));if(!rows.length){box.append(safeText("p","لا توجد دروس مطابقة.","status"));return;}rows.forEach(x=>{const card=document.createElement("article");card.className="panel";card.dataset.id=x.id;card.append(safeText("h3","📖 "+x.title),safeText("p",x.content||""));if(/^https?:\/\//i.test(x.attachment_url||"")){const a=document.createElement("a");a.href=x.attachment_url;a.target="_blank";a.rel="noopener";a.textContent="📎 فتح المرفق";card.append(a);}if(contentCanManage()&&(window.currentRole==="district_leader"||x.group_id===window.currentGroupId)){const del=document.createElement("button");del.className="danger";del.textContent="حذف الدرس";del.onclick=()=>deleteLesson(x.id);card.append(del);}box.append(card);});}
 async function createLessonCategory(){if(!contentCanManage())return;const name=document.getElementById("lessonCategoryName").value.trim(),msg=document.getElementById("lessonCategoryMessage");if(!name){msg.textContent="أدخل اسم القسم.";return;}const {error}=await supabaseClient.from("lesson_categories").insert({name,group_id:contentWriteScope(),created_by:currentUser.id});msg.textContent=error?"تعذر الحفظ: "+error.message:"تم إنشاء القسم.";if(!error){document.getElementById("lessonCategoryName").value="";await loadLessons();}}
 async function createLesson(){if(!contentCanManage())return;const category_id=document.getElementById("lessonCategorySelect").value,title=document.getElementById("lessonTitle").value.trim(),content=document.getElementById("lessonContent").value.trim(),attachment_url=document.getElementById("lessonAttachment").value.trim()||null,msg=document.getElementById("lessonMessage");if(!category_id||!title||!content){msg.textContent="اختر القسم وأدخل عنوان الدرس ومحتواه.";return;}const {error}=await supabaseClient.from("scout_lessons").insert({category_id,title,content,attachment_url,published:true,group_id:contentWriteScope(),created_by:currentUser.id});msg.textContent=error?"تعذر النشر: "+error.message:"تم نشر الدرس بنجاح.";if(!error){["lessonTitle","lessonContent","lessonAttachment"].forEach(id=>document.getElementById(id).value="");await loadLessons();}}
 async function deleteLesson(id){if(!confirm("حذف هذا الدرس؟"))return;const {error}=await supabaseClient.from("scout_lessons").delete().eq("id",id);if(error)alert("تعذر الحذف: "+error.message);else loadLessons();}
 async function deleteLessonCategory(id,name){if(!confirm(`حذف القسم «${name}»؟ يجب حذف الدروس التابعة له أولاً.`))return;const {error}=await supabaseClient.from("lesson_categories").delete().eq("id",id);if(error)alert("تعذر الحذف: "+error.message);else loadLessons();}
 async function loadActivities(){const box=document.getElementById("activitiesList");if(!box)return;box.textContent="جارٍ تحميل الأنشطة...";try{let q=supabaseClient.from("scout_activities").select("id,title,description,activity_date,location,group_id,created_at").order("activity_date",{ascending:true});q=contentScopeQuery(q);const f=document.getElementById("activityFilter").value,today=new Date().toISOString().slice(0,10);if(f==="upcoming")q=q.gte("activity_date",today);if(f==="past")q=q.lt("activity_date",today);const {data,error}=await q;if(error)throw error;box.replaceChildren();if(!data?.length){box.append(safeText("p","لا توجد أنشطة في هذا التصنيف.","status"));return;}setTimeout(()=>decorateActivities(data),0);data.forEach(x=>{const card=document.createElement("article");card.className="panel";card.append(safeText("h3",x.title),safeText("p","📅 التاريخ: "+x.activity_date),safeText("p","📍 المكان: "+(x.location||"غير محدد")),safeText("p",x.description||""));if(contentCanManage()&&(window.currentRole==="district_leader"||x.group_id===window.currentGroupId)){const d=document.createElement("button");d.className="danger";d.textContent="حذف النشاط";d.onclick=()=>deleteContentRow("scout_activities",x.id,loadActivities);card.append(d);}box.append(card);});}catch(e){box.textContent="تعذر تحميل الأنشطة: "+e.message;}}
 async function createActivity(){if(!contentCanManage())return;const title=document.getElementById("activityTitle").value.trim(),description=document.getElementById("activityDescription").value.trim(),event_date=document.getElementById("activityDate").value,location=document.getElementById("activityLocation").value.trim()||null,msg=document.getElementById("activityMessage");if(!title||!event_date){msg.textContent="اسم النشاط وتاريخه إجباريان.";return;}const {data:created,error}=await supabaseClient.from("scout_activities").insert({title,description,details:description||title,activity_date:event_date,location:location||"غير محدد",published:true,responsible_id:currentUser.id,group_id:contentWriteScope(),created_by:currentUser.id}).select("id").single();msg.textContent=error?"تعذر النشر: "+error.message:"تم نشر النشاط.";if(!error){await assignResponsibles(created.id);["activityTitle","activityDescription","activityDate","activityLocation"].forEach(id=>document.getElementById(id).value="");loadActivities();}}
-async function loadAnnouncements(){const box=document.getElementById("announcementsList");if(!box)return;box.textContent="جارٍ تحميل الإعلانات...";try{let q=supabaseClient.from("scout_announcements").select("id,title,body,pinned,group_id,created_at").order("pinned",{ascending:false}).order("created_at",{ascending:false});q=contentScopeQuery(q);const {data,error}=await q;if(error)throw error;box.replaceChildren();if(!data?.length){box.append(safeText("p","لا توجد إعلانات منشورة حالياً.","status"));return;}data.forEach(x=>{const card=document.createElement("article");card.className="panel";if(x.pinned)card.style.borderRight="5px solid #e87522";card.append(safeText("h3",(x.pinned?"📌 ":"📢 ")+x.title),safeText("p",x.body||""),safeText("small",new Date(x.created_at).toLocaleString("ar-DZ"),"status"));if(contentCanManage()&&(window.currentRole==="district_leader"||x.group_id===window.currentGroupId)){const d=document.createElement("button");d.className="danger";d.textContent="حذف الإعلان";d.onclick=()=>deleteContentRow("scout_announcements",x.id,loadAnnouncements);card.append(d);}box.append(card);});}catch(e){box.textContent="تعذر تحميل الإعلانات: "+e.message;}}
+async function loadAnnouncements(){const box=document.getElementById("announcementsList");if(!box)return;box.textContent="جارٍ تحميل الإعلانات...";try{let q=supabaseClient.from("scout_announcements").select("id,title,body,pinned,group_id,created_at").order("pinned",{ascending:false}).order("created_at",{ascending:false});q=contentScopeQuery(q);const {data,error}=await q;if(error)throw error;box.replaceChildren();if(!data?.length){box.append(safeText("p","لا توجد إعلانات منشورة حالياً.","status"));return;}data.forEach(x=>{const card=document.createElement("article");card.className="panel";card.dataset.id=x.id;if(x.pinned)card.style.borderRight="5px solid #e87522";card.append(safeText("h3",(x.pinned?"📌 ":"📢 ")+x.title),safeText("p",x.body||""),safeText("small",new Date(x.created_at).toLocaleString("ar-DZ"),"status"));if(contentCanManage()&&(window.currentRole==="district_leader"||x.group_id===window.currentGroupId)){const d=document.createElement("button");d.className="danger";d.textContent="حذف الإعلان";d.onclick=()=>deleteContentRow("scout_announcements",x.id,loadAnnouncements);card.append(d);}box.append(card);});}catch(e){box.textContent="تعذر تحميل الإعلانات: "+e.message;}}
 async function createAnnouncement(){if(!contentCanManage())return;const title=document.getElementById("announcementTitle").value.trim(),body=document.getElementById("announcementBody").value.trim(),pinned=document.getElementById("announcementPinned").checked,msg=document.getElementById("announcementMessage");if(!title||!body){msg.textContent="أدخل عنوان الإعلان ونصه.";return;}const {error}=await supabaseClient.from("scout_announcements").insert({title,body,pinned,published:true,group_id:contentWriteScope(),created_by:currentUser.id});msg.textContent=error?"تعذر النشر: "+error.message:"تم نشر الإعلان.";if(!error){supabaseClient.functions.invoke("notify",{body:{kind:"announcement",title,group_id:contentWriteScope()}});["announcementTitle","announcementBody"].forEach(id=>document.getElementById(id).value="");document.getElementById("announcementPinned").checked=false;loadAnnouncements();}}
 async function deleteContentRow(table,id,reload){if(!confirm("هل تريد حذف هذا المحتوى؟"))return;const {error}=await supabaseClient.from(table).delete().eq("id",id);if(error)alert("تعذر الحذف: "+error.message);else reload();}
 
@@ -3083,6 +3085,212 @@ window.showVirtualCard=async function(member,groupName,unit){
 };
 const baseView=applyScoutView;
 applyScoutView=function(){baseView.apply(this,arguments);$("myCardHomeCard")?.classList.toggle("hidden",window.currentRole!=="scout");};
+})();
+</script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const sb=()=>supabaseClient;
+const DAY=864e5,LIMIT=15*DAY,KA="kachaf_last_active",KS="kachaf_last_prev";
+const getA=()=>{try{return Number(localStorage.getItem(KA)||0);}catch(e){return 0;}};
+const setA=v=>{try{if(v)localStorage.setItem(KA,String(v));else localStorage.removeItem(KA);}catch(e){}};
+const fmt=d=>{try{return new Date(d).toLocaleString("ar-DZ",{dateStyle:"medium",timeStyle:"short"});}catch(e){return "";}};
+const E=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e;};
+const ROLE={district_leader:"رئيس المقاطعة",group_leader:"قائد فوج",unit_leader:"قائد وحدة",scout:"عضو"};
+const hasSession=()=>{try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)&&localStorage.getItem(k))return true;}}catch(e){}return false;};
+
+/* ---------- البقاء مسجلاً حتى 15 يوماً من الانقطاع ---------- */
+const baseCheck=checkLogin;
+checkLogin=async function(){
+  const last=getA();
+  if(last&&Date.now()-last>LIMIT&&hasSession()){
+    try{await sb().auth.signOut({scope:"local"});}catch(e){}
+    try{Object.keys(localStorage).filter(k=>/^sb-.*-auth-token$/.test(k)||k==="kachaf_profile").forEach(k=>localStorage.removeItem(k));}catch(e){}
+    setA(0);currentUser=null;currentProfile=null;window.currentRole=null;
+    showLogin();
+    $("loginMessage").textContent="انتهت جلستك لأنك لم تدخل منذ أكثر من 15 يوماً. سجّل الدخول من جديد.";
+    $("loadingScreen")?.classList.add("hidden");
+    return;
+  }
+  if(!last&&hasSession())setA(Date.now());
+  return baseCheck.apply(this,arguments);
+};
+
+/* ---------- تسجيل آخر دخول ---------- */
+async function touch(){
+  if(!navigator.onLine||!currentUser)return null;
+  try{const {data,error}=await sb().rpc("touch_seen");return error?null:data;}catch(e){return null;}
+}
+function showPrev(prev){
+  const el=$("lastSeenLine");if(!el)return;
+  if(prev===undefined){try{prev=localStorage.getItem(KS);}catch(e){}}
+  else{try{if(prev)localStorage.setItem(KS,prev);else localStorage.removeItem(KS);}catch(e){}}
+  el.textContent=prev?`آخر دخول سابق لك: ${fmt(prev)}`:"هذا أول دخول مسجّل لك.";
+}
+const baseOpen=openApplication;
+openApplication=async function(){
+  await baseOpen.apply(this,arguments);
+  setA(Date.now());
+  showPrev(undefined);
+  const r=await touch();
+  if(r)showPrev(r.prev||null);
+};
+const baseLogout=logoutUser;
+logoutUser=async function(){await baseLogout.apply(this,arguments);if(!currentUser)setA(0);};
+setInterval(()=>{if(!document.hidden&&currentUser){setA(Date.now());touch();}},5*60*1000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&currentUser)setA(Date.now());});
+
+/* ---------- إحصاءات رئيس المقاطعة ---------- */
+let rows=[];
+const age=r=>r.seen?Math.floor((Date.now()-new Date(r.seen).getTime())/DAY):null;
+const bucket=r=>{const a=age(r);return a===null?"never":a<=7?"w":a<=15?"m":"old";};
+const rel=r=>{const a=age(r);if(a===null)return "لم يدخل بعد";if(a<=0)return "اليوم";if(a===1)return "أمس";if(a<=30)return `منذ ${a} يوماً`;return fmt(r.seen);};
+async function loadStats(){
+  const box=$("loginStatsList");box.textContent="جارٍ التحميل...";
+  const [p,a,g]=await Promise.all([
+    sb().from("scout_profiles").select("user_id,full_name,role,group_id").eq("active",true),
+    sb().from("user_activity").select("user_id,last_seen_at"),
+    sb().from("scout_groups").select("id,name")
+  ]);
+  if(p.error){box.replaceChildren(E("p","تعذر التحميل: "+p.error.message,"status"));return;}
+  const seen=Object.fromEntries((a.data||[]).map(x=>[x.user_id,x.last_seen_at]));
+  const groups=Object.fromEntries((g.data||[]).map(x=>[x.id,x.name]));
+  rows=(p.data||[]).map(x=>({id:x.user_id,name:x.full_name,role:x.role,group:groups[x.group_id]||"",seen:seen[x.user_id]||null}));
+  render();
+}
+function render(){
+  const kind=$("statsKind").value,st=$("statsStatus").value,term=($("statsSearch").value||"").trim().toLowerCase();
+  const base=rows.filter(r=>kind==="all"||(kind==="leaders"?r.role!=="scout":r.role==="scout"));
+  const cnt={w:0,m:0,old:0,never:0};base.forEach(r=>cnt[bucket(r)]++);
+  const sum=$("loginStatsSummary");sum.replaceChildren();
+  [["w","خلال 7 أيام","pill"],["m","8 إلى 15 يوماً","pill warn"],["old","أكثر من 15 يوماً","pill bad"],["never","لم يدخلوا بعد","pill bad"]].forEach(([k,t,c])=>{
+    const d=E("div",null,"stat");d.append(E("strong",String(cnt[k])),E("span",t));d.onclick=()=>{$("statsStatus").value=$("statsStatus").value===k?"":k;render();};sum.append(d);
+  });
+  const list=base.filter(r=>(!st||bucket(r)===st)&&(!term||(r.name||"").toLowerCase().includes(term)))
+    .sort((x,y)=>(y.seen?new Date(y.seen).getTime():0)-(x.seen?new Date(x.seen).getTime():0));
+  const box=$("loginStatsList");box.replaceChildren();
+  if(!list.length){box.append(E("p","لا توجد نتائج.","status"));return;}
+  list.slice(0,300).forEach(r=>{
+    const row=E("div",null,"line");const t=E("div");
+    t.append(E("strong",r.name||"—"),E("div",`${ROLE[r.role]||r.role}${r.group?" — "+r.group:""}`,"status"));
+    const b=bucket(r);row.append(t,E("span",rel(r),"pill"+(b==="w"?"":b==="m"?" warn":" bad")));box.append(row);
+  });
+  if(list.length>300)box.append(E("p",`يُعرض أول 300 من ${list.length}. استعمل البحث.`,"status"));
+}
+window.renderLoginStats=render;
+const prev=showSection;
+showSection=function(id){prev.apply(this,arguments);if(id==="loginStatsSection"&&window.currentRole==="district_leader")loadStats();};
+const baseView=applyScoutView;
+applyScoutView=function(){baseView.apply(this,arguments);$("loginStatsCard")?.classList.toggle("hidden",window.currentRole!=="district_leader");};
+})();
+</script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const sb=()=>supabaseClient;
+const E=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e;};
+const ROLE={district_leader:"رئيس المقاطعة",group_leader:"قائد فوج",unit_leader:"قائد وحدة",scout:"عضو"};
+const fmt=d=>{try{return new Date(d).toLocaleString("ar-DZ",{dateStyle:"short",timeStyle:"short"});}catch(e){return "";}};
+const isMgr=()=>["district_leader","group_leader"].includes(window.currentRole);
+const KINDS=[{box:"announcementsList",kind:"announcement"},{box:"lessonsList",kind:"lesson"}];
+
+/* ---------- تسجيل الاطلاع: عند ظهور البطاقة على الشاشة ---------- */
+const sent=new Set(),queue={announcement:new Set(),lesson:new Set()};
+let timer=null;
+async function flush(){
+  timer=null;
+  if(!navigator.onLine)return;
+  for(const kind of Object.keys(queue)){
+    const ids=[...queue[kind]];queue[kind].clear();
+    if(!ids.length)continue;
+    try{
+      const {error}=await sb().rpc("mark_viewed",{p_kind:kind,p_ids:ids});
+      if(error)ids.forEach(i=>sent.delete(kind+":"+i));
+    }catch(e){ids.forEach(i=>sent.delete(kind+":"+i));}
+  }
+}
+const timers=new WeakMap();
+const io="IntersectionObserver" in window?new IntersectionObserver(entries=>{
+  entries.forEach(en=>{
+    const el=en.target;
+    if(en.isIntersecting){
+      if(timers.has(el))return;
+      timers.set(el,setTimeout(()=>{
+        timers.delete(el);
+        const kind=el.dataset.kind,id=el.dataset.id,key=kind+":"+id;
+        if(!id||sent.has(key))return;
+        sent.add(key);queue[kind].add(id);io.unobserve(el);
+        if(!timer)timer=setTimeout(flush,1200);
+      },1000));
+    }else if(timers.has(el)){clearTimeout(timers.get(el));timers.delete(el);}
+  });
+},{threshold:0.5}):null;
+
+/* ---------- قائمة من اطلع (لرئيس المقاطعة وقائد الفوج) ---------- */
+let groupNames=null;
+async function groups(){
+  if(groupNames)return groupNames;
+  groupNames={};
+  try{const {data}=await sb().from("scout_groups").select("id,name");(data||[]).forEach(g=>{groupNames[g.id]=g.name;});}catch(e){}
+  return groupNames;
+}
+async function togglePanel(card,kind,id,btn){
+  const old=card.querySelector(".readers");
+  if(old){old.remove();return;}
+  const panel=E("div",null,"readers");panel.append(E("p","جارٍ التحميل...","status"));
+  card.append(panel);
+  const [{data,error},g]=await Promise.all([sb().rpc("content_audience",{p_kind:kind,p_id:id}),groups()]);
+  if(error){panel.replaceChildren(E("p","تعذر التحميل: "+error.message,"status"));return;}
+  const rows=data||[];
+  const read=rows.filter(r=>r.seen_at),unread=rows.filter(r=>!r.seen_at);
+  let tab="read";
+  const draw=()=>{
+    panel.replaceChildren();
+    panel.append(E("strong",`اطلع ${read.length} من ${rows.length}`));
+    const tabs=E("div",null,"filters");
+    [["read",`اطلعوا (${read.length})`],["unread",`لم يطلعوا (${unread.length})`]].forEach(([k,t])=>{
+      const b=E("button",t,k===tab?"":"secondary");b.onclick=()=>{tab=k;draw();};tabs.append(b);
+    });
+    panel.append(tabs);
+    const list=tab==="read"?read:unread;
+    if(!list.length){panel.append(E("p",tab==="read"?"لم يطلع أحد بعد.":"اطلع الجميع.","status"));return;}
+    list.forEach(r=>{
+      const row=E("div",null,"line"),t=E("div");
+      t.append(E("strong",r.full_name||"—"),E("div",(ROLE[r.role]||r.role)+(r.group_id&&g[r.group_id]?" — "+g[r.group_id]:""),"status"));
+      row.append(t);
+      if(r.seen_at)row.append(E("span",fmt(r.seen_at),"status"));
+      panel.append(row);
+    });
+  };
+  draw();
+}
+async function decorate(box,kind,cards){
+  if(!isMgr()||!cards.length)return;
+  let counts={};
+  try{
+    const {data}=await sb().rpc("content_read_counts",{p_kind:kind,p_ids:cards.map(c=>c.dataset.id)});
+    (data||[]).forEach(r=>{counts[r.item_id]=r.readers;});
+  }catch(e){}
+  cards.forEach(card=>{
+    if(card.querySelector(".readers-btn"))return;
+    const id=card.dataset.id;
+    const b=E("button","👁 من اطلع ("+(counts[id]||0)+")","secondary readers-btn");
+    b.onclick=()=>togglePanel(card,kind,id,b);
+    card.append(b);
+  });
+}
+function scan(box,kind){
+  const cards=[...box.querySelectorAll("article[data-id]")].filter(c=>!c.dataset.tracked);
+  if(!cards.length)return;
+  cards.forEach(c=>{c.dataset.tracked="1";c.dataset.kind=kind;if(io)io.observe(c);});
+  decorate(box,kind,cards);
+}
+KINDS.forEach(({box,kind})=>{
+  const el=$(box);if(!el)return;
+  new MutationObserver(()=>scan(el,kind)).observe(el,{childList:true});
+  scan(el,kind);
+});
+window.addEventListener("online",()=>{if(!timer&&Object.values(queue).some(s=>s.size))timer=setTimeout(flush,500);});
 })();
 </script>
 </body></html>
