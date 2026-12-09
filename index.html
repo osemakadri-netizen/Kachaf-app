@@ -8,19 +8,91 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://unpkg.com/html5-qrcode@2.3.8"></script><script>window.Html5Qrcode||document.write('<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"><\/script>')</script>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:#f3f5f7;color:#243040}header{background:#e87522;color:white;padding:22px 15px;text-align:center}header h1{margin:0 0 8px}header p{margin:0}.container{max-width:1100px;margin:auto;padding:18px}.panel,.card{background:white;border-radius:13px;padding:18px;margin-bottom:15px;box-shadow:0 2px 9px #00000010}.login{max-width:400px;margin:60px auto;text-align:center}input,textarea,select,button{font-family:inherit;font-size:15px}input,textarea,select{width:100%;padding:12px;margin:7px 0;border:1px solid #ddd;border-radius:8px}button{border:0;padding:11px 17px;border-radius:8px;cursor:pointer;background:#e87522;color:white;margin:4px}button:disabled{opacity:.6;cursor:not-allowed}button.secondary{background:#34495e}button.danger{background:#c0392b}.hidden{display:none!important}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.card{text-align:center;cursor:pointer;border-bottom:4px solid #e87522}.card .symbol{font-size:32px}.card h3{margin:8px 0}.section{display:none}.section.active{display:block}.section h2{color:#df6c1c}.group-item{background:#f5f5f5;padding:12px;border-radius:8px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}footer{text-align:center;padding:25px;color:#777}.topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}.status{font-size:13px;color:#777}hr{border:0;border-top:1px solid #eee;margin:20px 0}#loadingScreen{position:fixed;inset:0;z-index:99999;background:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center}#loadingScreen.hidden{display:none}#loadingScreen .symbol{font-size:45px;margin-bottom:10px}.member-card{background:#fff;border:1px solid #eee;border-radius:12px;padding:14px;text-align:center;box-shadow:0 2px 8px #0000000d}.member-card .qr-box{display:flex;justify-content:center;margin:10px auto;min-height:130px}.member-card .qr-box img,.member-card .qr-box canvas{max-width:130px}.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.form-grid>div{min-width:0}.form-note{background:#fff8f1;border-right:4px solid #e87522;padding:12px;border-radius:8px;margin:10px 0}@media print{body *{visibility:hidden!important}.print-card,.print-card *{visibility:visible!important}.print-card{position:absolute;inset:0;margin:0 auto;width:90%;box-shadow:none;border:1px solid #aaa}}
+:root{--g9:#0b3a29;--g8:#0f4f37;--g6:#177a50;--g1:#e4f0ea;--g0:#f1f5f3;--gold:#e2a72e;--gold-soft:#fbf0d4;--red:#b4132b;--red-soft:#fde8eb;--ink:#15241c;--muted:#58695f;--line:#dbe5df;--display:"El Messiri","IBM Plex Sans Arabic",Tahoma,Arial,sans-serif;--sans:"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif;--nav:64px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:var(--sans);background:var(--g0);color:var(--ink);line-height:1.65;font-size:15px}
+body:has(#loginBox:not(.hidden)){background:var(--g9)}
+header{position:relative;overflow:hidden;background:var(--g9);color:#fff;padding:26px 20px 60px;text-align:right}
+header::before,header::after{content:"";position:absolute;border-radius:50%;width:78px;height:78px}
+header::before{left:22px;top:22px;background:var(--gold);opacity:.9}
+header::after{left:38px;top:10px;background:var(--g9)}
+header>*{position:relative;z-index:2}
+header h1{margin:0 0 4px;font-family:var(--display);font-size:30px;line-height:1.25;font-weight:700}
+header p{margin:0;font-size:14px;opacity:.82}
+.container{max-width:960px;margin:0 auto;padding:0 16px 24px}
+#appContent{padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom))}
+.panel,.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(11,58,41,.05),0 8px 20px -10px rgba(11,58,41,.14)}
+.section.panel{background:transparent;border:0;box-shadow:none;padding:4px 0}
+.section.panel .panel .panel{background:var(--g0);box-shadow:none;border-radius:14px}
+.topbar{margin-top:-32px;position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px}
+.topbar strong{font-family:var(--display);font-size:16px;color:var(--g8)}
+.topbar .status{font-size:12.5px}
+.topbar button{margin:0;min-height:38px;padding:8px 14px;font-size:13px}
+.login{width:min(400px,calc(100% - 32px));margin:9vh auto 0;text-align:center;padding:30px 24px;border:0;border-radius:24px;box-shadow:0 24px 60px -20px rgba(0,0,0,.55)}
+.login img.brand{width:76px;height:76px;border-radius:20px;display:block;margin:0 auto 12px}
+.login h2{font-family:var(--display);font-size:26px;color:var(--g9);margin:0 0 4px}
+.login p{color:var(--muted);margin:0 0 14px}
+.login button{width:100%;margin:6px 0}
+input,textarea,select,button{font-family:inherit;font-size:15px}
+input,textarea,select{width:100%;padding:12px 14px;margin:6px 0;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);min-height:48px}
+textarea{min-height:96px}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--g6);box-shadow:0 0 0 4px rgba(23,122,80,.16)}
+input[type=checkbox]{width:auto;min-height:0}
+label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-top:8px}
+button{border:0;padding:12px 18px;border-radius:12px;cursor:pointer;background:var(--g6);color:#fff;margin:4px;font-weight:600;min-height:46px;transition:transform .1s}
+button:active{transform:scale(.97)}
+button:disabled{opacity:.55;cursor:not-allowed}
+button.secondary{background:var(--g1);color:var(--g8)}
+button.danger{background:var(--red-soft);color:var(--red)}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hidden{display:none!important}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media(min-width:720px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.grid .card{margin:0;text-align:right;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:16px;min-height:132px}
+.card{text-align:right}
+.card .symbol{width:46px;height:46px;border-radius:14px;background:var(--g1);color:var(--g6);display:grid;place-items:center;font-size:22px;margin-bottom:4px}
+.card .symbol svg{width:24px;height:24px}
+.card h3{margin:0;font-family:var(--display);font-size:17px;color:var(--g9)}
+.card p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.5}
+.grid .card[onclick*="attendanceSection"]{order:-1;grid-column:1/-1;min-height:0;display:grid;grid-template-columns:auto 1fr;grid-template-areas:"i t" "i p";column-gap:14px;align-items:center;background:var(--g8);border-color:var(--g8)}
+.grid .card[onclick*="attendanceSection"] .symbol{grid-area:i;background:rgba(255,255,255,.14);color:var(--gold);margin:0;width:54px;height:54px}
+.grid .card[onclick*="attendanceSection"] h3{grid-area:t;color:#fff;font-size:19px}
+.grid .card[onclick*="attendanceSection"] p{grid-area:p;color:rgba(255,255,255,.78)}
+.section{display:none}.section.active{display:block}
+.section h2{font-family:var(--display);font-size:22px;color:var(--g9);margin:6px 0 14px}
+.section h3{font-family:var(--display);font-size:17px;color:var(--g8)}
+.section>button.secondary:first-child{background:transparent;color:var(--g6);padding:6px 4px;margin:0 0 4px;min-height:36px;font-size:14px}
+.section>button.secondary:first-child::before{content:"";display:inline-block;width:18px;height:18px;vertical-align:-4px;margin-inline-end:4px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 5 7 7-7 7'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 5 7 7-7 7'/%3E%3C/svg%3E") center/contain no-repeat}
+#homeSection>.panel:first-child{background:transparent;border:0;box-shadow:none;padding:12px 4px 6px;margin-bottom:6px}
+#homeSection>.panel:first-child h2{font-family:var(--display);font-size:20px;color:var(--g9);margin:0 0 2px}
+#homeSection>.panel:first-child p{margin:0;color:var(--muted);font-size:14px}
+.group-item{background:var(--g0);border:1px solid var(--line);padding:12px 14px;border-radius:14px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.status{font-size:13px;color:var(--muted)}
+hr{border:0;border-top:1px solid var(--line);margin:20px 0}
+footer{text-align:center;padding:20px 16px 28px;color:var(--muted);font-size:12.5px}
+.form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.form-grid>div{min-width:0}
+.form-note{background:var(--gold-soft);border-right:4px solid var(--gold);padding:12px;border-radius:10px;margin:10px 0}
+.member-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center;box-shadow:0 1px 2px rgba(11,58,41,.05),0 8px 20px -10px rgba(11,58,41,.14)}
+.member-card .qr-box{display:flex;justify-content:center;margin:10px auto;min-height:130px}
+.member-card .qr-box img,.member-card .qr-box canvas{max-width:130px}
+#loadingScreen{position:fixed;inset:0;z-index:99999;background:var(--g9);color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px}
+#loadingScreen.hidden{display:none}
+#loadingScreen img{width:84px;height:84px;border-radius:22px}
+#loadingScreen h2{font-family:var(--display);font-size:28px;margin:10px 0 0}
+#loadingScreen p{opacity:.75;margin:0}
+#bottomNav{position:fixed;bottom:0;inset-inline:0;z-index:50;height:calc(var(--nav) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:#fff;border-top:1px solid var(--line);display:flex}
+#bottomNav button{flex:1;margin:0;border-radius:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11.5px;font-weight:500;min-height:0;padding:6px 2px}
+#bottomNav svg{width:24px;height:24px;padding:3px 14px;box-sizing:content-box;border-radius:14px}
+#bottomNav button.on{color:var(--g8);font-weight:700}
+#bottomNav button.on svg{background:var(--g1)}
+@media(min-width:720px){#bottomNav{max-width:560px;margin:0 auto;border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{#bottomNav{display:none!important}}
 
 /* ===== بطاقة العضوية الكشفية ===== */
 
-.member-card {
-  background: white;
-  border: 1px solid #ddd;
-  border-radius: 10px;
-  padding: 15px;
-  text-align: center;
-}
-
-.id-card {
+ .id-card {
   width: 85.6mm;
   height: 54mm;
   background: #fff;
@@ -30,12 +102,12 @@
   position: relative;
   direction: rtl;
   color: #263442;
-  font-family: Tahoma, Arial, sans-serif;
+  font-family: var(--sans);
 }
 
 .id-header {
   height: 11mm;
-  background: #e87522;
+  background: var(--g8);
   color: white;
   display: flex;
   align-items: center;
@@ -84,7 +156,7 @@
 }
 
 .id-field strong {
-  color: #e87522;
+  color: var(--g6);
 }
 
 .id-qr {
@@ -167,51 +239,51 @@
 }
 
 </style>
-<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#14532d"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"></head>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3a29"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'"></head>
 <body>
-<div id="loadingScreen"><div class="symbol">⚜️</div><h2>كشّاف</h2><p>جارٍ التحقق من الجلسة...</p></div>
-<div id="loginBox" class="panel login"><div style="font-size:45px">⚜️</div><h2>تطبيق كشّاف</h2><p>فضاء إدارة المقاطعة الكشفية</p><input id="loginEmail" type="text" placeholder="البريد الإلكتروني أو اسم المستخدم" autocomplete="username"><input id="loginPassword" type="password" placeholder="كلمة المرور" autocomplete="current-password"><button id="loginButton" onclick="loginUser()">تسجيل الدخول</button><button class="secondary" onclick="forgotPassword()">نسيت كلمة المرور؟</button><button class="secondary" onclick="startScoutLogin()">⚜️ دخول الكشاف (مسح بطاقتي)</button><div id="scoutScanner" style="width:100%"></div><p id="loginMessage" class="status" aria-live="polite"></p></div>
+<div id="loadingScreen"><img src="icon-192.png" alt=""><h2>كشّاف</h2><p>جارٍ التحقق من الجلسة...</p></div>
+<div id="loginBox" class="panel login"><img class="brand" src="icon-192.png" alt=""><h2>تطبيق كشّاف</h2><p>فضاء إدارة المقاطعة الكشفية</p><input id="loginEmail" type="text" placeholder="البريد الإلكتروني أو اسم المستخدم" autocomplete="username"><input id="loginPassword" type="password" placeholder="كلمة المرور" autocomplete="current-password"><button id="loginButton" onclick="loginUser()">تسجيل الدخول</button><button class="secondary" onclick="forgotPassword()">نسيت كلمة المرور؟</button><button class="secondary" onclick="startScoutLogin()">دخول الكشاف بمسح بطاقتي</button><div id="scoutScanner" style="width:100%"></div><p id="loginMessage" class="status" aria-live="polite"></p></div>
 <div id="appContent" class="hidden"><header><h1 id="appTitle">⚜️ كشّاف</h1><p id="welcomeText">مرحباً بك في فضاء المقاطعة الكشفية</p></header><div class="container">
 <div class="panel topbar"><div><strong id="organizationName">الكشافة الإسلامية الجزائرية</strong><div class="status" id="districtName">مقاطعة سيدي عيسى</div></div><button class="danger" onclick="logoutUser()">تسجيل الخروج</button></div>
-<div id="homeSection" class="section active"><div class="panel"><h2>مرحباً بك في تطبيق كشّاف</h2><p id="descriptionText">المنصة الرقمية لتسيير وتنظيم النشاط الكشفي.</p><p id="functionTestMessage" class="status"></p><button id="pushButton" class="secondary hidden" onclick="enablePush()">🔔 تفعيل التنبيهات</button><button id="pushTestButton" class="secondary hidden" onclick="testPush()">اختبار التنبيه</button></div><div class="grid">
-<div class="card" onclick="showSection('groupsSection')"><div class="symbol">🏕️</div><h3>الأفواج الكشفية</h3><p>إدارة أفواج المقاطعة</p></div><div class="card" onclick="showSection('membersSection')"><div class="symbol">👥</div><h3>الأعضاء</h3><p>فضاء الأعضاء والمنخرطين</p></div><div class="card" onclick="showSection('lessonsSection')"><div class="symbol">📚</div><h3>الدروس والتكوين</h3><p>المواد والبرامج التكوينية</p></div><div class="card" onclick="showSection('activitiesSection')"><div class="symbol">⚜️</div><h3>الأنشطة</h3><p>الأنشطة والمناسبات الكشفية</p></div><div class="card" onclick="showSection('newsSection')"><div class="symbol">📢</div><h3>الإعلانات</h3><p>إعلانات وأخبار المقاطعة</p></div><div class="card" onclick="showSection('attendanceSection')"><div class="symbol">📋</div><h3>الحضور</h3><p>متابعة الحضور والغياب</p></div><div id="leaderAccountsCard" class="card hidden" onclick="openLeaderAccounts()"><div class="symbol">🔐</div><h3>إدارة حسابات القادة</h3><p>إنشاء حسابات قادة الأفواج والوحدات</p></div><div class="card" onclick="showSection('settingsSection')"><div class="symbol">⚙️</div><h3>إعدادات التطبيق</h3><p>تخصيص معلومات التطبيق</p></div></div></div>
-<div id="groupsSection" class="section panel"><button class="secondary" onclick="goHome()">⬅ الرئيسية</button><h2>🏕️ إدارة الأفواج الكشفية</h2><div id="groupForm"><h3>إضافة فوج جديد</h3><input id="groupName" placeholder="اسم الفوج"><input id="groupMunicipality" placeholder="البلدية"><input id="groupLeader" placeholder="اسم قائد الفوج"><button onclick="addGroup()">حفظ الفوج</button></div><p id="groupsMessage" class="status"></p><div id="groupsList"></div><hr><h3>⚜️ الوحدات الكشفية</h3><div id="unitsArea"><p>اختر فوجاً لعرض وحداته.</p></div></div>
-<div id="membersSection" class="section panel"><button class="secondary" onclick="goHome()">⬅ الرئيسية</button><h2>👥 الأعضاء والرموز الشخصية</h2><div id="memberCreatePanel" class="panel"><h3>➕ إضافة عضو جديد</h3><p class="status">يتم تحديد المرحلة والوحدة تلقائياً اعتماداً على تاريخ الميلاد والجنس. يجب أن تكون الوحدة المطابقة منشأة مسبقاً داخل الفوج.</p><div class="form-grid"><div><label for="newMemberName">الاسم الكامل</label><input id="newMemberName" placeholder="الاسم واللقب" autocomplete="name"></div><div><label for="newMemberBirth">تاريخ الميلاد</label><input id="newMemberBirth" type="date" max=""></div><div><label for="newMemberGender">الجنس</label><select id="newMemberGender"><option value="">اختر الجنس</option><option value="male">ذكر</option><option value="female">أنثى</option></select></div><div><label for="newMemberGroup">الفوج</label><select id="newMemberGroup"><option value="">جارٍ تحميل الأفواج...</option></select></div></div><div id="memberStagePreview" class="form-note status">أدخل تاريخ الميلاد والجنس لعرض المرحلة الكشفية المتوقعة.</div><button id="createMemberButton" onclick="createScoutMember()">حفظ العضو وإسناده إلى الوحدة</button><p id="createMemberMessage" class="status" aria-live="polite"></p></div><hr><p class="status">لكل عضو رمز QR ثابت خاص به. يمكن طباعة بطاقته واستعمالها لتسجيل الحضور.</p><input id="memberSearch" placeholder="ابحث باسم العضو..." oninput="filterMemberCards()"><button onclick="loadMemberCards()">تحديث قائمة الأعضاء</button><button class="secondary" onclick="showStoppedMembers()">الأعضاء الموقوفون</button><button class="secondary" onclick="promoteStages()">ترقية المراحل</button><button class="secondary" onclick="exportMembers()">تصدير Excel</button><div id="stoppedMembers"></div><p id="membersMessage" class="status"></p><input type="search" placeholder="🔍 ابحث باسم العضو" oninput="filterMembers(this.value)"><div id="membersList" class="grid"></div></div>
+<div id="homeSection" class="section active"><div class="panel"><h2>مرحباً بك في تطبيق كشّاف</h2><p id="descriptionText">المنصة الرقمية لتسيير وتنظيم النشاط الكشفي.</p><p id="functionTestMessage" class="status"></p><button id="pushButton" class="secondary hidden" onclick="enablePush()">تفعيل التنبيهات</button><button id="pushTestButton" class="secondary hidden" onclick="testPush()">اختبار التنبيه</button></div><div class="grid">
+<div class="card" onclick="showSection('groupsSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20 12 4l9 16"/><path d="M9.5 20 12 15l2.5 5"/><path d="M2 20h20"/></svg></div><h3>الأفواج الكشفية</h3><p>إدارة أفواج المقاطعة</p></div><div class="card" onclick="showSection('membersSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2c2.4.2 4.3 2.2 4.3 4.8"/></svg></div><h3>الأعضاء</h3><p>فضاء الأعضاء والمنخرطين</p></div><div class="card" onclick="showSection('lessonsSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.3 5.3 8 4.8 4 5v13c4-.2 6.3.3 8 1.5 1.7-1.2 4-1.7 8-1.5V5c-4-.2-6.3.3-8 1.5Z"/><path d="M12 6.5v13"/></svg></div><h3>الدروس والتكوين</h3><p>المواد والبرامج التكوينية</p></div><div class="card" onclick="showSection('activitiesSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg></div><h3>الأنشطة</h3><p>الأنشطة والمناسبات الكشفية</p></div><div class="card" onclick="showSection('newsSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l7 4V6L7 10H4Z"/><path d="M17.5 9a4 4 0 0 1 0 6"/></svg></div><h3>الإعلانات</h3><p>إعلانات وأخبار المقاطعة</p></div><div class="card" onclick="showSection('attendanceSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5h6V7H9z"/><path d="m9 14 2.2 2.2L15.5 12"/></svg></div><h3>الحضور</h3><p>متابعة الحضور والغياب</p></div><div id="leaderAccountsCard" class="card hidden" onclick="openLeaderAccounts()"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><circle cx="12" cy="15.2" r="1.2"/></svg></div><h3>إدارة حسابات القادة</h3><p>إنشاء حسابات قادة الأفواج والوحدات</p></div><div class="card" onclick="showSection('settingsSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9"/><path d="M17 7h3"/><circle cx="15" cy="7" r="2"/><path d="M4 17h3"/><path d="M11 17h9"/><circle cx="9" cy="17" r="2"/></svg></div><h3>إعدادات التطبيق</h3><p>تخصيص معلومات التطبيق</p></div></div></div>
+<div id="groupsSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2>إدارة الأفواج الكشفية</h2><div id="groupForm"><h3>إضافة فوج جديد</h3><input id="groupName" placeholder="اسم الفوج"><input id="groupMunicipality" placeholder="البلدية"><input id="groupLeader" placeholder="اسم قائد الفوج"><button onclick="addGroup()">حفظ الفوج</button></div><p id="groupsMessage" class="status"></p><div id="groupsList"></div><hr><h3>الوحدات الكشفية</h3><div id="unitsArea"><p>اختر فوجاً لعرض وحداته.</p></div></div>
+<div id="membersSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2>الأعضاء والرموز الشخصية</h2><div id="memberCreatePanel" class="panel"><h3>إضافة عضو جديد</h3><p class="status">يتم تحديد المرحلة والوحدة تلقائياً اعتماداً على تاريخ الميلاد والجنس. يجب أن تكون الوحدة المطابقة منشأة مسبقاً داخل الفوج.</p><div class="form-grid"><div><label for="newMemberName">الاسم الكامل</label><input id="newMemberName" placeholder="الاسم واللقب" autocomplete="name"></div><div><label for="newMemberBirth">تاريخ الميلاد</label><input id="newMemberBirth" type="date" max=""></div><div><label for="newMemberGender">الجنس</label><select id="newMemberGender"><option value="">اختر الجنس</option><option value="male">ذكر</option><option value="female">أنثى</option></select></div><div><label for="newMemberGroup">الفوج</label><select id="newMemberGroup"><option value="">جارٍ تحميل الأفواج...</option></select></div></div><div id="memberStagePreview" class="form-note status">أدخل تاريخ الميلاد والجنس لعرض المرحلة الكشفية المتوقعة.</div><button id="createMemberButton" onclick="createScoutMember()">حفظ العضو وإسناده إلى الوحدة</button><p id="createMemberMessage" class="status" aria-live="polite"></p></div><hr><p class="status">لكل عضو رمز QR ثابت خاص به. يمكن طباعة بطاقته واستعمالها لتسجيل الحضور.</p><input id="memberSearch" placeholder="ابحث باسم العضو..." oninput="filterMemberCards()"><button onclick="loadMemberCards()">تحديث قائمة الأعضاء</button><button class="secondary" onclick="showStoppedMembers()">الأعضاء الموقوفون</button><button class="secondary" onclick="promoteStages()">ترقية المراحل</button><button class="secondary" onclick="exportMembers()">تصدير Excel</button><div id="stoppedMembers"></div><p id="membersMessage" class="status"></p><input type="search" placeholder="🔍 ابحث باسم العضو" oninput="filterMembers(this.value)"><div id="membersList" class="grid"></div></div>
 
 <div id="lessonsSection" class="section panel">
-<button class="secondary" onclick="goHome()">⬅ الرئيسية</button><h2>📚 الدروس والتكوين</h2>
+<button class="secondary" onclick="goHome()">الرئيسية</button><h2>الدروس والتكوين</h2>
 <p class="status">اختر قسماً فرعياً لمشاهدة الدروس. يمكن للقادة إضافة المحتوى وفق صلاحياتهم.</p>
-<div id="lessonAdmin" class="panel hidden"><h3>➕ إضافة قسم فرعي</h3>
+<div id="lessonAdmin" class="panel hidden"><h3>إضافة قسم فرعي</h3>
 <input id="lessonCategoryName" placeholder="اسم القسم الفرعي (مثلاً: الأشبال)">
 <button onclick="createLessonCategory()">إضافة القسم</button><p id="lessonCategoryMessage" class="status"></p>
-<hr><h3>➕ إضافة درس</h3><label>القسم الفرعي</label><select id="lessonCategorySelect"><option value="">اختر القسم</option></select>
+<hr><h3>إضافة درس</h3><label>القسم الفرعي</label><select id="lessonCategorySelect"><option value="">اختر القسم</option></select>
 <input id="lessonTitle" placeholder="عنوان الدرس"><textarea id="lessonContent" rows="5" placeholder="محتوى الدرس..."></textarea>
 <input id="lessonAttachment" type="url" placeholder="رابط ملف أو فيديو (اختياري)">
 <button onclick="createLesson()">نشر الدرس</button><p id="lessonMessage" class="status"></p></div>
 <div class="form-grid"><div><label>تصفية حسب القسم</label><select id="lessonFilter" onchange="loadLessons()"><option value="">كل الأقسام</option></select></div><div><label>بحث في الدروس</label><input id="lessonSearch" placeholder="عنوان الدرس..." oninput="renderLessons()"></div></div>
 <div id="lessonCategories" class="grid"></div><div id="lessonsList"></div>
 </div>
-<div id="activitiesSection" class="section panel"><button class="secondary" onclick="goHome()">⬅ الرئيسية</button><h2>⚜️ الأنشطة الكشفية</h2>
-<div id="activityAdmin" class="panel hidden"><h3>➕ إضافة نشاط</h3><input id="activityTitle" placeholder="اسم النشاط"><textarea id="activityDescription" rows="3" placeholder="وصف النشاط"></textarea><div class="form-grid"><div><label>تاريخ النشاط</label><input id="activityDate" type="date"></div><div><label>المكان</label><input id="activityLocation" placeholder="مكان النشاط"></div></div><div id="responsiblesBox" class="hidden"><label>المسؤولون عن النشاط (اختر قائداً أو أكثر)</label><div id="responsiblesList"></div></div><button onclick="createActivity()">نشر النشاط</button><p id="activityMessage" class="status"></p></div>
+<div id="activitiesSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2>الأنشطة الكشفية</h2>
+<div id="activityAdmin" class="panel hidden"><h3>إضافة نشاط</h3><input id="activityTitle" placeholder="اسم النشاط"><textarea id="activityDescription" rows="3" placeholder="وصف النشاط"></textarea><div class="form-grid"><div><label>تاريخ النشاط</label><input id="activityDate" type="date"></div><div><label>المكان</label><input id="activityLocation" placeholder="مكان النشاط"></div></div><div id="responsiblesBox" class="hidden"><label>المسؤولون عن النشاط (اختر قائداً أو أكثر)</label><div id="responsiblesList"></div></div><button onclick="createActivity()">نشر النشاط</button><p id="activityMessage" class="status"></p></div>
 <div class="form-grid"><div><label>عرض</label><select id="activityFilter" onchange="loadActivities()"><option value="all">كل الأنشطة</option><option value="upcoming">القادمة</option><option value="past">السابقة</option></select></div></div><div id="activitiesList"></div>
 </div>
-<div id="newsSection" class="section panel"><button class="secondary" onclick="goHome()">⬅ الرئيسية</button><h2>📢 إعلانات وأخبار المقاطعة</h2>
-<div id="announcementAdmin" class="panel hidden"><h3>➕ إضافة إعلان</h3><input id="announcementTitle" placeholder="عنوان الإعلان"><textarea id="announcementBody" rows="4" placeholder="نص الإعلان"></textarea><label><input id="announcementPinned" type="checkbox" style="width:auto"> تثبيت الإعلان</label><button onclick="createAnnouncement()">نشر الإعلان</button><p id="announcementMessage" class="status"></p></div><div id="announcementsList"></div>
+<div id="newsSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2>إعلانات وأخبار المقاطعة</h2>
+<div id="announcementAdmin" class="panel hidden"><h3>إضافة إعلان</h3><input id="announcementTitle" placeholder="عنوان الإعلان"><textarea id="announcementBody" rows="4" placeholder="نص الإعلان"></textarea><label><input id="announcementPinned" type="checkbox" style="width:auto"> تثبيت الإعلان</label><button onclick="createAnnouncement()">نشر الإعلان</button><p id="announcementMessage" class="status"></p></div><div id="announcementsList"></div>
 </div>
 
 <div id="attendanceSection" class="section panel">
 
-  <button class="secondary" onclick="goHome()">⬅ الرئيسية</button>
+  <button class="secondary" onclick="goHome()">الرئيسية</button>
 
-  <h2>📋 تسجيل الحضور بالـ QR</h2>
+  <h2>تسجيل الحضور بالـ QR</h2>
 
   <p>إدارة الحصص وتسجيل حضور الأعضاء بواسطة الرمز الشخصي.</p>
 
   <div class="panel" id="attendanceSessionsPanel">
 
-    <h3>📚 إدارة حصص الحضور</h3>
+    <h3>إدارة حصص الحضور</h3>
 
-    <h4>➕ إضافة حصة جديدة</h4>
+    <h4>إضافة حصة جديدة</h4>
 
     <input id="sessionTitle" placeholder="عنوان الحصة">
 
@@ -241,7 +313,7 @@
 
     <hr>
 
-    <h4>📋 اختيار الحصة</h4>
+    <h4>اختيار الحصة</h4>
 
     <select id="attendanceSessionSelect"
       onchange="selectAttendanceSession()">
@@ -260,7 +332,7 @@
 
   <hr>
 
-  <h3>📷 تسجيل الحضور</h3>
+  <h3>تسجيل الحضور</h3>
 
   <button id="startScannerButton"
     onclick="startAttendanceScanner()">
@@ -294,7 +366,7 @@
 <div class="panel" id="attendanceHistoryPanel">
 
   <div class="topbar">
-    <h3>📚 سجل الحضور لجميع الحصص</h3>
+    <h3>سجل الحضور لجميع الحصص</h3>
 
     <button class="secondary"
       onclick="loadAttendanceSessions()">
@@ -311,7 +383,7 @@
 <hr>
 
 <div class="panel" id="attendanceRankingPanel">
-  <h3>🏆 ترتيب الأعضاء حسب عدد الحصص المحضورة</h3>
+  <h3>ترتيب الأعضاء حسب عدد الحصص المحضورة</h3>
 
   <p class="status">
     ترتيب تنازلي حسب عدد مرات تسجيل الحضور.
@@ -351,9 +423,9 @@
 
 </div>
 
-  <div id="leaderAccountsSection" class="section panel"><button class="secondary" onclick="goHome()">⬅ الرئيسية</button><h2>🔐 إدارة حسابات القادة</h2><p class="status">هذه الصفحة متاحة لرئيس المقاطعة فقط.</p><div class="panel" style="background:#fff8f1"><h3>إنشاء حساب قائد</h3><label>الاسم الكامل</label><input id="leaderFullName" placeholder="الاسم واللقب" autocomplete="name"><label>اسم المستخدم (بالأحرف الإنجليزية)</label><input id="leaderUsername" placeholder="مثال: ahmed_scout" autocomplete="off" dir="ltr"><label>كلمة المرور (8 أحرف على الأقل)</label><input id="leaderPassword" type="password" placeholder="كلمة مرور أولية" autocomplete="new-password"><label>نوع الحساب</label><select id="leaderRole" onchange="toggleLeaderUnit()"><option value="group_leader">قائد فوج</option><option value="unit_leader">قائد وحدة</option></select><label>الفوج</label><select id="leaderGroup"><option value="">جارٍ تحميل الأفواج...</option></select><div id="unitPicker" class="hidden"><label>الوحدة</label><select id="leaderUnit"><option value="">اختر الوحدة</option></select></div><button id="createLeaderButton" onclick="createLeaderAccount()">إنشاء الحساب</button><p id="createLeaderMessage" class="status" aria-live="polite"></p></div><div class="panel"><div class="topbar"><h3>حسابات القادة</h3><button class="secondary" onclick="loadLeaderManagementData()">تحديث القائمة</button></div><div id="leadersList"><p class="status">لم يتم تحميل القائمة بعد.</p></div></div></div>
-<div id="settingsSection" class="section panel"><button class="secondary" onclick="goHome()">⬅ الرئيسية</button><h2>⚙️ إعدادات التطبيق</h2><label>اسم التطبيق</label><input id="settingTitle"><label>اسم المنظمة</label><input id="settingOrganization"><label>اسم المقاطعة</label><input id="settingDistrict"><label>رسالة الترحيب</label><input id="settingWelcome"><label>وصف التطبيق</label><textarea id="settingDescription"></textarea><button onclick="saveSettings()">حفظ الإعدادات</button><button class="secondary" onclick="resetSettings()">استعادة الافتراضي</button></div>
-</div><footer>الكشافة الإسلامية الجزائرية ⚜️<br>تطبيق كشّاف – مقاطعة سيدي عيسى</footer></div>
+  <div id="leaderAccountsSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2>إدارة حسابات القادة</h2><p class="status">هذه الصفحة متاحة لرئيس المقاطعة فقط.</p><div class="panel"><h3>إنشاء حساب قائد</h3><label>الاسم الكامل</label><input id="leaderFullName" placeholder="الاسم واللقب" autocomplete="name"><label>اسم المستخدم (بالأحرف الإنجليزية)</label><input id="leaderUsername" placeholder="مثال: ahmed_scout" autocomplete="off" dir="ltr"><label>كلمة المرور (8 أحرف على الأقل)</label><input id="leaderPassword" type="password" placeholder="كلمة مرور أولية" autocomplete="new-password"><label>نوع الحساب</label><select id="leaderRole" onchange="toggleLeaderUnit()"><option value="group_leader">قائد فوج</option><option value="unit_leader">قائد وحدة</option></select><label>الفوج</label><select id="leaderGroup"><option value="">جارٍ تحميل الأفواج...</option></select><div id="unitPicker" class="hidden"><label>الوحدة</label><select id="leaderUnit"><option value="">اختر الوحدة</option></select></div><button id="createLeaderButton" onclick="createLeaderAccount()">إنشاء الحساب</button><p id="createLeaderMessage" class="status" aria-live="polite"></p></div><div class="panel"><div class="topbar"><h3>حسابات القادة</h3><button class="secondary" onclick="loadLeaderManagementData()">تحديث القائمة</button></div><div id="leadersList"><p class="status">لم يتم تحميل القائمة بعد.</p></div></div></div>
+<div id="settingsSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2>إعدادات التطبيق</h2><label>اسم التطبيق</label><input id="settingTitle"><label>اسم المنظمة</label><input id="settingOrganization"><label>اسم المقاطعة</label><input id="settingDistrict"><label>رسالة الترحيب</label><input id="settingWelcome"><label>وصف التطبيق</label><textarea id="settingDescription"></textarea><button onclick="saveSettings()">حفظ الإعدادات</button><button class="secondary" onclick="resetSettings()">استعادة الافتراضي</button></div>
+</div><nav id="bottomNav"><button data-s="homeSection" onclick="goHome()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5V20H4v-8.5Z"/><path d="M10 20v-5h4v5"/></svg><span>الرئيسية</span></button><button data-s="lessonsSection" onclick="showSection('lessonsSection')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.3 5.3 8 4.8 4 5v13c4-.2 6.3.3 8 1.5 1.7-1.2 4-1.7 8-1.5V5c-4-.2-6.3.3-8 1.5Z"/><path d="M12 6.5v13"/></svg><span>الدروس</span></button><button data-s="activitiesSection" onclick="showSection('activitiesSection')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg><span>الأنشطة</span></button><button data-s="attendanceSection" onclick="showSection('attendanceSection')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5h6V7H9z"/><path d="m9 14 2.2 2.2L15.5 12"/></svg><span>الحضور</span></button><button data-s="newsSection" onclick="showSection('newsSection')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l7 4V6L7 10H4Z"/><path d="M17.5 9a4 4 0 0 1 0 6"/></svg><span>الإعلانات</span></button></nav><footer>الكشافة الإسلامية الجزائرية ⚜️<br>تطبيق كشّاف – مقاطعة سيدي عيسى</footer></div>
 <script>
 const SUPABASE_URL="https://ehwsotvvhyidrojvvbxj.supabase.co";
 const SUPABASE_KEY="sb_publishable_iGrYkj93rIeEw4_OIopHgA_6KvvNS5H";
@@ -378,7 +450,7 @@ function toggleLeaderUnit(){const isUnit=document.getElementById("leaderRole").v
 async function loadUnitsForSelectedGroup(){const groupId=document.getElementById("leaderGroup").value,select=document.getElementById("leaderUnit");select.replaceChildren(new Option("اختر الوحدة",""));leaderUnits.filter(unit=>String(unit.group_id)===String(groupId)).forEach(unit=>select.add(new Option(`${unit.name}${unit.stage?" — "+unit.stage:""}`,unit.id)));}
 async function createLeaderAccount(){if(window.currentRole!=="district_leader"){alert("غير مسموح لك بإنشاء الحسابات.");return;}const message=document.getElementById("createLeaderMessage"),button=document.getElementById("createLeaderButton"),full_name=document.getElementById("leaderFullName").value.trim(),username=document.getElementById("leaderUsername").value.trim().toLowerCase(),password=document.getElementById("leaderPassword").value,role=document.getElementById("leaderRole").value,group_id=document.getElementById("leaderGroup").value,unit_id=role==="unit_leader"?document.getElementById("leaderUnit").value:null;if(!full_name||!username||!password||!group_id||(role==="unit_leader"&&!unit_id)){message.textContent="يرجى ملء جميع الحقول المطلوبة واختيار الفوج والوحدة عند الحاجة.";return;}if(password.length<8){message.textContent="كلمة المرور يجب أن تكون 8 أحرف على الأقل.";return;}button.disabled=true;message.textContent="جارٍ إنشاء الحساب...";try{const result=await callLeaderFunction({action:"create_account",full_name,username,password,role,group_id,unit_id});message.textContent=result.message||"تم إنشاء الحساب بنجاح.";document.getElementById("leaderFullName").value="";document.getElementById("leaderUsername").value="";document.getElementById("leaderPassword").value="";await loadLeaderManagementData();}catch(error){message.textContent="فشل إنشاء الحساب: "+error.message;}finally{button.disabled=false;}}
 async function resetLeaderPassword(userId,leaderName){if(window.currentRole!=="district_leader"){alert("غير مسموح لك بتنفيذ هذه العملية.");return;}const new_password=prompt(`أدخل كلمة المرور الجديدة للقائد: ${leaderName} (8 أحرف على الأقل)`);if(new_password===null)return;if(new_password.length<8){alert("كلمة المرور يجب أن تكون 8 أحرف على الأقل.");return;}try{const result=await callLeaderFunction({action:"reset_password",user_id:userId,new_password});await supabaseClient.from("password_requests").delete().eq("user_id",userId);alert(result.message||"تم تغيير كلمة المرور بنجاح.");await loadLeaderManagementData();}catch(error){alert("تعذر تغيير كلمة المرور: "+error.message);}}
-function showSection(sectionId){const section=document.getElementById(sectionId);if(!section)return;document.querySelectorAll(".section").forEach(item=>item.classList.remove("active"));section.classList.add("active");if(!window.__popping&&sectionId!=="homeSection"){navDepth++;history.pushState({s:sectionId,d:navDepth},"");}window.scrollTo(0,0);}let navDepth=0;function goHome(){if(navDepth>0)history.go(-navDepth);else showSection("homeSection");}window.addEventListener("popstate",e=>{window.__popping=true;navDepth=(e.state&&e.state.d)||0;showSection(e.state&&e.state.s?e.state.s:"homeSection");window.__popping=false;});
+function showSection(sectionId){const section=document.getElementById(sectionId);if(!section)return;const was=document.querySelector(".section.active")?.id;document.querySelectorAll(".section").forEach(item=>item.classList.remove("active"));section.classList.add("active");if(!window.__popping&&sectionId!=="homeSection"&&was!==sectionId){navDepth++;history.pushState({s:sectionId,d:navDepth},"");}window.scrollTo(0,0);document.querySelectorAll("#bottomNav [data-s]").forEach(b=>b.classList.toggle("on",b.dataset.s===sectionId));}let navDepth=0;function goHome(){if(navDepth>0)history.go(-navDepth);else showSection("homeSection");}window.addEventListener("popstate",e=>{window.__popping=true;navDepth=(e.state&&e.state.d)||0;showSection(e.state&&e.state.s?e.state.s:"homeSection");window.__popping=false;});
 async function loadSettings(){
   settings={...defaults};
   applySettings();
@@ -688,6 +760,7 @@ function applyScoutView() {
     if (!k.includes("showSection")) return;
     card.classList.toggle("hidden", scout && !/lessonsSection|activitiesSection|newsSection/.test(k));
   });
+  document.querySelector("#bottomNav [data-s=attendanceSection]")?.classList.toggle("hidden", scout);
 }
 
 let scoutScanner = null;
@@ -1971,6 +2044,41 @@ function resetAttendanceRanking() {
   loadAttendanceRanking();
 }
 
+async function loadTodayAttendance() {
+  const box = document.getElementById("todayAttendanceList");
+  if (!box) return;
+  if (!selectedActivityId) {
+    box.replaceChildren(safeText("p", "اختر حصة لعرض الحاضرين.", "status"));
+    return;
+  }
+  const { data, error } = await supabaseClient
+    .from("scout_attendance")
+    .select("created_at, scout_profiles!scout_attendance_member_id_fkey(full_name)")
+    .eq("activity_id", selectedActivityId)
+    .eq("status", "present")
+    .order("created_at", { ascending: false });
+  if (error) {
+    box.replaceChildren(safeText("p", "تعذر تحميل الحضور: " + error.message, "status"));
+    return;
+  }
+  box.replaceChildren();
+  if (!data?.length) {
+    box.append(safeText("p", "لا يوجد حاضرون بعد.", "status"));
+    return;
+  }
+  box.append(safeText("p", "عدد الحاضرين: " + data.length, "status"));
+  data.forEach(row => {
+    const p = Array.isArray(row.scout_profiles) ? row.scout_profiles[0] : row.scout_profiles;
+    const item = document.createElement("div");
+    item.className = "group-item";
+    const time = row.created_at
+      ? new Date(row.created_at).toLocaleTimeString("ar-DZ", {hour: "2-digit", minute: "2-digit"})
+      : "";
+    item.append(safeText("strong", p?.full_name || "عضو غير معروف"), safeText("span", time, "status"));
+    box.append(item);
+  });
+}
+
 const originalShowSection = showSection;
 
 showSection = function(sectionId) {
@@ -2102,7 +2210,7 @@ async function createLessonCategory(){if(!contentCanManage())return;const name=d
 async function createLesson(){if(!contentCanManage())return;const category_id=document.getElementById("lessonCategorySelect").value,title=document.getElementById("lessonTitle").value.trim(),content=document.getElementById("lessonContent").value.trim(),attachment_url=document.getElementById("lessonAttachment").value.trim()||null,msg=document.getElementById("lessonMessage");if(!category_id||!title||!content){msg.textContent="اختر القسم وأدخل عنوان الدرس ومحتواه.";return;}const {error}=await supabaseClient.from("scout_lessons").insert({category_id,title,content,attachment_url,published:true,group_id:contentWriteScope(),created_by:currentUser.id});msg.textContent=error?"تعذر النشر: "+error.message:"تم نشر الدرس بنجاح.";if(!error){["lessonTitle","lessonContent","lessonAttachment"].forEach(id=>document.getElementById(id).value="");await loadLessons();}}
 async function deleteLesson(id){if(!confirm("حذف هذا الدرس؟"))return;const {error}=await supabaseClient.from("scout_lessons").delete().eq("id",id);if(error)alert("تعذر الحذف: "+error.message);else loadLessons();}
 async function deleteLessonCategory(id,name){if(!confirm(`حذف القسم «${name}»؟ يجب حذف الدروس التابعة له أولاً.`))return;const {error}=await supabaseClient.from("lesson_categories").delete().eq("id",id);if(error)alert("تعذر الحذف: "+error.message);else loadLessons();}
-async function loadActivities(){const box=document.getElementById("activitiesList");if(!box)return;box.textContent="جارٍ تحميل الأنشطة...";try{let q=supabaseClient.from("scout_activities").select("id,title,description,activity_date,location,group_id,created_at").order("activity_date",{ascending:true});q=contentScopeQuery(q);const f=document.getElementById("activityFilter").value,today=new Date().toISOString().slice(0,10);if(f==="upcoming")q=q.gte("activity_date",today);if(f==="past")q=q.lt("activity_date",today);const {data,error}=await q;if(error)throw error;box.replaceChildren();if(!data?.length){box.append(safeText("p","لا توجد أنشطة في هذا التصنيف.","status"));return;}setTimeout(()=>decorateActivities(data),0);data.forEach(x=>{const card=document.createElement("article");card.className="panel";card.append(safeText("h3","⚜️ "+x.title),safeText("p","📅 التاريخ: "+x.activity_date),safeText("p","📍 المكان: "+(x.location||"غير محدد")),safeText("p",x.description||""));if(contentCanManage()&&(window.currentRole==="district_leader"||x.group_id===window.currentGroupId)){const d=document.createElement("button");d.className="danger";d.textContent="حذف النشاط";d.onclick=()=>deleteContentRow("scout_activities",x.id,loadActivities);card.append(d);}box.append(card);});}catch(e){box.textContent="تعذر تحميل الأنشطة: "+e.message;}}
+async function loadActivities(){const box=document.getElementById("activitiesList");if(!box)return;box.textContent="جارٍ تحميل الأنشطة...";try{let q=supabaseClient.from("scout_activities").select("id,title,description,activity_date,location,group_id,created_at").order("activity_date",{ascending:true});q=contentScopeQuery(q);const f=document.getElementById("activityFilter").value,today=new Date().toISOString().slice(0,10);if(f==="upcoming")q=q.gte("activity_date",today);if(f==="past")q=q.lt("activity_date",today);const {data,error}=await q;if(error)throw error;box.replaceChildren();if(!data?.length){box.append(safeText("p","لا توجد أنشطة في هذا التصنيف.","status"));return;}setTimeout(()=>decorateActivities(data),0);data.forEach(x=>{const card=document.createElement("article");card.className="panel";card.append(safeText("h3",x.title),safeText("p","📅 التاريخ: "+x.activity_date),safeText("p","📍 المكان: "+(x.location||"غير محدد")),safeText("p",x.description||""));if(contentCanManage()&&(window.currentRole==="district_leader"||x.group_id===window.currentGroupId)){const d=document.createElement("button");d.className="danger";d.textContent="حذف النشاط";d.onclick=()=>deleteContentRow("scout_activities",x.id,loadActivities);card.append(d);}box.append(card);});}catch(e){box.textContent="تعذر تحميل الأنشطة: "+e.message;}}
 async function createActivity(){if(!contentCanManage())return;const title=document.getElementById("activityTitle").value.trim(),description=document.getElementById("activityDescription").value.trim(),event_date=document.getElementById("activityDate").value,location=document.getElementById("activityLocation").value.trim()||null,msg=document.getElementById("activityMessage");if(!title||!event_date){msg.textContent="اسم النشاط وتاريخه إجباريان.";return;}const {data:created,error}=await supabaseClient.from("scout_activities").insert({title,description,details:description||title,activity_date:event_date,location:location||"غير محدد",published:true,responsible_id:currentUser.id,group_id:contentWriteScope(),created_by:currentUser.id}).select("id").single();msg.textContent=error?"تعذر النشر: "+error.message:"تم نشر النشاط.";if(!error){await assignResponsibles(created.id);["activityTitle","activityDescription","activityDate","activityLocation"].forEach(id=>document.getElementById(id).value="");loadActivities();}}
 async function loadAnnouncements(){const box=document.getElementById("announcementsList");if(!box)return;box.textContent="جارٍ تحميل الإعلانات...";try{let q=supabaseClient.from("scout_announcements").select("id,title,body,pinned,group_id,created_at").order("pinned",{ascending:false}).order("created_at",{ascending:false});q=contentScopeQuery(q);const {data,error}=await q;if(error)throw error;box.replaceChildren();if(!data?.length){box.append(safeText("p","لا توجد إعلانات منشورة حالياً.","status"));return;}data.forEach(x=>{const card=document.createElement("article");card.className="panel";if(x.pinned)card.style.borderRight="5px solid #e87522";card.append(safeText("h3",(x.pinned?"📌 ":"📢 ")+x.title),safeText("p",x.body||""),safeText("small",new Date(x.created_at).toLocaleString("ar-DZ"),"status"));if(contentCanManage()&&(window.currentRole==="district_leader"||x.group_id===window.currentGroupId)){const d=document.createElement("button");d.className="danger";d.textContent="حذف الإعلان";d.onclick=()=>deleteContentRow("scout_announcements",x.id,loadAnnouncements);card.append(d);}box.append(card);});}catch(e){box.textContent="تعذر تحميل الإعلانات: "+e.message;}}
 async function createAnnouncement(){if(!contentCanManage())return;const title=document.getElementById("announcementTitle").value.trim(),body=document.getElementById("announcementBody").value.trim(),pinned=document.getElementById("announcementPinned").checked,msg=document.getElementById("announcementMessage");if(!title||!body){msg.textContent="أدخل عنوان الإعلان ونصه.";return;}const {error}=await supabaseClient.from("scout_announcements").insert({title,body,pinned,published:true,group_id:contentWriteScope(),created_by:currentUser.id});msg.textContent=error?"تعذر النشر: "+error.message:"تم نشر الإعلان.";if(!error){supabaseClient.functions.invoke("notify",{body:{kind:"announcement",title,group_id:contentWriteScope()}});["announcementTitle","announcementBody"].forEach(id=>document.getElementById(id).value="");document.getElementById("announcementPinned").checked=false;loadAnnouncements();}}
