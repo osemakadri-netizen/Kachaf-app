@@ -3293,4 +3293,58 @@ KINDS.forEach(({box,kind})=>{
 window.addEventListener("online",()=>{if(!timer&&Object.values(queue).some(s=>s.size))timer=setTimeout(flush,500);});
 })();
 </script>
+<script>
+(function(){
+var TXT={confirmed:"✅ سأحضر",declined:"❌ لن أحضر"};
+var orig=window.decorateActivities;
+function mk(t,c){var e=document.createElement("p");e.textContent=t;if(c)e.className=c;return e;}
+async function decorate(acts){
+  try{
+    if(!acts||!acts.length||!window.currentUser&&typeof currentUser==="undefined")return;
+    var box=document.getElementById("activitiesList");if(!box)return;
+    var ids=acts.map(function(a){return a.id;});
+    var own=await supabaseClient.from("activity_responsibles").select("activity_id").eq("user_id",currentUser.id).in("activity_id",ids);
+    var assigned=new Set((own.data||[]).map(function(r){return r.activity_id;}));
+    var mine=await supabaseClient.rpc("my_rsvps",{p_ids:ids});
+    var st={};(mine.data||[]).forEach(function(r){st[r.activity_id]=r.status;});
+    var lead=window.currentRole==="district_leader"||window.currentRole==="group_leader";
+    acts.forEach(function(a,i){
+      var card=box.children[i];if(!card||card.querySelector(".rsvp"))return;
+      var wrap=document.createElement("div");wrap.className="rsvp";
+      if(!assigned.has(a.id)){
+        wrap.append(mk(st[a.id]?"ردّك: "+TXT[st[a.id]]:"هل ستحضر هذا النشاط؟","status"));
+        ["confirmed","declined"].forEach(function(s){
+          if(st[a.id]===s)return;
+          var b=document.createElement("button");b.className=s==="declined"?"danger":"";b.textContent=TXT[s];
+          b.onclick=async function(){b.disabled=true;var r=await supabaseClient.rpc("set_rsvp",{p_activity:a.id,p_status:s});if(r.error){alert("تعذر تسجيل ردك: "+r.error.message);b.disabled=false;return;}loadActivities();};
+          wrap.append(b);
+        });
+      }
+      if(lead){
+        var lb=document.createElement("button");lb.className="secondary";lb.textContent="👥 من سيحضر";
+        var panel=document.createElement("div");panel.className="hidden";
+        lb.onclick=async function(){
+          if(!panel.classList.contains("hidden")){panel.classList.add("hidden");return;}
+          panel.replaceChildren(mk("جارٍ التحميل...","status"));panel.classList.remove("hidden");
+          var r=await supabaseClient.rpc("rsvp_list",{p_activity:a.id});
+          if(r.error){panel.replaceChildren(mk("تعذر التحميل: "+r.error.message,"status"));return;}
+          var d=r.data||[],c=d.filter(function(x){return x.status==="confirmed";}),n=d.filter(function(x){return x.status==="declined";}),w=d.filter(function(x){return !x.status;});
+          panel.replaceChildren(mk("✅ سيحضر "+c.length+" · ❌ اعتذر "+n.length+" · ⏳ لم يردّ "+w.length,"status"));
+          [["✅ سيحضرون",c],["❌ اعتذروا",n],["⏳ لم يردّوا",w]].forEach(function(g){
+            if(!g[1].length)return;panel.append(mk(g[0]));
+            var ul=document.createElement("ul");g[1].forEach(function(x){var li=document.createElement("li");li.textContent=x.full_name;ul.append(li);});panel.append(ul);
+          });
+        };
+        wrap.append(lb,panel);
+      }
+      card.append(wrap);
+    });
+  }catch(e){}
+}
+window.decorateActivities=async function(acts){
+  if(orig){try{await orig(acts);}catch(e){}}
+  await decorate(acts);
+};
+})();
+</script>
 </body></html>
