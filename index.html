@@ -238,6 +238,8 @@ footer{text-align:center;padding:20px 16px 28px;color:var(--muted);font-size:12.
   }
 }
 
+.line{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.line:last-child{border-bottom:0}.line .status{margin:2px 0 0}.pill{padding:3px 10px;border-radius:99px;font-size:12px;font-weight:600;background:var(--g1);color:var(--g8);white-space:nowrap}.pill.warn{background:#fdf2d6;color:#8a5b00}.pill.bad{background:var(--red-soft);color:var(--red)}
+#offlineBar{position:fixed;inset-inline:12px;bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 10px);z-index:60;padding:10px 14px;border-radius:14px;font-size:13.5px;font-weight:600;text-align:center;box-shadow:0 8px 24px -8px rgba(0,0,0,.35);background:#fdf2d6;color:#6b4700}#offlineBar.sync{background:var(--g1);color:var(--g8)}#offlineBar.ok{background:var(--g6);color:#fff}#offlineBar.bad{background:var(--red-soft);color:var(--red);cursor:pointer}@media(min-width:720px){#offlineBar{max-width:520px;margin:0 auto}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3a29"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'"></head>
 <body>
@@ -245,8 +247,8 @@ footer{text-align:center;padding:20px 16px 28px;color:var(--muted);font-size:12.
 <div id="loginBox" class="panel login"><img class="brand" src="icon-192.png" alt=""><h2>تطبيق كشّاف</h2><p>فضاء إدارة المقاطعة الكشفية</p><input id="loginEmail" type="text" placeholder="البريد الإلكتروني أو اسم المستخدم" autocomplete="username"><input id="loginPassword" type="password" placeholder="كلمة المرور" autocomplete="current-password"><button id="loginButton" onclick="loginUser()">تسجيل الدخول</button><button class="secondary" onclick="forgotPassword()">نسيت كلمة المرور؟</button><button class="secondary" onclick="startScoutLogin()">دخول الكشاف بمسح بطاقتي</button><div id="scoutScanner" style="width:100%"></div><p id="loginMessage" class="status" aria-live="polite"></p></div>
 <div id="appContent" class="hidden"><header><h1 id="appTitle">⚜️ كشّاف</h1><p id="welcomeText">مرحباً بك في فضاء المقاطعة الكشفية</p></header><div class="container">
 <div class="panel topbar"><div><strong id="organizationName">الكشافة الإسلامية الجزائرية</strong><div class="status" id="districtName">مقاطعة سيدي عيسى</div></div><button class="danger" onclick="logoutUser()">تسجيل الخروج</button></div>
-<div id="homeSection" class="section active"><div class="panel"><h2>مرحباً بك في تطبيق كشّاف</h2><p id="descriptionText">المنصة الرقمية لتسيير وتنظيم النشاط الكشفي.</p><p id="functionTestMessage" class="status"></p><button id="pushButton" class="secondary hidden" onclick="enablePush()">تفعيل التنبيهات</button><button id="pushTestButton" class="secondary hidden" onclick="testPush()">اختبار التنبيه</button></div><div class="grid">
-<div class="card" onclick="showSection('groupsSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20 12 4l9 16"/><path d="M9.5 20 12 15l2.5 5"/><path d="M2 20h20"/></svg></div><h3>الأفواج الكشفية</h3><p>إدارة أفواج المقاطعة</p></div><div class="card" onclick="showSection('membersSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2c2.4.2 4.3 2.2 4.3 4.8"/></svg></div><h3>الأعضاء</h3><p>فضاء الأعضاء والمنخرطين</p></div><div class="card" onclick="showSection('lessonsSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.3 5.3 8 4.8 4 5v13c4-.2 6.3.3 8 1.5 1.7-1.2 4-1.7 8-1.5V5c-4-.2-6.3.3-8 1.5Z"/><path d="M12 6.5v13"/></svg></div><h3>الدروس والتكوين</h3><p>المواد والبرامج التكوينية</p></div><div class="card" onclick="showSection('activitiesSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg></div><h3>الأنشطة</h3><p>الأنشطة والمناسبات الكشفية</p></div><div class="card" onclick="showSection('newsSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l7 4V6L7 10H4Z"/><path d="M17.5 9a4 4 0 0 1 0 6"/></svg></div><h3>الإعلانات</h3><p>إعلانات وأخبار المقاطعة</p></div><div class="card" onclick="showSection('attendanceSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5h6V7H9z"/><path d="m9 14 2.2 2.2L15.5 12"/></svg></div><h3>الحضور</h3><p>متابعة الحضور والغياب</p></div><div id="leaderAccountsCard" class="card hidden" onclick="openLeaderAccounts()"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><circle cx="12" cy="15.2" r="1.2"/></svg></div><h3>إدارة حسابات القادة</h3><p>إنشاء حسابات قادة الأفواج والوحدات</p></div><div class="card" onclick="showSection('settingsSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9"/><path d="M17 7h3"/><circle cx="15" cy="7" r="2"/><path d="M4 17h3"/><path d="M11 17h9"/><circle cx="9" cy="17" r="2"/></svg></div><h3>إعدادات التطبيق</h3><p>تخصيص معلومات التطبيق</p></div></div></div>
+<div id="homeSection" class="section active"><div class="panel"><h2>مرحباً بك في تطبيق كشّاف</h2><p id="descriptionText">المنصة الرقمية لتسيير وتنظيم النشاط الكشفي.</p><p id="functionTestMessage" class="status"></p><button id="pushButton" class="secondary hidden" onclick="enablePush()">تفعيل التنبيهات</button><button id="pushTestButton" class="secondary hidden" onclick="testPush()">اختبار التنبيه</button></div><div id="absencePanel" class="panel hidden"></div><div class="grid">
+<div class="card" onclick="showSection('groupsSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20 12 4l9 16"/><path d="M9.5 20 12 15l2.5 5"/><path d="M2 20h20"/></svg></div><h3>الأفواج الكشفية</h3><p>إدارة أفواج المقاطعة</p></div><div class="card" onclick="showSection('membersSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2c2.4.2 4.3 2.2 4.3 4.8"/></svg></div><h3>الأعضاء</h3><p>فضاء الأعضاء والمنخرطين</p></div><div class="card" onclick="showSection('lessonsSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.3 5.3 8 4.8 4 5v13c4-.2 6.3.3 8 1.5 1.7-1.2 4-1.7 8-1.5V5c-4-.2-6.3.3-8 1.5Z"/><path d="M12 6.5v13"/></svg></div><h3>الدروس والتكوين</h3><p>المواد والبرامج التكوينية</p></div><div class="card" onclick="showSection('activitiesSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg></div><h3>الأنشطة</h3><p>الأنشطة والمناسبات الكشفية</p></div><div class="card" onclick="showSection('newsSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l7 4V6L7 10H4Z"/><path d="M17.5 9a4 4 0 0 1 0 6"/></svg></div><h3>الإعلانات</h3><p>إعلانات وأخبار المقاطعة</p></div><div class="card" onclick="showSection('attendanceSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5h6V7H9z"/><path d="m9 14 2.2 2.2L15.5 12"/></svg></div><h3>الحضور</h3><p>متابعة الحضور والغياب</p></div><div id="leaderAccountsCard" class="card hidden" onclick="openLeaderAccounts()"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/><circle cx="12" cy="15.2" r="1.2"/></svg></div><h3>إدارة حسابات القادة</h3><p>إنشاء حسابات قادة الأفواج والوحدات</p></div><div class="card hidden" onclick="showSection('subscriptionsSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6.5 9.5v.01M17.5 14.5v.01"/></svg></div><h3>الاشتراكات</h3><p>تحصيل الاشتراك السنوي</p></div><div class="card hidden" onclick="showSection('auditSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h9l3 3V20.5H6z"/><path d="M9 11h6M9 14.5h6M9 8h3"/></svg></div><h3>سجل العمليات</h3><p>من أضاف أو عدّل أو أوقف ومتى</p></div><div class="card hidden" onclick="showSection('backupSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8V6"/><path d="M5 12v6c0 1.5 3.1 2.8 7 2.8s7-1.3 7-2.8v-6"/></svg></div><h3>النسخ الاحتياطي</h3><p>نسخة أسبوعية لقاعدة البيانات</p></div><div class="card" onclick="showSection('settingsSection')"><div class="symbol"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9"/><path d="M17 7h3"/><circle cx="15" cy="7" r="2"/><path d="M4 17h3"/><path d="M11 17h9"/><circle cx="9" cy="17" r="2"/></svg></div><h3>إعدادات التطبيق</h3><p>تخصيص معلومات التطبيق</p></div></div></div>
 <div id="groupsSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2>إدارة الأفواج الكشفية</h2><div id="groupForm"><h3>إضافة فوج جديد</h3><input id="groupName" placeholder="اسم الفوج"><input id="groupMunicipality" placeholder="البلدية"><input id="groupLeader" placeholder="اسم قائد الفوج"><button onclick="addGroup()">حفظ الفوج</button></div><p id="groupsMessage" class="status"></p><div id="groupsList"></div><hr><h3>الوحدات الكشفية</h3><div id="unitsArea"><p>اختر فوجاً لعرض وحداته.</p></div></div>
 <div id="membersSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2>الأعضاء والرموز الشخصية</h2><div id="memberCreatePanel" class="panel"><h3>إضافة عضو جديد</h3><p class="status">يتم تحديد المرحلة والوحدة تلقائياً اعتماداً على تاريخ الميلاد والجنس. يجب أن تكون الوحدة المطابقة منشأة مسبقاً داخل الفوج.</p><div class="form-grid"><div><label for="newMemberName">الاسم الكامل</label><input id="newMemberName" placeholder="الاسم واللقب" autocomplete="name"></div><div><label for="newMemberBirth">تاريخ الميلاد</label><input id="newMemberBirth" type="date" max=""></div><div><label for="newMemberGender">الجنس</label><select id="newMemberGender"><option value="">اختر الجنس</option><option value="male">ذكر</option><option value="female">أنثى</option></select></div><div><label for="newMemberGroup">الفوج</label><select id="newMemberGroup"><option value="">جارٍ تحميل الأفواج...</option></select></div></div><div id="memberStagePreview" class="form-note status">أدخل تاريخ الميلاد والجنس لعرض المرحلة الكشفية المتوقعة.</div><button id="createMemberButton" onclick="createScoutMember()">حفظ العضو وإسناده إلى الوحدة</button><p id="createMemberMessage" class="status" aria-live="polite"></p></div><hr><p class="status">لكل عضو رمز QR ثابت خاص به. يمكن طباعة بطاقته واستعمالها لتسجيل الحضور.</p><input id="memberSearch" placeholder="ابحث باسم العضو..." oninput="filterMemberCards()"><button onclick="loadMemberCards()">تحديث قائمة الأعضاء</button><button class="secondary" onclick="showStoppedMembers()">الأعضاء الموقوفون</button><button class="secondary" onclick="promoteStages()">ترقية المراحل</button><button class="secondary" onclick="exportMembers()">تصدير Excel</button><div id="stoppedMembers"></div><p id="membersMessage" class="status"></p><input type="search" placeholder="🔍 ابحث باسم العضو" oninput="filterMembers(this.value)"><div id="membersList" class="grid"></div></div>
 
@@ -424,7 +426,7 @@ footer{text-align:center;padding:20px 16px 28px;color:var(--muted);font-size:12.
 </div>
 
   <div id="leaderAccountsSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2>إدارة حسابات القادة</h2><p class="status">هذه الصفحة متاحة لرئيس المقاطعة فقط.</p><div class="panel"><h3>إنشاء حساب قائد</h3><label>الاسم الكامل</label><input id="leaderFullName" placeholder="الاسم واللقب" autocomplete="name"><label>اسم المستخدم (بالأحرف الإنجليزية)</label><input id="leaderUsername" placeholder="مثال: ahmed_scout" autocomplete="off" dir="ltr"><label>كلمة المرور (8 أحرف على الأقل)</label><input id="leaderPassword" type="password" placeholder="كلمة مرور أولية" autocomplete="new-password"><label>نوع الحساب</label><select id="leaderRole" onchange="toggleLeaderUnit()"><option value="group_leader">قائد فوج</option><option value="unit_leader">قائد وحدة</option></select><label>الفوج</label><select id="leaderGroup"><option value="">جارٍ تحميل الأفواج...</option></select><div id="unitPicker" class="hidden"><label>الوحدة</label><select id="leaderUnit"><option value="">اختر الوحدة</option></select></div><button id="createLeaderButton" onclick="createLeaderAccount()">إنشاء الحساب</button><p id="createLeaderMessage" class="status" aria-live="polite"></p></div><div class="panel"><div class="topbar"><h3>حسابات القادة</h3><button class="secondary" onclick="loadLeaderManagementData()">تحديث القائمة</button></div><div id="leadersList"><p class="status">لم يتم تحميل القائمة بعد.</p></div></div></div>
-<div id="settingsSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2>إعدادات التطبيق</h2><label>اسم التطبيق</label><input id="settingTitle"><label>اسم المنظمة</label><input id="settingOrganization"><label>اسم المقاطعة</label><input id="settingDistrict"><label>رسالة الترحيب</label><input id="settingWelcome"><label>وصف التطبيق</label><textarea id="settingDescription"></textarea><button onclick="saveSettings()">حفظ الإعدادات</button><button class="secondary" onclick="resetSettings()">استعادة الافتراضي</button></div>
+<div id="subscriptionsSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2>الاشتراكات السنوية</h2><p id="subSummary" class="status"></p><div id="subConfig" class="panel hidden"><h3>إعداد الموسم</h3><label for="subSeasonInput">الموسم</label><input id="subSeasonInput" placeholder="2026-2027"><label for="subAmountInput">الاشتراك السنوي (دج)</label><input id="subAmountInput" type="number" min="0" inputmode="numeric"><button onclick="saveSubConfig()">حفظ</button></div><div id="subPending" class="panel hidden"></div><input id="subSearch" placeholder="ابحث باسم العضو..." oninput="renderSubMembers()"><p id="subMessage" class="status" aria-live="polite"></p><div id="subMembers"></div></div><div id="auditSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2>سجل العمليات</h2><p class="status">آخر 300 عملية: من أضاف أو عدّل أو أوقف عضواً أو قائداً ومتى.</p><input id="auditSearch" placeholder="ابحث بالاسم أو نوع العملية..." oninput="renderAudit()"><div id="auditList"></div></div><div id="backupSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2>النسخ الاحتياطي</h2><p class="status">تُنشأ نسخة من بيانات المقاطعة تلقائياً كل يوم جمعة، وتُحفظ آخر 8 نسخ. لا تشمل النسخة الصور الشخصية.</p><button id="backupNowButton" onclick="runBackupNow()">نسخ احتياطي الآن</button><p id="backupMessage" class="status" aria-live="polite"></p><div id="backupList"></div></div><div id="settingsSection" class="section panel"><button class="secondary" onclick="goHome()">الرئيسية</button><h2>إعدادات التطبيق</h2><label>اسم التطبيق</label><input id="settingTitle"><label>اسم المنظمة</label><input id="settingOrganization"><label>اسم المقاطعة</label><input id="settingDistrict"><label>رسالة الترحيب</label><input id="settingWelcome"><label>وصف التطبيق</label><textarea id="settingDescription"></textarea><button onclick="saveSettings()">حفظ الإعدادات</button><button class="secondary" onclick="resetSettings()">استعادة الافتراضي</button></div>
 </div><nav id="bottomNav"><button data-s="homeSection" onclick="goHome()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 5l8 6.5V20H4v-8.5Z"/><path d="M10 20v-5h4v5"/></svg><span>الرئيسية</span></button><button data-s="lessonsSection" onclick="showSection('lessonsSection')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.3 5.3 8 4.8 4 5v13c4-.2 6.3.3 8 1.5 1.7-1.2 4-1.7 8-1.5V5c-4-.2-6.3.3-8 1.5Z"/><path d="M12 6.5v13"/></svg><span>الدروس</span></button><button data-s="activitiesSection" onclick="showSection('activitiesSection')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg><span>الأنشطة</span></button><button data-s="attendanceSection" onclick="showSection('attendanceSection')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4.5h6V7H9z"/><path d="m9 14 2.2 2.2L15.5 12"/></svg><span>الحضور</span></button><button data-s="newsSection" onclick="showSection('newsSection')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h3l7 4V6L7 10H4Z"/><path d="M17.5 9a4 4 0 0 1 0 6"/></svg><span>الإعلانات</span></button></nav><footer>الكشافة الإسلامية الجزائرية ⚜️<br>تطبيق كشّاف – مقاطعة سيدي عيسى</footer></div>
 <script>
 const SUPABASE_URL="https://ehwsotvvhyidrojvvbxj.supabase.co";
@@ -2217,4 +2219,360 @@ async function createAnnouncement(){if(!contentCanManage())return;const title=do
 async function deleteContentRow(table,id,reload){if(!confirm("هل تريد حذف هذا المحتوى؟"))return;const {error}=await supabaseClient.from(table).delete().eq("id",id);if(error)alert("تعذر الحذف: "+error.message);else reload();}
 
 document.addEventListener("DOMContentLoaded",async()=>{const groupPicker=document.getElementById("leaderGroup");if(groupPicker)groupPicker.addEventListener("change",loadUnitsForSelectedGroup);document.getElementById("newMemberBirth").addEventListener("change",updateMemberStagePreview);document.getElementById("newMemberGender").addEventListener("change",updateMemberStagePreview);document.getElementById("newMemberBirth").max=new Date().toISOString().slice(0,10);setTimeout(()=>{const l=document.getElementById("loadingScreen");if(l&&!l.classList.contains("hidden")){l.classList.add("hidden");showLogin();document.getElementById("loginMessage").textContent="الاتصال بطيء، حاول مرة أخرى.";}},15000);if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});loadSettings();await checkLogin();});
-</script></body></html>
+</script><script>
+(function(){
+const $=id=>document.getElementById(id);
+const sb=()=>supabaseClient;
+const E=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
+const ACTIONS={create_member:"إضافة عضو",edit_member:"تعديل بيانات عضو",suspend_member:"إيقاف عضو",activate_member:"إعادة تفعيل عضو",create_leader:"إنشاء حساب قائد",suspend_leader:"إيقاف قائد",activate_leader:"إعادة تفعيل قائد",reset_password:"تغيير كلمة مرور قائد",promote_stages:"ترقية المراحل",collect_subscription:"تحصيل اشتراك",confirm_subscription:"تأكيد استلام اشتراك",backup:"نسخة احتياطية"};
+const fmt=d=>{try{return new Date(d).toLocaleString("ar-DZ",{dateStyle:"short",timeStyle:"short"});}catch(e){return String(d||"");}};
+const money=n=>Number(n||0).toLocaleString("ar-DZ")+" دج";
+const isLeader=()=>["district_leader","group_leader","unit_leader"].includes(window.currentRole);
+const isDistrict=()=>window.currentRole==="district_leader";
+const empty=(box,text)=>box.replaceChildren(E("p",text,"status"));
+
+function applyFeatureAccess(){
+  document.querySelectorAll("#homeSection .card").forEach(c=>{
+    const k=c.getAttribute("onclick")||"";
+    if(k.includes("subscriptionsSection"))c.classList.toggle("hidden",!isLeader());
+    if(k.includes("auditSection")||k.includes("backupSection"))c.classList.toggle("hidden",!isDistrict());
+  });
+  if(isLeader())loadAbsencePanel(true);else $("absencePanel")?.classList.add("hidden");
+}
+window.applyFeatureAccess=applyFeatureAccess;
+const baseScoutView=applyScoutView;
+applyScoutView=function(){baseScoutView.apply(this,arguments);applyFeatureAccess();};
+
+let absenceAt=0;
+async function loadAbsencePanel(force){
+  const box=$("absencePanel");if(!box||!isLeader())return;
+  if(!force&&Date.now()-absenceAt<60000)return;
+  absenceAt=Date.now();
+  try{
+    const {data,error}=await sb().rpc("my_absence_alerts");
+    if(error)throw error;
+    if(!data||!data.length){box.classList.add("hidden");return;}
+    box.replaceChildren(E("h3","غياب متكرر"),E("p","أعضاء غابوا عن 3 حصص فأكثر متتالية. تواصل معهم أو مع أوليائهم.","status"));
+    data.forEach(m=>{const row=E("div",null,"line");row.append(E("strong",m.full_name),E("span",m.streak+" حصص متتالية","pill bad"));box.append(row);});
+    box.classList.remove("hidden");
+  }catch(e){box.classList.add("hidden");}
+}
+window.loadAbsencePanel=loadAbsencePanel;
+
+/* ---------- الاشتراكات ---------- */
+let season="",amount=null,subMembers=[],paidMap=new Map();
+async function loadSubscriptions(){
+  const msg=$("subMessage");msg.textContent="جارٍ التحميل...";
+  try{
+    const cfg=await sb().from("subscription_config").select("season,annual_amount").eq("id",1).maybeSingle();
+    season=cfg.data?.season||"";amount=cfg.data?.annual_amount??null;
+    $("subConfig").classList.toggle("hidden",!isDistrict());
+    if(isDistrict()){$("subSeasonInput").value=season;$("subAmountInput").value=amount??"";}
+    $("subSummary").textContent=season?`موسم ${season} — الاشتراك السنوي ${amount!=null?money(amount):"غير محدد"}`:(isDistrict()?"حدّد الموسم والمبلغ ثم احفظ.":"لم يحدد رئيس المقاطعة موسم الاشتراك بعد.");
+    if(!season){subMembers=[];renderSubMembers();$("subPending").classList.add("hidden");msg.textContent="";return;}
+    const [m,p]=await Promise.all([
+      sb().from("scout_profiles").select("user_id,full_name").eq("role","scout").eq("active",true).order("full_name"),
+      sb().rpc("paid_members",{p_season:season})
+    ]);
+    if(m.error)throw m.error;if(p.error)throw p.error;
+    subMembers=m.data||[];paidMap=new Map((p.data||[]).map(x=>[x.member_id,x.status]));
+    msg.textContent="";renderSubMembers();
+    if(isDistrict())await loadSubPending();else $("subPending").classList.add("hidden");
+  }catch(e){msg.textContent="تعذر التحميل: "+(e.message||e);}
+}
+function renderSubMembers(){
+  const box=$("subMembers");if(!box)return;
+  const term=($("subSearch").value||"").trim().toLowerCase();
+  const list=subMembers.filter(m=>!term||m.full_name.toLowerCase().includes(term));
+  if(!list.length){empty(box,season?"لا يوجد أعضاء مطابقون.":"");return;}
+  box.replaceChildren();
+  list.forEach(m=>{
+    const st=paidMap.get(m.user_id);
+    const row=E("div",null,"line");row.append(E("strong",m.full_name));
+    if(st){row.append(E("span",st==="confirmed"?"مدفوع":"بانتظار تأكيد رئيس المقاطعة",st==="confirmed"?"pill":"pill warn"));}
+    else{const b=E("button","تحصيل");b.onclick=()=>collectSub(m);row.append(b);}
+    box.append(row);
+  });
+}
+async function collectSub(m){
+  const v=prompt(`المبلغ المحصّل من ${m.full_name} (دج)`,amount??"");
+  if(v===null)return;
+  const n=Number(v);if(!isFinite(n)||n<0||v.trim()===""){alert("أدخل مبلغاً صحيحاً.");return;}
+  const msg=$("subMessage");msg.textContent="جارٍ التسجيل...";
+  const {data,error}=await sb().rpc("collect_subscription",{p_member_id:m.user_id,p_season:season,p_amount:n,p_note:null});
+  if(error||!data?.ok){msg.textContent="❌ "+(error?.message||data?.message||"تعذر التسجيل");return;}
+  const done=`✅ تم تسجيل ${money(data.amount)} من ${data.member_name}.`;
+  await loadSubscriptions();
+  $("subMessage").textContent=done;
+}
+async function loadSubPending(){
+  const box=$("subPending");
+  const {data,error}=await sb().from("subscriptions").select("id,amount,status,collected_at,member:scout_profiles!subscriptions_member_id_fkey(full_name),collector:scout_profiles!subscriptions_collected_by_fkey(full_name)").eq("season",season).order("collected_at",{ascending:false});
+  if(error){box.classList.remove("hidden");empty(box,"تعذر تحميل الاشتراكات: "+error.message);return;}
+  const rows=data||[];
+  const sum=s=>rows.filter(r=>r.status===s).reduce((a,r)=>a+Number(r.amount),0);
+  box.replaceChildren(E("h3","حصيلة الموسم"),E("p",`مؤكد: ${money(sum("confirmed"))} — بانتظار التأكيد: ${money(sum("collected"))}`,"status"));
+  const pend=rows.filter(r=>r.status==="collected");
+  if(pend.length){
+    box.append(E("h3","بانتظار تأكيد الاستلام"));
+    pend.forEach(r=>{
+      const row=E("div",null,"line");const t=E("div");
+      t.append(E("strong",r.member?.full_name||"—"),E("div",`${money(r.amount)} — حصّله ${r.collector?.full_name||"—"} ${fmt(r.collected_at)}`,"status"));
+      const b=E("button","تأكيد الاستلام");b.onclick=async()=>{b.disabled=true;const x=await sb().rpc("confirm_subscription",{p_id:r.id});if(x.error||!x.data?.ok){alert(x.error?.message||x.data?.message||"تعذر التأكيد");b.disabled=false;return;}loadSubscriptions();};
+      row.append(t,b);box.append(row);
+    });
+  }
+  box.classList.remove("hidden");
+}
+window.saveSubConfig=async function(){
+  if(!isDistrict())return;
+  const s=$("subSeasonInput").value.trim(),a=$("subAmountInput").value;
+  if(!s||a===""||Number(a)<0){alert("أدخل الموسم والمبلغ.");return;}
+  const {data,error}=await sb().from("subscription_config").update({season:s,annual_amount:Number(a)}).eq("id",1).select("id");
+  if(error||!data?.length){alert("تعذر الحفظ: "+(error?.message||"غير مصرح"));return;}
+  loadSubscriptions();
+};
+window.renderSubMembers=renderSubMembers;
+
+/* ---------- سجل العمليات ---------- */
+let auditRows=[];
+async function loadAudit(){
+  const box=$("auditList");box.textContent="جارٍ التحميل...";
+  const {data,error}=await sb().from("audit_log").select("id,at,actor_name,action,entity_name,details").order("at",{ascending:false}).limit(300);
+  if(error){empty(box,"تعذر التحميل: "+error.message);return;}
+  auditRows=data||[];renderAudit();
+}
+function renderAudit(){
+  const box=$("auditList"),term=($("auditSearch").value||"").trim().toLowerCase();
+  const rows=auditRows.filter(r=>!term||[r.actor_name,r.entity_name,ACTIONS[r.action]||r.action].join(" ").toLowerCase().includes(term));
+  if(!rows.length){empty(box,"لا توجد عمليات مسجلة.");return;}
+  box.replaceChildren();
+  rows.forEach(r=>{
+    const row=E("div",null,"line");const t=E("div");
+    t.append(E("strong",(ACTIONS[r.action]||r.action)+(r.entity_name?" — "+r.entity_name:"")),E("div",`${r.actor_name||"النظام"} · ${fmt(r.at)}`,"status"));
+    row.append(t);box.append(row);
+  });
+}
+window.renderAudit=renderAudit;
+
+/* ---------- النسخ الاحتياطي ---------- */
+async function loadBackups(){
+  const box=$("backupList");box.textContent="جارٍ التحميل...";
+  const {data,error}=await sb().storage.from("backups").list("",{limit:50,sortBy:{column:"name",order:"desc"}});
+  if(error){empty(box,"تعذر التحميل: "+error.message);return;}
+  const files=(data||[]).filter(f=>/^backup-.*\.json$/.test(f.name));
+  if(!files.length){empty(box,"لا توجد نسخ بعد. اضغط «نسخ احتياطي الآن».");return;}
+  box.replaceChildren();
+  files.forEach(f=>{
+    const row=E("div",null,"line");
+    const kb=f.metadata?.size?Math.max(1,Math.round(f.metadata.size/1024))+" ك.ب":"";
+    row.append(E("div",null),E("span",kb,"status"));
+    row.firstChild.append(E("strong",f.name.replace("backup-","").replace(".json","")));
+    const b=E("button","تنزيل","secondary");
+    b.onclick=async()=>{const x=await sb().storage.from("backups").createSignedUrl(f.name,60,{download:f.name});if(x.error){alert(x.error.message);return;}const a=document.createElement("a");a.href=x.data.signedUrl;a.download=f.name;document.body.append(a);a.click();a.remove();};
+    row.append(b);box.append(row);
+  });
+}
+window.runBackupNow=async function(){
+  const msg=$("backupMessage"),btn=$("backupNowButton");
+  btn.disabled=true;msg.textContent="جارٍ إنشاء النسخة...";
+  try{
+    const {data,error}=await sb().functions.invoke("daily-tasks",{body:{task:"backup"}});
+    if(error)throw error;if(data?.error)throw new Error(data.error);
+    msg.textContent="✅ تم إنشاء النسخة: "+(data?.backup?.file||"");
+    await loadBackups();
+  }catch(e){msg.textContent="❌ تعذر إنشاء النسخة: "+(e.message||e);}
+  btn.disabled=false;
+};
+
+const prev=showSection;
+showSection=function(id){
+  prev.apply(this,arguments);
+  if(id==="homeSection")loadAbsencePanel(false);
+  if(id==="subscriptionsSection")loadSubscriptions();
+  if(id==="auditSection"&&isDistrict())loadAudit();
+  if(id==="backupSection"&&isDistrict())loadBackups();
+};
+})();
+</script>
+<div id="offlineBar" class="hidden" role="status" aria-live="polite"></div>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const K_Q="kachaf_queue",K_MAP="kachaf_qrmap",K_SESS="kachaf_sessions",K_PROF="kachaf_profile";
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const read=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}};
+const write=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+const drop=k=>{try{localStorage.removeItem(k);}catch(e){}};
+const isNet=e=>!!e&&(e.__timeout||/failed to fetch|networkerror|load failed|network request failed|fetch/i.test(String(e.message||e)));
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej({__timeout:true,message:"timeout"}),ms))]);
+const sb=()=>supabaseClient;
+let failures=[],doneNote="",doneTimer=null;
+
+/* ---------- الشريط السفلي ---------- */
+function banner(){
+  const bar=$("offlineBar");if(!bar)return;
+  const mine=read(K_Q,[]).filter(i=>i.by===currentUser?.id);
+  let text="",cls="";
+  if(failures.length){text=`⚠️ تعذرت مزامنة ${failures.length} حضور: ${failures[0].msg}${failures.length>1?" ...":""} (اضغط للإخفاء)`;cls="bad";}
+  else if(!navigator.onLine){text=mine.length?`📴 بلا إنترنت — ${mine.length} حضور محفوظ على الهاتف`:"📴 بلا إنترنت — يمكنك مواصلة مسح الرموز وسيتم الإرسال لاحقاً";cls="off";}
+  else if(mine.length){text=`⏳ جارٍ مزامنة ${mine.length} حضور...`;cls="sync";}
+  else if(doneNote){text=doneNote;cls="ok";}
+  bar.textContent=text;bar.className=text?cls:"hidden";
+}
+window.addEventListener("online",()=>{banner();syncQueue();});
+window.addEventListener("offline",banner);
+document.addEventListener("click",e=>{if(e.target.id==="offlineBar"&&failures.length){failures=[];banner();}});
+
+/* ---------- المزامنة ---------- */
+let syncing=false;
+async function syncQueue(){
+  if(syncing||!navigator.onLine||!currentUser)return;
+  const mine=read(K_Q,[]).filter(i=>i.by===currentUser.id);
+  if(!mine.length)return;
+  syncing=true;banner();
+  let ok=0;
+  try{
+    for(const it of mine){
+      let res;
+      try{res=await withTimeout(sb().rpc("record_attendance_offline",{p_qr_token:it.code,p_activity_id:it.activityId,p_scanned_at:it.at}),15000);}
+      catch(e){break;}
+      if(res.error)break;
+      const q=read(K_Q,[]).filter(x=>x.id!==it.id);write(K_Q,q);
+      if(res.data&&res.data.ok)ok++;
+      else failures.push({name:it.name,msg:`${it.name||"عضو"}: ${res.data?.message||"رُفض التسجيل"}`});
+    }
+  }finally{syncing=false;}
+  if(ok){doneNote=`✅ تمت مزامنة ${ok} حضور`;clearTimeout(doneTimer);doneTimer=setTimeout(()=>{doneNote="";banner();},6000);if(typeof loadTodayAttendance==="function")loadTodayAttendance();}
+  banner();
+}
+window.syncOfflineQueue=syncQueue;
+setInterval(syncQueue,30000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncQueue();});
+
+/* ---------- المسح ---------- */
+function queueScan(code,activityId,msg){
+  const map=read(K_MAP,{});
+  const hasMap=Object.keys(map).length>0;
+  if(!UUID.test(code)||(hasMap&&!map[code])){msg.textContent="❌ رمز غير معروف في قائمتك.";return false;}
+  const q=read(K_Q,[]);
+  const name=map[code]||"العضو";
+  if(q.some(i=>i.code===code&&i.activityId===activityId)){msg.textContent=`ℹ️ ${name}: سبق مسحه (بانتظار المزامنة).`;return true;}
+  q.push({id:(crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random())),code,activityId,name,at:new Date().toISOString(),by:currentUser?.id});
+  write(K_Q,q);
+  msg.textContent=`📴 حُفظ حضور ${name} على الهاتف — سيُرسل عند عودة الشبكة.`;
+  if(navigator.vibrate)navigator.vibrate(150);
+  banner();
+  loadTodayAttendance();
+  return true;
+}
+handleScannedMember=async function(rawValue){
+  const code=String(rawValue||"").trim(),msg=$("scanMessage");
+  if(!code)return;
+  if(!selectedActivityId){msg.textContent="⚠️ يجب اختيار حصة أولاً.";return;}
+  const activityId=selectedActivityId,key=`${activityId}:${code}`;
+  if(pendingAttendanceScans.has(key)||processedAttendanceScans.has(key))return;
+  pendingAttendanceScans.add(key);
+  try{
+    if(!navigator.onLine){if(queueScan(code,activityId,msg))processedAttendanceScans.add(key);return;}
+    msg.textContent="⏳ جارٍ التحقق من العضو وتسجيل حضوره...";
+    let res;
+    try{res=await withTimeout(sb().rpc("record_scout_attendance_by_qr_token",{p_qr_token:code,p_activity_id:activityId}),10000);}
+    catch(e){if(isNet(e)){if(queueScan(code,activityId,msg))processedAttendanceScans.add(key);return;}throw e;}
+    const {data,error}=res;
+    if(error){if(isNet(error)){if(queueScan(code,activityId,msg))processedAttendanceScans.add(key);return;}throw error;}
+    if(!data||data.ok!==true)throw new Error(data?.message||"لم يتم تسجيل الحضور.");
+    processedAttendanceScans.add(key);
+    msg.textContent=data.already_recorded?`ℹ️ ${data.member_name}: سبق تسجيل حضوره في هذه الحصة.`:`✅ تم تسجيل حضور ${data.member_name} بنجاح.`;
+    await loadTodayAttendance();
+    if(navigator.vibrate)navigator.vibrate(data.already_recorded?60:150);
+  }catch(error){
+    msg.textContent="❌ لم يتم تسجيل الحضور: "+(error.message||error);
+    console.error("QR Attendance Error:",error);
+  }finally{pendingAttendanceScans.delete(key);}
+};
+
+/* ---------- قائمة اليوم (محلياً عند انقطاع الشبكة) ---------- */
+const baseToday=loadTodayAttendance;
+loadTodayAttendance=async function(){
+  const box=$("todayAttendanceList");
+  const pending=read(K_Q,[]).filter(i=>i.activityId===selectedActivityId&&i.by===currentUser?.id);
+  if(!navigator.onLine&&box&&selectedActivityId){
+    box.replaceChildren();
+    const p=document.createElement("p");p.className="status";
+    p.textContent=pending.length?`بانتظار المزامنة: ${pending.length}`:"لا توجد تسجيلات محلية بعد.";
+    box.append(p);
+    pending.forEach(i=>{const d=document.createElement("div");d.className="group-item";const s=document.createElement("strong");s.textContent=i.name;const t=document.createElement("span");t.className="status";t.textContent="📴 "+new Date(i.at).toLocaleTimeString("ar-DZ",{hour:"2-digit",minute:"2-digit"});d.append(s,t);box.append(d);});
+    return;
+  }
+  await baseToday.apply(this,arguments);
+  if(box&&pending.length){
+    const h=document.createElement("p");h.className="status";h.textContent=`بانتظار المزامنة: ${pending.length}`;box.append(h);
+    pending.forEach(i=>{const d=document.createElement("div");d.className="group-item";const s=document.createElement("strong");s.textContent=i.name;const t=document.createElement("span");t.className="status";t.textContent="⏳";d.append(s,t);box.append(d);});
+  }
+};
+
+/* ---------- الحصص من الذاكرة عند انقطاع الشبكة ---------- */
+const baseSessions=loadAttendanceSessions;
+loadAttendanceSessions=async function(){
+  if(navigator.onLine){
+    await baseSessions.apply(this,arguments);
+    if(attendanceSessions&&attendanceSessions.length)write(K_SESS,attendanceSessions);
+    return;
+  }
+  const select=$("attendanceSessionSelect"),message=$("selectedSessionMessage");
+  if(!select)return;
+  attendanceSessions=read(K_SESS,[]);
+  select.replaceChildren(new Option("اختر الحصة",""));
+  attendanceSessions.forEach(s=>select.add(new Option(`${s.title} — ${s.activity_date||""}`,s.id)));
+  if(selectedActivityId&&attendanceSessions.some(x=>x.id===selectedActivityId))select.value=selectedActivityId;else{selectedActivityId=null;select.value="";}
+  message.textContent=attendanceSessions.length?"📴 وضع بلا إنترنت: الحصص المحفوظة على الهاتف.":"📴 لا توجد حصص محفوظة. افتح الحصة مرة وأنت متصل قبل الخروج.";
+  if(selectedActivityId)loadTodayAttendance();
+};
+
+/* ---------- تخزين ما يلزم للعمل بلا شبكة ---------- */
+async function refreshOfflineCache(){
+  if(!navigator.onLine||!currentUser||window.currentRole==="scout")return;
+  try{
+    const {data,error}=await sb().from("scout_profiles").select("qr_token,full_name").eq("role","scout").eq("active",true);
+    if(error||!data)return;
+    const map={};data.forEach(m=>{if(m.qr_token)map[m.qr_token]=m.full_name;});
+    write(K_MAP,map);
+  }catch(e){}
+}
+const baseLoadProfile=loadCurrentProfile;
+loadCurrentProfile=async function(){const d=await baseLoadProfile.apply(this,arguments);write(K_PROF,d);return d;};
+const baseOpen=openApplication;
+openApplication=async function(){
+  await baseOpen.apply(this,arguments);
+  refreshOfflineCache();syncQueue();banner();
+  if(navigator.onLine&&window.currentRole!=="scout"&&typeof loadAttendanceSessions==="function")loadAttendanceSessions();
+};
+const baseLogout=logoutUser;
+logoutUser=async function(){
+  await baseLogout.apply(this,arguments);
+  if(!currentUser){drop(K_MAP);drop(K_SESS);drop(K_PROF);}
+};
+
+/* ---------- فتح التطبيق بلا إنترنت ---------- */
+const hasStoredSession=()=>{try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^sb-.*-auth-token$/.test(k)&&localStorage.getItem(k))return true;}}catch(e){}return false;};
+const baseCheck=checkLogin;
+checkLogin=async function(){
+  const prof=read(K_PROF,null);
+  if(!navigator.onLine&&prof&&hasStoredSession()){
+    currentProfile=prof;currentUser={id:prof.user_id};
+    window.currentRole=prof.role;window.currentGroupId=prof.group_id;window.currentUnitId=prof.unit_id;
+    $("loginBox").classList.add("hidden");$("appContent").classList.remove("hidden");
+    $("welcomeText").textContent="مرحباً "+(prof.full_name||"");
+    showSection("homeSection");applyScoutView();banner();
+    $("loadingScreen")?.classList.add("hidden");
+    window.__offlineStart=true;
+    window.addEventListener("online",()=>{if(window.__offlineStart)setTimeout(()=>location.reload(),800);},{once:true});
+    return;
+  }
+  return baseCheck.apply(this,arguments);
+};
+banner();
+})();
+</script>
+</body></html>
