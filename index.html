@@ -838,7 +838,11 @@ async function enablePush() {
     if (perm !== "granted") { alert("لم يتم السماح بالتنبيهات."); return; }
     const reg = await navigator.serviceWorker.ready;
     const {data, error} = await supabaseClient.functions.invoke("notify", {body: {kind: "public_key"}});
-    if (error || !data?.public_key) throw new Error("تعذر تحميل مفتاح التنبيهات");
+    if (error || !data?.public_key) {
+      let d = error?.message || "";
+      try { d += " - " + JSON.stringify(await error.context.json()); } catch (e) {}
+      throw new Error("تعذر تحميل مفتاح التنبيهات: " + d);
+    }
     const raw = atob(data.public_key.replace(/-/g, "+").replace(/_/g, "/"));
     const key = Uint8Array.from(raw, c => c.charCodeAt(0));
     const old = await reg.pushManager.getSubscription();
