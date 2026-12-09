@@ -1,6 +1,25 @@
 const LIBS = "kachaf-libs-v2";
-self.addEventListener("install", () => self.skipWaiting());
+const SHELL = "kachaf-shell-v1";
+const SHELL_FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
+self.addEventListener("install", e => {
+  e.waitUntil(caches.open(SHELL).then(c => Promise.allSettled(SHELL_FILES.map(f => c.add(f)))).then(() => self.skipWaiting()));
+});
 self.addEventListener("activate", e => e.waitUntil(self.clients.claim()));
+self.addEventListener("fetch", e => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== "GET" || u.origin !== self.location.origin) return;
+  e.respondWith((async () => {
+    const cache = await caches.open(SHELL);
+    const net = fetch(e.request);
+    const first = await Promise.race([net.catch(() => null), new Promise(res => setTimeout(() => res(null), 4000))]);
+    if (first) {
+      if (first.ok) cache.put(e.request, first.clone());
+      return first;
+    }
+    const hit = (await cache.match(e.request, { ignoreSearch: true })) || (e.request.mode === "navigate" ? await cache.match("index.html") : null);
+    return hit || net.catch(() => Response.error());
+  })());
+});
 self.addEventListener("fetch", e => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || !/(cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)$/.test(u.hostname)) return;
