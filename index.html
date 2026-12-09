@@ -170,7 +170,7 @@
 </head>
 <body>
 <div id="loadingScreen"><div class="symbol">⚜️</div><h2>كشّاف</h2><p>جارٍ التحقق من الجلسة...</p></div>
-<div id="loginBox" class="panel login"><div style="font-size:45px">⚜️</div><h2>تطبيق كشّاف</h2><p>فضاء إدارة المقاطعة الكشفية</p><input id="loginEmail" type="text" placeholder="البريد الإلكتروني أو اسم المستخدم" autocomplete="username"><input id="loginPassword" type="password" placeholder="كلمة المرور" autocomplete="current-password"><button id="loginButton" onclick="loginUser()">تسجيل الدخول</button><p id="loginMessage" class="status" aria-live="polite"></p></div>
+<div id="loginBox" class="panel login"><div style="font-size:45px">⚜️</div><h2>تطبيق كشّاف</h2><p>فضاء إدارة المقاطعة الكشفية</p><input id="loginEmail" type="text" placeholder="البريد الإلكتروني أو اسم المستخدم" autocomplete="username"><input id="loginPassword" type="password" placeholder="كلمة المرور" autocomplete="current-password"><button id="loginButton" onclick="loginUser()">تسجيل الدخول</button><button class="secondary" onclick="alert('قائد فوج أو وحدة: اتصل برئيس المقاطعة ليعطيك كلمة مرور جديدة.\nرئيس المقاطعة: تُغيَّر كلمة المرور من لوحة Supabase.')">نسيت كلمة المرور؟</button><button class="secondary" onclick="startScoutLogin()">⚜️ دخول الكشاف (مسح بطاقتي)</button><div id="scoutScanner" style="width:100%"></div><p id="loginMessage" class="status" aria-live="polite"></p></div>
 <div id="appContent" class="hidden"><header><h1 id="appTitle">⚜️ كشّاف</h1><p id="welcomeText">مرحباً بك في فضاء المقاطعة الكشفية</p></header><div class="container">
 <div class="panel topbar"><div><strong id="organizationName">الكشافة الإسلامية الجزائرية</strong><div class="status" id="districtName">مقاطعة سيدي عيسى</div></div><button class="danger" onclick="logoutUser()">تسجيل الخروج</button></div>
 <div id="homeSection" class="section active"><div class="panel"><h2>مرحباً بك في تطبيق كشّاف</h2><p id="descriptionText">المنصة الرقمية لتسيير وتنظيم النشاط الكشفي.</p><p id="functionTestMessage" class="status"></p></div><div class="grid">
@@ -364,7 +364,7 @@ window.currentRole=null;window.currentGroupId=null;window.currentUnitId=null;
 const scoutStages=["الأشبال","الكشاف","الرواد","الجوالة","الزهرات","المرشدات","المتقدمات","الدليلات"];
 function showLogin(){document.getElementById("loginBox").classList.remove("hidden");document.getElementById("appContent").classList.add("hidden");}
 async function loadCurrentProfile(){const {data:{user},error:authError}=await supabaseClient.auth.getUser();if(authError||!user)throw new Error("تعذر التحقق من المستخدم");currentUser=user;const {data,error}=await supabaseClient.from("scout_profiles").select("user_id,full_name,username,role,group_id,unit_id,active").eq("user_id",user.id).single();if(error)throw new Error("تعذر تحميل ملف المستخدم: "+error.message);if(!data||data.active!==true)throw new Error("الحساب غير نشط أو لا يملك ملفاً صالحاً");currentProfile=data;window.currentRole=data.role;window.currentGroupId=data.group_id;window.currentUnitId=data.unit_id;document.getElementById("welcomeText").textContent="مرحباً "+(data.full_name||"");return data;}
-async function openApplication(){await loadCurrentProfile();document.getElementById("loginBox").classList.add("hidden");document.getElementById("appContent").classList.remove("hidden");showSection("homeSection");loadSettings();await renderGroups();await configureMemberCreation();setContentPermissions();if(window.currentRole==="district_leader")await configureLeaderAccess();else document.getElementById("leaderAccountsCard").classList.add("hidden");}
+async function openApplication(){await loadCurrentProfile();document.getElementById("loginBox").classList.add("hidden");document.getElementById("appContent").classList.remove("hidden");showSection("homeSection");loadSettings();applyScoutView();if(window.currentRole!=="scout"){await renderGroups();await configureMemberCreation();}setContentPermissions();if(window.currentRole==="district_leader")await configureLeaderAccess();else document.getElementById("leaderAccountsCard").classList.add("hidden");}
 async function loginUser(){const loginValue=document.getElementById("loginEmail").value.trim().toLowerCase(),password=document.getElementById("loginPassword").value,message=document.getElementById("loginMessage"),button=document.getElementById("loginButton");if(!loginValue||!password){message.textContent="يرجى إدخال اسم المستخدم وكلمة المرور";return;}const email=loginValue.includes("@")?loginValue:`${loginValue}@kachaf.local`;button.disabled=true;message.textContent="جارٍ التحقق من بيانات الدخول...";try{const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)throw error;if(!data.user)throw new Error("لم يتم العثور على المستخدم");await openApplication();message.textContent="تم تسجيل الدخول بنجاح ⚜️";document.getElementById("loginPassword").value="";}catch(error){console.error("Login error:",error);await supabaseClient.auth.signOut();currentUser=null;currentProfile=null;window.currentRole=null;window.currentGroupId=null;window.currentUnitId=null;showLogin();message.textContent="تعذر تسجيل الدخول: "+error.message;}finally{button.disabled=false;}}
 async function checkLogin(){const loading=document.getElementById("loadingScreen");try{const {data,error}=await supabaseClient.auth.getSession();if(error)throw error;if(!data.session){showLogin();return;}await openApplication();}catch(error){console.error("Session error:",error);await supabaseClient.auth.signOut();currentUser=null;currentProfile=null;window.currentRole=null;window.currentGroupId=null;window.currentUnitId=null;showLogin();document.getElementById("loginMessage").textContent="يرجى تسجيل الدخول مجدداً: "+error.message;}finally{loading.classList.add("hidden");}}
 async function logoutUser(){const {error}=await supabaseClient.auth.signOut();if(error){alert("تعذر تسجيل الخروج: "+error.message);return;}currentUser=null;currentProfile=null;window.currentRole=null;window.currentGroupId=null;window.currentUnitId=null;document.getElementById("leaderAccountsCard").classList.add("hidden");document.getElementById("loginEmail").value="";document.getElementById("loginPassword").value="";document.getElementById("loginMessage").textContent="";showLogin();}
@@ -678,6 +678,58 @@ async function exportMembers() {
   link.download = "kachaf-members.csv";
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+}
+
+function applyScoutView() {
+  const scout = window.currentRole === "scout";
+  document.querySelectorAll("#homeSection .card").forEach(card => {
+    const k = card.getAttribute("onclick") || "";
+    if (!k.includes("showSection")) return;
+    card.classList.toggle("hidden", scout && !/lessonsSection|activitiesSection|newsSection/.test(k));
+  });
+}
+
+let scoutScanner = null;
+async function startScoutLogin() {
+  const msg = document.getElementById("loginMessage");
+  const box = document.getElementById("scoutScanner");
+  if (scoutScanner) {
+    try { await scoutScanner.stop(); } catch (e) {}
+    scoutScanner = null;
+    box.replaceChildren();
+    return;
+  }
+  msg.textContent = "وجّه الكاميرا نحو QR تاع بطاقتك";
+  scoutScanner = new Html5Qrcode("scoutScanner");
+  const done = async () => {
+    try { await scoutScanner?.stop(); } catch (e) {}
+    scoutScanner = null;
+    box.replaceChildren();
+  };
+  try {
+    await scoutScanner.start({facingMode: "environment"}, {fps: 10, qrbox: 220}, async text => {
+      const id = (String(text).match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i) || [])[0];
+      if (!id) return;
+      await done();
+      msg.textContent = "جارٍ التحقق من البطاقة...";
+      try {
+        const {data, error} = await supabaseClient.functions.invoke("scout-login", {body: {qr_token: id}});
+        if (error || !data?.token_hash) throw new Error("بطاقة غير صالحة");
+        const res = await supabaseClient.auth.verifyOtp({token_hash: data.token_hash, type: "magiclink"});
+        if (res.error) throw res.error;
+        await openApplication();
+        msg.textContent = "";
+      } catch (e) {
+        await supabaseClient.auth.signOut();
+        window.currentRole = null;
+        showLogin();
+        msg.textContent = "تعذر الدخول: " + e.message;
+      }
+    });
+  } catch (e) {
+    scoutScanner = null;
+    msg.textContent = "تعذر تشغيل الكاميرا: " + e;
+  }
 }
 
 async function showStoppedMembers() {
