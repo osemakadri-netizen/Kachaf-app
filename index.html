@@ -245,7 +245,7 @@ footer{text-align:center;padding:20px 16px 28px;color:var(--muted);font-size:12.
 #myCardFrame{display:block;width:100%;max-width:350px;height:235px;border:0;margin:6px auto}
 .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}.stat{background:var(--g1);border-radius:14px;padding:12px;text-align:center;cursor:pointer}.stat strong{display:block;font-size:24px;color:var(--g8)}.stat span{font-size:12.5px;color:var(--muted)}
 .readers{margin-top:10px;padding:12px;border-radius:14px;background:var(--g0);border:1px solid var(--line)}.readers .filters{margin:8px 0}.readers-btn{margin-top:8px}
-#repMonBody table{width:100%;min-width:520px;border-collapse:collapse;font-size:12px;margin-bottom:8px}#repMonBody th,#repMonBody td{border:1px solid var(--line);padding:5px 7px;text-align:right}#repMonBody th{background:var(--g8);color:#fff;font-weight:600}</style>
+#repMonBody table{width:100%;min-width:520px;border-collapse:collapse;font-size:12px;margin-bottom:8px}#repMonBody th,#repMonBody td{border:1px solid var(--line);padding:5px 7px;text-align:right}#repMonBody th{background:var(--g8);color:#fff;font-weight:600}.lesson-img{display:block;width:100%;max-width:560px;border-radius:12px;margin:8px 0;cursor:zoom-in;background:var(--g1)}</style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b3a29"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'"></head>
 <body>
 <div id="loadingScreen"><img src="icon-192.png" alt=""><h2>كشّاف</h2><p>جارٍ التحقق من الجلسة...</p></div>
@@ -265,7 +265,7 @@ footer{text-align:center;padding:20px 16px 28px;color:var(--muted);font-size:12.
 <button onclick="createLessonCategory()">إضافة القسم</button><p id="lessonCategoryMessage" class="status"></p>
 <hr><h3>إضافة درس</h3><label>القسم الفرعي</label><select id="lessonCategorySelect"><option value="">اختر القسم</option></select>
 <input id="lessonTitle" placeholder="عنوان الدرس"><textarea id="lessonContent" rows="5" placeholder="محتوى الدرس..."></textarea>
-<input id="lessonAttachment" type="url" placeholder="رابط ملف أو فيديو (اختياري)">
+<input id="lessonAttachment" type="url" placeholder="رابط ملف أو فيديو (اختياري)"><label for="lessonImages">صور الدرس (اختياري، حتى 12 صورة)</label><input id="lessonImages" type="file" accept="image/*" multiple><p id="lessonImagesInfo" class="status"></p>
 <button onclick="createLesson()">نشر الدرس</button><p id="lessonMessage" class="status"></p></div>
 <div class="form-grid"><div><label>تصفية حسب القسم</label><select id="lessonFilter" onchange="loadLessons()"><option value="">كل الأقسام</option></select></div><div><label>بحث في الدروس</label><input id="lessonSearch" placeholder="عنوان الدرس..." oninput="renderLessons()"></div></div>
 <div id="lessonCategories" class="grid"></div><div id="lessonsList"></div>
@@ -2228,14 +2228,40 @@ async function loadLessons(){
   (cats||[]).forEach(c=>{filter.add(new Option(c.name,c.id));select.add(new Option(c.name,c.id));});if(chosen&&cats.some(c=>c.id===chosen))filter.value=chosen;
   categoriesBox.replaceChildren();if(!cats?.length)categoriesBox.append(safeText("p","لا توجد أقسام فرعية منشورة بعد.","status"));
   cats.forEach(c=>{const card=document.createElement("div");card.className="card";card.append(safeText("div","📚","symbol"),safeText("h3",c.name));const b=document.createElement("button");b.textContent="عرض الدروس";b.onclick=()=>{filter.value=c.id;loadLessons();};card.append(b);if(contentCanManage()&&(window.currentRole==="district_leader"||c.group_id===window.currentGroupId)){const d=document.createElement("button");d.className="danger";d.textContent="حذف القسم";d.onclick=()=>deleteLessonCategory(c.id,c.name);card.append(d);}categoriesBox.append(card);});
-  let lq=supabaseClient.from("scout_lessons").select("id,category_id,title,content,attachment_url,group_id,created_at").order("created_at",{ascending:false});lq=contentScopeQuery(lq);if(filter.value)lq=lq.eq("category_id",filter.value);const {data:lessons,error:le}=await lq;if(le)throw le;
+  let lq=supabaseClient.from("scout_lessons").select("id,category_id,title,content,attachment_url,image_urls,group_id,created_at").order("created_at",{ascending:false});lq=contentScopeQuery(lq);if(filter.value)lq=lq.eq("category_id",filter.value);const {data:lessons,error:le}=await lq;if(le)throw le;
   window._kachafLessons=lessons||[];renderLessons();
  }catch(e){categoriesBox.textContent="تعذر تحميل الأقسام: "+e.message;}
 }
-function renderLessons(){const box=document.getElementById("lessonsList");if(!box)return;box.replaceChildren();const term=(document.getElementById("lessonSearch")?.value||"").trim().toLowerCase();const rows=(window._kachafLessons||[]).filter(x=>(x.title||"").toLowerCase().includes(term));if(!rows.length){box.append(safeText("p","لا توجد دروس مطابقة.","status"));return;}rows.forEach(x=>{const card=document.createElement("article");card.className="panel";card.dataset.id=x.id;card.append(safeText("h3","📖 "+x.title),safeText("p",x.content||""));if(/^https?:\/\//i.test(x.attachment_url||"")){const a=document.createElement("a");a.href=x.attachment_url;a.target="_blank";a.rel="noopener";a.textContent="📎 فتح المرفق";card.append(a);}if(contentCanManage()&&(window.currentRole==="district_leader"||x.group_id===window.currentGroupId)){const del=document.createElement("button");del.className="danger";del.textContent="حذف الدرس";del.onclick=()=>deleteLesson(x.id);card.append(del);}box.append(card);});}
+function renderLessons(){const box=document.getElementById("lessonsList");if(!box)return;box.replaceChildren();const term=(document.getElementById("lessonSearch")?.value||"").trim().toLowerCase();const rows=(window._kachafLessons||[]).filter(x=>(x.title||"").toLowerCase().includes(term));if(!rows.length){box.append(safeText("p","لا توجد دروس مطابقة.","status"));return;}rows.forEach(x=>{const card=document.createElement("article");card.className="panel";card.dataset.id=x.id;card.append(safeText("h3","📖 "+x.title));if(x.content)card.append(safeText("p",x.content));(x.image_urls||[]).forEach(u=>{if(!/^https:\/\//i.test(u))return;const im=document.createElement("img");im.src=u;im.alt=x.title;im.loading="lazy";im.className="lesson-img";im.onclick=()=>window.open(u,"_blank","noopener");card.append(im);});if(/^https?:\/\//i.test(x.attachment_url||"")){const a=document.createElement("a");a.href=x.attachment_url;a.target="_blank";a.rel="noopener";a.textContent="📎 فتح المرفق";card.append(a);}if(contentCanManage()&&(window.currentRole==="district_leader"||x.group_id===window.currentGroupId)){const del=document.createElement("button");del.className="danger";del.textContent="حذف الدرس";del.onclick=()=>deleteLesson(x.id);card.append(del);}box.append(card);});}
 async function createLessonCategory(){if(!contentCanManage())return;const name=document.getElementById("lessonCategoryName").value.trim(),msg=document.getElementById("lessonCategoryMessage");if(!name){msg.textContent="أدخل اسم القسم.";return;}const {error}=await supabaseClient.from("lesson_categories").insert({name,group_id:contentWriteScope(),created_by:currentUser.id});msg.textContent=error?"تعذر الحفظ: "+error.message:"تم إنشاء القسم.";if(!error){document.getElementById("lessonCategoryName").value="";await loadLessons();}}
-async function createLesson(){if(!contentCanManage())return;const category_id=document.getElementById("lessonCategorySelect").value,title=document.getElementById("lessonTitle").value.trim(),content=document.getElementById("lessonContent").value.trim(),attachment_url=document.getElementById("lessonAttachment").value.trim()||null,msg=document.getElementById("lessonMessage");if(!category_id||!title||!content){msg.textContent="اختر القسم وأدخل عنوان الدرس ومحتواه.";return;}const {error}=await supabaseClient.from("scout_lessons").insert({category_id,title,content,attachment_url,published:true,group_id:contentWriteScope(),created_by:currentUser.id});msg.textContent=error?"تعذر النشر: "+error.message:"تم نشر الدرس بنجاح.";if(!error){["lessonTitle","lessonContent","lessonAttachment"].forEach(id=>document.getElementById(id).value="");await loadLessons();}}
-async function deleteLesson(id){if(!confirm("حذف هذا الدرس؟"))return;const {error}=await supabaseClient.from("scout_lessons").delete().eq("id",id);if(error)alert("تعذر الحذف: "+error.message);else loadLessons();}
+
+async function shrinkImage(file){
+  const MAX=1280;let bmp;
+  try{bmp=await createImageBitmap(file,{imageOrientation:"from-image"});}catch(e){
+    bmp=await new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{URL.revokeObjectURL(u);res(im);};im.onerror=()=>rej(new Error("صورة غير صالحة"));im.src=u;});
+  }
+  const w=bmp.width||bmp.naturalWidth,h=bmp.height||bmp.naturalHeight,k=Math.min(1,MAX/Math.max(w,h));
+  const c=document.createElement("canvas");c.width=Math.round(w*k);c.height=Math.round(h*k);
+  const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(bmp,0,0,c.width,c.height);
+  return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error("تعذر ضغط الصورة")),"image/jpeg",0.82));
+}
+async function uploadLessonImages(files,msg){
+  const list=[...(files||[])].filter(f=>/^image\//.test(f.type));
+  if(!list.length)return [];
+  if(list.length>12)throw new Error("الحد الأقصى 12 صورة للدرس.");
+  const out=[];
+  for(let i=0;i<list.length;i++){
+    if(msg)msg.textContent="جارٍ رفع الصورة "+(i+1)+" من "+list.length+"...";
+    const blob=await shrinkImage(list[i]);
+    const path=currentUser.id+"/"+(crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+i)+".jpg";
+    const {error}=await supabaseClient.storage.from("lesson-images").upload(path,blob,{contentType:"image/jpeg",cacheControl:"31536000"});
+    if(error)throw error;
+    out.push(supabaseClient.storage.from("lesson-images").getPublicUrl(path).data.publicUrl);
+  }
+  return out;
+}
+async function createLesson(){if(!contentCanManage())return;const category_id=document.getElementById("lessonCategorySelect").value,title=document.getElementById("lessonTitle").value.trim(),content=document.getElementById("lessonContent").value.trim(),attachment_url=document.getElementById("lessonAttachment").value.trim()||null,msg=document.getElementById("lessonMessage");if(!category_id||!title||(!content&&!(document.getElementById("lessonImages")?.files.length))){msg.textContent="اختر القسم وأدخل عنوان الدرس ثم نصه أو صوره.";return;}let image_urls=[];try{image_urls=await uploadLessonImages(document.getElementById("lessonImages")?.files,msg);}catch(e){msg.textContent="تعذر رفع الصور: "+(e.message||e);return;}if(!content&&!image_urls.length){msg.textContent="أدخل نص الدرس أو أرفق صوراً.";return;}const {error}=await supabaseClient.from("scout_lessons").insert({category_id,title,content:content||null,attachment_url,...(image_urls.length?{image_urls}:{}),published:true,group_id:contentWriteScope(),created_by:currentUser.id});msg.textContent=error?"تعذر النشر: "+error.message:"تم نشر الدرس بنجاح.";if(!error){["lessonTitle","lessonContent","lessonAttachment","lessonImages"].forEach(id=>{const e=document.getElementById(id);if(e)e.value="";});await loadLessons();}}
+async function deleteLesson(id){if(!confirm("حذف هذا الدرس؟"))return;try{const l=(window._kachafLessons||[]).find(z=>z.id===id);const paths=(l?.image_urls||[]).map(u=>{const m=String(u).match(/\/lesson-images\/(.+)$/);return m?decodeURIComponent(m[1]):null;}).filter(Boolean);if(paths.length)await supabaseClient.storage.from("lesson-images").remove(paths);}catch(e){}const {error}=await supabaseClient.from("scout_lessons").delete().eq("id",id);if(error)alert("تعذر الحذف: "+error.message);else loadLessons();}
 async function deleteLessonCategory(id,name){if(!confirm(`حذف القسم «${name}»؟ يجب حذف الدروس التابعة له أولاً.`))return;const {error}=await supabaseClient.from("lesson_categories").delete().eq("id",id);if(error)alert("تعذر الحذف: "+error.message);else loadLessons();}
 async function loadActivities(){const box=document.getElementById("activitiesList");if(!box)return;box.textContent="جارٍ تحميل الأنشطة...";try{let q=supabaseClient.from("scout_activities").select("id,title,description,activity_date,location,group_id,created_at,fee").order("activity_date",{ascending:true});q=contentScopeQuery(q);const f=document.getElementById("activityFilter").value,today=new Date().toISOString().slice(0,10);if(f==="upcoming")q=q.gte("activity_date",today);if(f==="past")q=q.lt("activity_date",today);const {data,error}=await q;if(error)throw error;box.replaceChildren();if(!data?.length){box.append(safeText("p","لا توجد أنشطة في هذا التصنيف.","status"));return;}setTimeout(()=>decorateActivities(data),0);data.forEach(x=>{const card=document.createElement("article");card.className="panel";card.append(safeText("h3",x.title),safeText("p","📅 التاريخ: "+x.activity_date),safeText("p","📍 المكان: "+(x.location||"غير محدد")),safeText("p",x.description||""));if(contentCanManage()&&(window.currentRole==="district_leader"||x.group_id===window.currentGroupId)){const d=document.createElement("button");d.className="danger";d.textContent="حذف النشاط";d.onclick=()=>deleteContentRow("scout_activities",x.id,loadActivities);card.append(d);}box.append(card);});}catch(e){box.textContent="تعذر تحميل الأنشطة: "+e.message;}}
 async function createActivity(){if(!contentCanManage())return;const title=document.getElementById("activityTitle").value.trim(),description=document.getElementById("activityDescription").value.trim(),event_date=document.getElementById("activityDate").value,location=document.getElementById("activityLocation").value.trim()||null,msg=document.getElementById("activityMessage");if(!title||!event_date){msg.textContent="اسم النشاط وتاريخه إجباريان.";return;}const {data:created,error}=await supabaseClient.from("scout_activities").insert({title,description,details:description||title,activity_date:event_date,location:location||"غير محدد",...(Number(document.getElementById("activityFee")?.value)>0?{fee:Number(document.getElementById("activityFee").value)}:{}),published:true,responsible_id:currentUser.id,group_id:contentWriteScope(),created_by:currentUser.id}).select("id").single();msg.textContent=error?"تعذر النشر: "+error.message:"تم نشر النشاط.";if(!error){await assignResponsibles(created.id);supabaseClient.functions.invoke("notify",{body:{kind:"activity_published",activity_id:created.id}});["activityTitle","activityDescription","activityDate","activityLocation","activityFee"].forEach(id=>document.getElementById(id).value="");loadActivities();}}
@@ -3507,6 +3533,88 @@ window.showSection=function(id){
     repTab("att");loadAtt();
   }
 };
+})();
+</script>
+<script>
+(function(){
+function el(t,txt,c){var e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e;}
+function $(id){return document.getElementById(id);}
+function esc(v){return String(v==null?"":v).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+var ROLE={district_leader:"رئيس المقاطعة",group_leader:"قائد فوج",unit_leader:"قائد وحدة",scout:"كشاف"};
+var people=[],groups={},picked=new Set(),panel=null;
+function bd(v){if(!v)return "—";var m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+"/"+m[2]+"/"+m[1]:"—";}
+function build(){
+  panel=el("div",null,"panel hidden");panel.id="printPicker";
+  panel.append(el("h3","🖨️ طباعة قائمة مختارة"),el("p","اختر القادة والكشافة المطلوبين، فتُطبع قائمة بالاسم واللقب وتاريخ الميلاد.","status"));
+  var s=document.createElement("input");s.id="ppSearch";s.placeholder="ابحث بالاسم...";s.oninput=draw;
+  var t=document.createElement("select");t.id="ppType";[["","الكل"],["leaders","القادة فقط"],["scout","الكشافة فقط"]].forEach(function(o){t.append(new Option(o[1],o[0]));});t.onchange=draw;
+  var g=document.createElement("select");g.id="ppGroup";g.onchange=draw;
+  var row=el("div",null,"filters");row.append(t,g);
+  var all=el("button","تحديد كل الظاهر","secondary");all.onclick=function(){visible().forEach(function(x){picked.add(x.user_id);});draw();};
+  var none=el("button","إلغاء التحديد","secondary");none.onclick=function(){picked.clear();draw();};
+  var cnt=el("p",null,"status");cnt.id="ppCount";
+  var list=el("div");list.id="ppList";
+  var title=document.createElement("input");title.id="ppTitle";title.value="قائمة الأعضاء";title.placeholder="عنوان القائمة";
+  var pr=el("button","🖨️ طباعة القائمة المحددة");pr.onclick=printIt;
+  var close=el("button","إغلاق","secondary");close.onclick=function(){panel.classList.add("hidden");};
+  panel.append(s,row,all,none,cnt,list,el("label","عنوان القائمة"),title,pr,close);
+  var anchor=$("stoppedMembers");anchor.parentNode.insertBefore(panel,anchor);
+}
+function visible(){
+  var term=($("ppSearch").value||"").trim().toLowerCase(),ty=$("ppType").value,gr=$("ppGroup").value;
+  return people.filter(function(x){
+    if(term&&(x.full_name||"").toLowerCase().indexOf(term)<0)return false;
+    if(ty==="leaders"&&x.role==="scout")return false;
+    if(ty==="scout"&&x.role!=="scout")return false;
+    if(gr&&x.group_id!==gr)return false;
+    return true;
+  });
+}
+function draw(){
+  var box=$("ppList");box.replaceChildren();
+  var v=visible();
+  v.slice(0,500).forEach(function(x){
+    var lab=document.createElement("label");lab.className="line";lab.style.cursor="pointer";
+    var cb=document.createElement("input");cb.type="checkbox";cb.style.width="auto";cb.checked=picked.has(x.user_id);
+    cb.onchange=function(){if(cb.checked)picked.add(x.user_id);else picked.delete(x.user_id);$("ppCount").textContent="المحدد: "+picked.size+" — الظاهر: "+v.length;};
+    var d=el("div");d.append(el("strong",x.full_name),el("div",(ROLE[x.role]||"")+(groups[x.group_id]?" · "+groups[x.group_id]:"")+" · "+bd(x.birth_date),"status"));
+    lab.append(cb,d);box.append(lab);
+  });
+  if(!v.length)box.append(el("p","لا نتائج.","status"));
+  $("ppCount").textContent="المحدد: "+picked.size+" — الظاهر: "+v.length;
+}
+async function open(){
+  if(!panel)build();
+  panel.classList.remove("hidden");$("ppCount").textContent="جارٍ التحميل...";
+  var r=await supabaseClient.from("scout_profiles").select("user_id,full_name,role,group_id,birth_date").eq("active",true).order("full_name");
+  if(r.error){$("ppCount").textContent="تعذر التحميل: "+r.error.message;return;}
+  var rank={district_leader:0,group_leader:1,unit_leader:2,scout:3};
+  people=(r.data||[]).sort(function(a,b){return (rank[a.role]-rank[b.role])||String(a.full_name).localeCompare(String(b.full_name),"ar");});
+  var g=await supabaseClient.from("scout_groups").select("id,name");groups={};(g.data||[]).forEach(function(x){groups[x.id]=x.name;});
+  var sel=$("ppGroup");sel.replaceChildren(new Option("كل الأفواج",""));Object.keys(groups).forEach(function(k){sel.append(new Option(groups[k],k));});
+  sel.classList.toggle("hidden",Object.keys(groups).length<2);
+  picked=new Set([...picked].filter(function(id){return people.some(function(p){return p.user_id===id;});}));
+  draw();panel.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function printIt(){
+  var rows=people.filter(function(x){return picked.has(x.user_id);});
+  if(!rows.length){alert("حدّد عضواً واحداً على الأقل.");return;}
+  var title=($("ppTitle").value||"").trim()||"قائمة الأعضاء";
+  var org=($("organizationName")||{}).textContent||"",dist=(typeof settings!=="undefined"&&settings.district)||"";
+  var today=new Date().toLocaleDateString("ar-DZ",{day:"numeric",month:"long",year:"numeric"});
+  var body=rows.map(function(x,i){return "<tr><td>"+(i+1)+"</td><td>"+esc(x.full_name)+"</td><td>"+esc(bd(x.birth_date))+"</td></tr>";}).join("");
+  var html='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>@page{size:A4;margin:14mm}body{font-family:"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif;color:#15241c;font-size:13px;line-height:1.6}h1{font-size:20px;color:#0b3a29;margin:0}.top{border-bottom:3px solid #0b3a29;padding-bottom:8px;margin-bottom:12px}.meta{color:#58695f;font-size:12px}table{width:100%;border-collapse:collapse}th{background:#0f4f37;color:#fff;font-weight:600}th,td{border:1px solid #cfd9d3;padding:6px 9px;text-align:right}td:first-child,th:first-child{width:36px;text-align:center}tr:nth-child(even) td{background:#f1f5f3}tr{page-break-inside:avoid}thead{display:table-header-group}</style></head><body><div class="top"><h1>⚜️ '+esc(title)+'</h1><div class="meta">'+esc(org)+(dist?" — "+esc(dist):"")+" — "+rows.length+" — "+esc(today)+'</div></div><table><thead><tr><th>#</th><th>الاسم واللقب</th><th>تاريخ الميلاد</th></tr></thead><tbody>'+body+'</tbody></table></body></html>';
+  var f=document.createElement("iframe");f.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0";document.body.append(f);
+  var d=f.contentWindow.document;d.open();d.write(html);d.close();
+  setTimeout(function(){f.contentWindow.focus();f.contentWindow.print();setTimeout(function(){f.remove();},3000);},500);
+}
+function addButton(){
+  var ref=document.querySelector('#membersSection button[onclick="exportMembers()"]');
+  if(!ref||$("openPrintPicker"))return;
+  var b=el("button","🖨️ طباعة قائمة مختارة","secondary");b.id="openPrintPicker";b.onclick=open;
+  ref.after(b);
+}
+addButton();
 })();
 </script>
 </body></html>
