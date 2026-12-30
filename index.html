@@ -3555,9 +3555,9 @@ function build(){
   var cnt=el("p",null,"status");cnt.id="ppCount";
   var list=el("div");list.id="ppList";
   var title=document.createElement("input");title.id="ppTitle";title.value="قائمة الأعضاء";title.placeholder="عنوان القائمة";
-  var pr=el("button","🖨️ طباعة القائمة المحددة");pr.onclick=printIt;
+  var pr=el("button","🖨️ طباعة القائمة المحددة");pr.onclick=printIt;var wd=el("button","📄 تحميل Word","secondary");wd.onclick=wordIt;
   var close=el("button","إغلاق","secondary");close.onclick=function(){panel.classList.add("hidden");};
-  panel.append(s,row,all,none,cnt,list,el("label","عنوان القائمة"),title,pr,close);
+  panel.append(s,row,all,none,cnt,list,el("label","عنوان القائمة"),title,pr,wd,close);
   var anchor=$("stoppedMembers");anchor.parentNode.insertBefore(panel,anchor);
 }
 function visible(){
@@ -3607,6 +3607,63 @@ function printIt(){
   var f=document.createElement("iframe");f.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0";document.body.append(f);
   var d=f.contentWindow.document;d.open();d.write(html);d.close();
   setTimeout(function(){f.contentWindow.focus();f.contentWindow.print();setTimeout(function(){f.remove();},3000);},500);
+}
+
+function crcTable(){var t=[],c,n,k;for(n=0;n<256;n++){c=n;for(k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;}
+var CRC=crcTable();
+function crc32(b){var c=0xFFFFFFFF;for(var i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function zip(files){
+  var enc=new TextEncoder(),parts=[],central=[],off=0;
+  function u16(v){return [v&255,(v>>>8)&255];}
+  function u32(v){return [v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];}
+  files.forEach(function(f){
+    var name=enc.encode(f.name),data=enc.encode(f.data),crc=crc32(data);
+    var lh=[].concat(u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0));
+    parts.push(new Uint8Array(lh),name,data);
+    central.push({name:name,crc:crc,size:data.length,off:off});
+    off+=lh.length+name.length+data.length;
+  });
+  var cdStart=off,cdSize=0;
+  central.forEach(function(c){
+    var h=[].concat(u32(0x02014b50),u16(20),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),u32(c.crc),u32(c.size),u32(c.size),u16(c.name.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(c.off));
+    parts.push(new Uint8Array(h),c.name);cdSize+=h.length+c.name.length;
+  });
+  parts.push(new Uint8Array([].concat(u32(0x06054b50),u16(0),u16(0),u16(central.length),u16(central.length),u32(cdSize),u32(cdStart),u16(0))));
+  return new Blob(parts,{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+}
+function wx(v){return String(v==null?"":v).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c];});}
+function wp(text,o){
+  o=o||{};
+  return '<w:p><w:pPr><w:bidi/><w:spacing w:before="'+(o.before||0)+'" w:after="'+(o.after||0)+'"/><w:jc w:val="'+(o.jc||"left")+'"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>'+(o.bold?'<w:b/><w:bCs/>':'')+(o.color?'<w:color w:val="'+o.color+'"/>':'')+'<w:sz w:val="'+(o.sz||24)+'"/><w:szCs w:val="'+(o.sz||24)+'"/><w:rtl/></w:rPr><w:t xml:space="preserve">'+wx(text)+'</w:t></w:r></w:p>';
+}
+function wc(text,w,o){
+  o=o||{};
+  return '<w:tc><w:tcPr><w:tcW w:w="'+w+'" w:type="dxa"/>'+(o.fill?'<w:shd w:val="clear" w:color="auto" w:fill="'+o.fill+'"/>':'')+'<w:vAlign w:val="center"/></w:tcPr>'+wp(text,{jc:o.jc||"left",bold:o.bold,color:o.color,before:60,after:60})+'</w:tc>';
+}
+function docx(title,org,rows){
+  var W=[800,5800,3000],bd='w:val="single" w:sz="4" w:space="0" w:color="9FB3A8"';
+  var tbl='<w:tbl><w:tblPr><w:tblW w:w="9600" w:type="dxa"/><w:bidiVisual/><w:tblBorders><w:top '+bd+'/><w:left '+bd+'/><w:bottom '+bd+'/><w:right '+bd+'/><w:insideH '+bd+'/><w:insideV '+bd+'/></w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="800"/><w:gridCol w:w="5800"/><w:gridCol w:w="3000"/></w:tblGrid>';
+  tbl+='<w:tr><w:trPr><w:tblHeader/></w:trPr>'+wc("#",W[0],{fill:"0F4F37",color:"FFFFFF",bold:1,jc:"center"})+wc("الاسم واللقب",W[1],{fill:"0F4F37",color:"FFFFFF",bold:1})+wc("تاريخ الميلاد",W[2],{fill:"0F4F37",color:"FFFFFF",bold:1,jc:"center"})+'</w:tr>';
+  rows.forEach(function(x,i){var f=i%2?"F1F5F3":null;tbl+='<w:tr><w:trPr><w:cantSplit/></w:trPr>'+wc(String(i+1),W[0],{fill:f,jc:"center"})+wc(x.full_name,W[1],{fill:f})+wc(bd2(x.birth_date),W[2],{fill:f,jc:"center"})+'</w:tr>';});
+  tbl+='</w:tbl>';
+  var today=new Date().toLocaleDateString("ar-DZ",{day:"numeric",month:"long",year:"numeric"});
+  var body=wp(title,{bold:1,sz:36,color:"0B3A29",after:60,jc:"left"})+wp(org+" — "+rows.length+" — "+today,{sz:20,color:"58695F",after:200,jc:"left"})+tbl+'<w:p/>'+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/><w:bidi/></w:sectPr>';
+  var doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+'</w:body></w:document>';
+  return zip([
+    {name:"[Content_Types].xml",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'},
+    {name:"_rels/.rels",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
+    {name:"word/document.xml",data:doc}
+  ]);
+}
+function bd2(v){return bd(v);}
+function wordIt(){
+  var rows=people.filter(function(x){return picked.has(x.user_id);});
+  if(!rows.length){alert("حدّد عضواً واحداً على الأقل.");return;}
+  var title=($("ppTitle").value||"").trim()||"قائمة الأعضاء";
+  var org=($("organizationName")||{}).textContent||"",dist=(typeof settings!=="undefined"&&settings.district)||"";
+  var blob=docx(title,org+(dist?" — "+dist:""),rows);
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=title.replace(/[^\p{L}\p{N} ._-]/gu,"").trim()+".docx";
+  document.body.append(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);
 }
 function addButton(){
   var ref=document.querySelector('#membersSection button[onclick="exportMembers()"]');
