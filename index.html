@@ -655,7 +655,7 @@ async function loadMemberCards() {
         vbtn.className = "secondary";
         vbtn.textContent = "👁 البطاقة الافتراضية";
         vbtn.onclick = () => window.showVirtualCard(member, groupName, unitMap[member.unit_id]);
-        detail.append(qr, printButton, vbtn);
+        const tbtn = document.createElement("button");tbtn.className = "secondary";tbtn.textContent = "🪪 بطاقة دخول مؤقتة";tbtn.onclick = () => window.printTempCards && window.printTempCards([{full_name: member.full_name, qr_token: member.qr_token, group: groupName}]);detail.append(qr, printButton, vbtn, tbtn);
         if (canManage) {
           const edit = document.createElement("button");
           edit.className = "secondary";
@@ -3563,10 +3563,10 @@ function build(){
   var placeCb=document.createElement("input");placeCb.type="checkbox";placeCb.id="ppPlaceOn";placeCb.checked=true;placeCb.style.width="auto";placeCb.onchange=draw;
   placeLab.append(placeCb,el("span","إضافة عمود «مكان الميلاد»"));
   var pr=el("button","🖨️ طباعة القائمة المحددة");pr.onclick=printIt;
-  var wd=el("button","📄 تحميل Word","secondary");wd.onclick=wordIt;
+  var wd=el("button","📄 تحميل Word","secondary");wd.onclick=wordIt;var tc=el("button","🪪 بطاقات دخول مؤقتة","secondary");tc.onclick=function(){var sel=people.filter(function(x){return picked.has(x.user_id);});if(!sel.length){alert("حدّد عضواً واحداً على الأقل.");return;}var ok=sel.filter(function(x){return x.qr_token;});if(!ok.length){alert("لا رمز QR للأعضاء المحددين.");return;}if(ok.length<sel.length)$("ppMsg").textContent="تم تخطي "+(sel.length-ok.length)+" بلا رمز QR.";window.printTempCards(ok.map(function(x){return {full_name:x.full_name,qr_token:x.qr_token,group:groups[x.group_id]||""};}));};
   var close=el("button","إغلاق","secondary");close.onclick=function(){panel.classList.add("hidden");};
   var msg=el("p",null,"status");msg.id="ppMsg";
-  panel.append(s,row,all,none,cnt,list,el("label","عنوان القائمة (تكتبه أنت)"),title,el("label","المحافظة (سطر الترويسة)"),wil,placeLab,pr,wd,msg,close);
+  panel.append(s,row,all,none,cnt,list,el("label","عنوان القائمة (تكتبه أنت)"),title,el("label","المحافظة (سطر الترويسة)"),wil,placeLab,pr,wd,tc,msg,close);
   var anchor=$("stoppedMembers");anchor.parentNode.insertBefore(panel,anchor);
 }
 function visible(){
@@ -3602,9 +3602,9 @@ function draw(){
 async function open(){
   if(!panel)build();
   panel.classList.remove("hidden");$("ppCount").textContent="جارٍ التحميل...";
-  var r=await supabaseClient.from("scout_profiles").select("user_id,full_name,role,group_id,birth_date,birth_place").eq("active",true).order("full_name");
+  var r=await supabaseClient.from("scout_profiles").select("user_id,full_name,role,group_id,birth_date,birth_place,qr_token").eq("active",true).order("full_name");
   hasPlace=true;
-  if(r.error){hasPlace=false;r=await supabaseClient.from("scout_profiles").select("user_id,full_name,role,group_id,birth_date").eq("active",true).order("full_name");}
+  if(r.error){hasPlace=false;r=await supabaseClient.from("scout_profiles").select("user_id,full_name,role,group_id,birth_date,qr_token").eq("active",true).order("full_name");}
   if(r.error){$("ppCount").textContent="تعذر التحميل: "+r.error.message;return;}
   $("ppMsg").textContent=hasPlace?"":"عمود مكان الميلاد غير مفعّل بعد في قاعدة البيانات (شغّل birth-place.sql).";
   var rank={district_leader:0,group_leader:1,unit_leader:2,scout:3};
@@ -3761,6 +3761,53 @@ function sync(){var b=$("changePwButton");if(b)b.classList.toggle("hidden",!wind
 var base=window.applyScoutView;
 window.applyScoutView=function(){var r=base&&base.apply(this,arguments);sync();return r;};
 sync();
+})();
+</script>
+<script>
+(function(){
+function esc(v){return String(v==null?"":v).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function qrUrl(text){
+  return new Promise(function(res){
+    if(!window.QRCode){res("");return;}
+    var d=document.createElement("div");d.style.cssText="position:fixed;left:-9999px;top:0";document.body.append(d);
+    try{new QRCode(d,{text:String(text),width:300,height:300,correctLevel:QRCode.CorrectLevel.M});}catch(e){d.remove();res("");return;}
+    var tries=0;(function wait(){
+      var c=d.querySelector("canvas"),i=d.querySelector("img"),u="";
+      try{u=(c&&c.toDataURL&&c.toDataURL("image/png"))||(i&&i.src)||"";}catch(e){}
+      if(u&&u.indexOf("data:")===0||tries++>25){d.remove();res(u);return;}
+      setTimeout(wait,40);
+    })();
+  });
+}
+var CSS="*{box-sizing:border-box;margin:0}html,body{direction:rtl;font-family:'IBM Plex Sans Arabic','Segoe UI',Tahoma,Arial,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}"
++"@page{size:A4;margin:8mm}.sheet{display:grid;grid-template-columns:repeat(2,85.6mm);gap:4mm 6mm;justify-content:center}"
++".tc{width:85.6mm;height:54mm;border:.35mm solid #0b3a29;border-radius:3mm;overflow:hidden;display:flex;flex-direction:column;background:#fff;break-inside:avoid;page-break-inside:avoid}"
++".hd{height:11.5mm;background:#0f4f37;color:#fff;display:flex;align-items:center;gap:2mm;padding:0 3mm;flex-shrink:0}.hd img{width:8mm;height:8mm;border-radius:1.5mm;background:#fff}.t1{font-family:'El Messiri','IBM Plex Sans Arabic',sans-serif;font-size:10pt;font-weight:700;line-height:1.2}.t2{font-size:6.5pt;opacity:.9;line-height:1.2}"
++".nm{text-align:center;font-family:'El Messiri','IBM Plex Sans Arabic',sans-serif;font-weight:700;font-size:12pt;color:#0b3a29;padding:1.4mm 3mm 0;line-height:1.25;overflow-wrap:anywhere}.gp{text-align:center;font-size:6.5pt;color:#58695f;line-height:1.3}"
++".qrs{flex:1;display:flex;justify-content:space-around;align-items:center;padding:0 3mm;min-height:0}.q{text-align:center}.q img{width:21mm;height:21mm;border:.3mm solid #0b3a29;padding:.6mm;border-radius:1.5mm;image-rendering:pixelated;display:block;margin:0 auto}.q div{font-size:6pt;font-weight:700;margin-top:.6mm;line-height:1.25;color:#15241c}.q small{display:block;font-size:5.3pt;font-weight:500;color:#58695f}"
++".ft{height:4.5mm;background:#fbf0d4;color:#7a5a00;font-size:6pt;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}";
+window.printTempCards=async function(list){
+  list=(list||[]).filter(function(m){return m&&m.qr_token;});
+  if(!list.length){alert("لا رمز QR لهذا العضو.");return;}
+  if(!window.QRCode){alert("مكتبة QR غير متاحة.");return;}
+  var site=location.origin+location.pathname.replace(/index\.html$/,"");
+  var logo=new URL("icon-192.png",location.href).href;
+  var siteQr=await qrUrl(site);
+  var org=(document.getElementById("organizationName")||{}).textContent||"الكشافة الإسلامية الجزائرية";
+  var dist=(document.getElementById("districtName")||{}).textContent||"";
+  var cards="";
+  for(var i=0;i<list.length;i++){
+    var m=list[i],mine=await qrUrl(m.qr_token);
+    cards+='<div class="tc"><div class="hd"><img src="'+esc(logo)+'" alt=""><div><div class="t1">'+esc(org)+'</div><div class="t2">'+esc(dist)+'</div></div></div><div class="nm">'+esc(m.full_name)+'</div><div class="gp">'+(m.group?"فوج "+esc(m.group):"&nbsp;")+'</div><div class="qrs"><div class="q"><img src="'+esc(siteQr)+'" alt=""><div>رمز الموقع<small>امسحه لفتح التطبيق</small></div></div><div class="q"><img src="'+esc(mine)+'" alt=""><div>رمز العضو<small>للدخول بمسح بطاقتي</small></div></div></div><div class="ft">بطاقة دخول مؤقتة — إلى حين اكتمال البطاقة الرسمية</div></div>';
+  }
+  var html='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>بطاقات دخول مؤقتة</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap"><style>'+CSS+'</style></head><body><div class="sheet">'+cards+'</div></body></html>';
+  var f=document.createElement("iframe");f.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0";document.body.append(f);
+  var w=f.contentWindow,d=w.document;d.open();d.write(html);d.close();
+  setTimeout(async function(){
+    try{await Promise.race([Promise.all([].concat([d.fonts.load("700 12pt 'El Messiri'").catch(function(){return 0;})],[].slice.call(d.images).map(function(im){return im.complete?1:new Promise(function(r){im.onload=im.onerror=r;});}))),new Promise(function(r){setTimeout(r,6000);})]);}catch(e){}
+    w.focus();w.print();setTimeout(function(){f.remove();},60000);
+  },300);
+};
 })();
 </script>
 </body></html>
