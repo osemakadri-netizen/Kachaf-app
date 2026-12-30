@@ -659,7 +659,7 @@ async function loadMemberCards() {
         if (canManage) {
           const edit = document.createElement("button");
           edit.className = "secondary";
-          edit.textContent = "ملف العضو";
+          edit.textContent = "✏️ تعديل معلومات العضو";
           edit.onclick = () => openMemberFile(member);
           const stop = document.createElement("button");
           stop.className = "danger";
@@ -1040,6 +1040,15 @@ function openMemberFile(m) {
   const phone = add("رقم هاتف الولي", input("tel"), m.guardian_phone);
   const level = add("المستوى الدراسي", select(["ابتدائي","متوسط","ثانوي","جامعي"]), m.school_level);
   const school = add("المؤسسة التعليمية", input("text"), m.school_name);
+  const bdate = add("تاريخ الميلاد", input("date"), m.birth_date ? String(m.birth_date).slice(0,10) : "");
+  const gsel = document.createElement("select");
+  gsel.add(new Option("—", "")); gsel.add(new Option("ذكر", "male")); gsel.add(new Option("أنثى", "female"));
+  add("الجنس", gsel);
+  const bplace = add("مكان الميلاد", input("text"));
+  let extraOk = false;
+  supabaseClient.from("scout_profiles").select("gender,birth_place").eq("user_id", m.user_id).maybeSingle().then(r => {
+    if (r.data) { extraOk = true; gsel.value = r.data.gender || ""; bplace.value = r.data.birth_place || ""; }
+  });
   const photo = add("صورة شخصية", input("file"));
   photo.accept = "image/*";
   const save = document.createElement("button");
@@ -1064,6 +1073,10 @@ function openMemberFile(m) {
       await callLeaderFunction({action:"update_scout", user_id:m.user_id,
         full_name:name.value, blood_type:blood.value, guardian_phone:phone.value,
         school_level:level.value, school_name:school.value, photo_path});
+      if (extraOk || bdate.value !== String(m.birth_date || "").slice(0,10)) {
+        const r2 = await supabaseClient.rpc("update_member_info", {p_user: m.user_id, p_birth_date: bdate.value || null, p_gender: gsel.value || null, p_birth_place: bplace.value});
+        if (r2.error) throw new Error(r2.error.message.includes("update_member_info") ? "شغّل member-edit.sql أولاً" : r2.error.message);
+      }
       box.remove();
       await loadMemberCards();
     } catch (e) {
