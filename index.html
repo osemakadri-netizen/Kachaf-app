@@ -3541,11 +3541,14 @@ function el(t,txt,c){var e=document.createElement(t);if(txt!=null)e.textContent=
 function $(id){return document.getElementById(id);}
 function esc(v){return String(v==null?"":v).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 var ROLE={district_leader:"رئيس المقاطعة",group_leader:"قائد فوج",unit_leader:"قائد وحدة",scout:"كشاف"};
-var people=[],groups={},picked=new Set(),panel=null;
+var people=[],groups={},picked=new Set(),panel=null,hasPlace=true,places={};
 function bd(v){if(!v)return "—";var m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[3]+"/"+m[2]+"/"+m[1]:"—";}
+function bdp(v){if(!v)return "";var m=String(v).match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[1]+"/"+m[2]+"/"+m[3]:"";}
+function lsGet(k,d){try{return localStorage.getItem(k)||d;}catch(e){return d;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 function build(){
   panel=el("div",null,"panel hidden");panel.id="printPicker";
-  panel.append(el("h3","🖨️ طباعة قائمة مختارة"),el("p","اختر القادة والكشافة المطلوبين، فتُطبع قائمة بالاسم واللقب وتاريخ الميلاد.","status"));
+  panel.append(el("h3","🖨️ طباعة قائمة مختارة"),el("p","اختر القادة والكشافة، ثم اطبع القائمة أو نزّلها بصيغة Word.","status"));
   var s=document.createElement("input");s.id="ppSearch";s.placeholder="ابحث بالاسم...";s.oninput=draw;
   var t=document.createElement("select");t.id="ppType";[["","الكل"],["leaders","القادة فقط"],["scout","الكشافة فقط"]].forEach(function(o){t.append(new Option(o[1],o[0]));});t.onchange=draw;
   var g=document.createElement("select");g.id="ppGroup";g.onchange=draw;
@@ -3554,10 +3557,16 @@ function build(){
   var none=el("button","إلغاء التحديد","secondary");none.onclick=function(){picked.clear();draw();};
   var cnt=el("p",null,"status");cnt.id="ppCount";
   var list=el("div");list.id="ppList";
-  var title=document.createElement("input");title.id="ppTitle";title.value="قائمة الأعضاء";title.placeholder="عنوان القائمة";
-  var pr=el("button","🖨️ طباعة القائمة المحددة");pr.onclick=printIt;var wd=el("button","📄 تحميل Word","secondary");wd.onclick=wordIt;
+  var title=document.createElement("input");title.id="ppTitle";title.placeholder="مثال: قائمة الأفراد المشاركين في مخيم 2026";
+  var wil=document.createElement("input");wil.id="ppWilaya";wil.value=lsGet("kachaf_wilaya","محافظة المسيلة");
+  var placeLab=document.createElement("label");placeLab.className="line";placeLab.style.cursor="pointer";
+  var placeCb=document.createElement("input");placeCb.type="checkbox";placeCb.id="ppPlaceOn";placeCb.checked=true;placeCb.style.width="auto";placeCb.onchange=draw;
+  placeLab.append(placeCb,el("span","إضافة عمود «مكان الميلاد»"));
+  var pr=el("button","🖨️ طباعة القائمة المحددة");pr.onclick=printIt;
+  var wd=el("button","📄 تحميل Word","secondary");wd.onclick=wordIt;
   var close=el("button","إغلاق","secondary");close.onclick=function(){panel.classList.add("hidden");};
-  panel.append(s,row,all,none,cnt,list,el("label","عنوان القائمة"),title,pr,wd,close);
+  var msg=el("p",null,"status");msg.id="ppMsg";
+  panel.append(s,row,all,none,cnt,list,el("label","عنوان القائمة (تكتبه أنت)"),title,el("label","المحافظة (سطر الترويسة)"),wil,placeLab,pr,wd,msg,close);
   var anchor=$("stoppedMembers");anchor.parentNode.insertBefore(panel,anchor);
 }
 function visible(){
@@ -3570,15 +3579,22 @@ function visible(){
     return true;
   });
 }
+function placeOf(x){return places[x.user_id]!=null?places[x.user_id]:(x.birth_place||"");}
 function draw(){
   var box=$("ppList");box.replaceChildren();
-  var v=visible();
+  var v=visible(),showPlace=hasPlace&&$("ppPlaceOn").checked;
   v.slice(0,500).forEach(function(x){
-    var lab=document.createElement("label");lab.className="line";lab.style.cursor="pointer";
+    var wrap=el("div"),lab=document.createElement("label");lab.className="line";lab.style.cursor="pointer";
     var cb=document.createElement("input");cb.type="checkbox";cb.style.width="auto";cb.checked=picked.has(x.user_id);
-    cb.onchange=function(){if(cb.checked)picked.add(x.user_id);else picked.delete(x.user_id);$("ppCount").textContent="المحدد: "+picked.size+" — الظاهر: "+v.length;};
+    cb.onchange=function(){if(cb.checked)picked.add(x.user_id);else picked.delete(x.user_id);draw();};
     var d=el("div");d.append(el("strong",x.full_name),el("div",(ROLE[x.role]||"")+(groups[x.group_id]?" · "+groups[x.group_id]:"")+" · "+bd(x.birth_date),"status"));
-    lab.append(cb,d);box.append(lab);
+    lab.append(cb,d);wrap.append(lab);
+    if(showPlace&&picked.has(x.user_id)){
+      var pi=document.createElement("input");pi.placeholder="مكان الميلاد";pi.value=placeOf(x);
+      pi.oninput=function(){places[x.user_id]=pi.value;};
+      wrap.append(pi);
+    }
+    box.append(wrap);
   });
   if(!v.length)box.append(el("p","لا نتائج.","status"));
   $("ppCount").textContent="المحدد: "+picked.size+" — الظاهر: "+v.length;
@@ -3586,8 +3602,11 @@ function draw(){
 async function open(){
   if(!panel)build();
   panel.classList.remove("hidden");$("ppCount").textContent="جارٍ التحميل...";
-  var r=await supabaseClient.from("scout_profiles").select("user_id,full_name,role,group_id,birth_date").eq("active",true).order("full_name");
+  var r=await supabaseClient.from("scout_profiles").select("user_id,full_name,role,group_id,birth_date,birth_place").eq("active",true).order("full_name");
+  hasPlace=true;
+  if(r.error){hasPlace=false;r=await supabaseClient.from("scout_profiles").select("user_id,full_name,role,group_id,birth_date").eq("active",true).order("full_name");}
   if(r.error){$("ppCount").textContent="تعذر التحميل: "+r.error.message;return;}
+  $("ppMsg").textContent=hasPlace?"":"عمود مكان الميلاد غير مفعّل بعد في قاعدة البيانات (شغّل birth-place.sql).";
   var rank={district_leader:0,group_leader:1,unit_leader:2,scout:3};
   people=(r.data||[]).sort(function(a,b){return (rank[a.role]-rank[b.role])||String(a.full_name).localeCompare(String(b.full_name),"ar");});
   var g=await supabaseClient.from("scout_groups").select("id,name");groups={};(g.data||[]).forEach(function(x){groups[x.id]=x.name;});
@@ -3596,19 +3615,45 @@ async function open(){
   picked=new Set([...picked].filter(function(id){return people.some(function(p){return p.user_id===id;});}));
   draw();panel.scrollIntoView({behavior:"smooth",block:"start"});
 }
-function printIt(){
+/* ---- بيانات القائمة ---- */
+function gather(){
   var rows=people.filter(function(x){return picked.has(x.user_id);});
-  if(!rows.length){alert("حدّد عضواً واحداً على الأقل.");return;}
-  var title=($("ppTitle").value||"").trim()||"قائمة الأعضاء";
-  var org=($("organizationName")||{}).textContent||"",dist=(typeof settings!=="undefined"&&settings.district)||"";
-  var today=new Date().toLocaleDateString("ar-DZ",{day:"numeric",month:"long",year:"numeric"});
-  var body=rows.map(function(x,i){return "<tr><td>"+(i+1)+"</td><td>"+esc(x.full_name)+"</td><td>"+esc(bd(x.birth_date))+"</td></tr>";}).join("");
-  var html='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>@page{size:A4;margin:14mm}body{font-family:"IBM Plex Sans Arabic",Tahoma,Arial,sans-serif;color:#15241c;font-size:13px;line-height:1.6}h1{font-size:20px;color:#0b3a29;margin:0}.top{border-bottom:3px solid #0b3a29;padding-bottom:8px;margin-bottom:12px}.meta{color:#58695f;font-size:12px}table{width:100%;border-collapse:collapse}th{background:#0f4f37;color:#fff;font-weight:600}th,td{border:1px solid #cfd9d3;padding:6px 9px;text-align:right}td:first-child,th:first-child{width:36px;text-align:center}tr:nth-child(even) td{background:#f1f5f3}tr{page-break-inside:avoid}thead{display:table-header-group}</style></head><body><div class="top"><h1>⚜️ '+esc(title)+'</h1><div class="meta">'+esc(org)+(dist?" — "+esc(dist):"")+" — "+rows.length+" — "+esc(today)+'</div></div><table><thead><tr><th>#</th><th>الاسم واللقب</th><th>تاريخ الميلاد</th></tr></thead><tbody>'+body+'</tbody></table></body></html>';
-  var f=document.createElement("iframe");f.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0";document.body.append(f);
-  var d=f.contentWindow.document;d.open();d.write(html);d.close();
-  setTimeout(function(){f.contentWindow.focus();f.contentWindow.print();setTimeout(function(){f.remove();},3000);},500);
+  if(!rows.length){alert("حدّد عضواً واحداً على الأقل.");return null;}
+  var wilaya=($("ppWilaya").value||"").trim();lsSet("kachaf_wilaya",wilaya);
+  return {rows:rows,withPlace:hasPlace&&$("ppPlaceOn").checked,title:($("ppTitle").value||"").trim()||"قائمة الأفراد",wilaya:wilaya,org:($("organizationName")||{}).textContent||"",dist:($("districtName")||{}).textContent||""};
 }
-
+async function savePlaces(rows){
+  var items=[];
+  rows.forEach(function(x){var v=places[x.user_id];if(v!=null&&v.trim()!==(x.birth_place||""))items.push({id:x.user_id,place:v});});
+  if(!items.length)return;
+  var r=await supabaseClient.rpc("set_birth_places",{p_items:items});
+  if(r.error){$("ppMsg").textContent="لم تُحفظ أماكن الميلاد: "+r.error.message;return;}
+  items.forEach(function(i){var p=people.find(function(z){return z.user_id===i.id;});if(p)p.birth_place=i.place.trim();});
+}
+var logo=null;
+async function getLogo(){
+  if(logo!==null)return logo||null;
+  try{
+    var r=await fetch("icon-192.png");if(!r.ok)throw new Error("x");
+    var buf=new Uint8Array(await r.arrayBuffer()),bin="";
+    for(var i=0;i<buf.length;i+=8192)bin+=String.fromCharCode.apply(null,buf.subarray(i,i+8192));
+    logo={bytes:buf,b64:btoa(bin)};
+  }catch(e){logo=false;}
+  return logo||null;
+}
+async function printIt(){
+  var d=gather();if(!d)return;
+  if(d.withPlace)await savePlaces(d.rows);
+  var lg=await getLogo();
+  var img=lg?'<img src="data:image/png;base64,'+lg.b64+'">':"";
+  var head='<tr>'+"<th>الرقم</th><th>الاسم واللقب</th><th>تاريخ الميلاد</th>"+(d.withPlace?"<th>مكان الميلاد</th>":"")+"</tr>";
+  var body=d.rows.map(function(x,i){return "<tr><td>"+(i+1)+"</td><td>"+esc(x.full_name)+"</td><td>"+esc(bdp(x.birth_date))+"</td>"+(d.withPlace?"<td>"+esc(placeOf(x))+"</td>":"")+"</tr>";}).join("");
+  var html='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>'+esc(d.title)+'</title><style>@page{size:A4;margin:14mm}body{font-family:Arial,Tahoma,"IBM Plex Sans Arabic",sans-serif;color:#000;font-size:15px}table{border-collapse:collapse}.hd{width:100%;margin-bottom:6px}.hd td{border:0;text-align:center;vertical-align:middle}.hd img{width:86px;height:86px}.o{font-size:26px;font-weight:700}.l{font-size:19px;font-weight:700;margin-top:4px}h2{font-size:22px;text-align:center;margin:22px 0 14px}.t{width:100%}.t th,.t td{border:1px solid #000;padding:5px 8px;text-align:center}.t th{font-weight:700}.t tr{page-break-inside:avoid}.t thead{display:table-header-group}</style></head><body><table class="hd"><tr><td style="width:100px">'+img+'</td><td><div class="o">'+esc(d.org)+'</div>'+(d.wilaya?'<div class="l">'+esc(d.wilaya)+'</div>':"")+(d.dist?'<div class="l">'+esc(d.dist)+'</div>':"")+'</td><td style="width:100px">'+img+'</td></tr></table><h2>'+esc(d.title)+'</h2><table class="t"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></body></html>';
+  var f=document.createElement("iframe");f.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0";document.body.append(f);
+  var w=f.contentWindow.document;w.open();w.write(html);w.close();
+  setTimeout(function(){f.contentWindow.focus();f.contentWindow.print();setTimeout(function(){f.remove();},3000);},600);
+}
+/* ---- Word (.docx) ---- */
 function crcTable(){var t=[],c,n,k;for(n=0;n<256;n++){c=n;for(k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;}
 var CRC=crcTable();
 function crc32(b){var c=0xFFFFFFFF;for(var i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
@@ -3617,7 +3662,7 @@ function zip(files){
   function u16(v){return [v&255,(v>>>8)&255];}
   function u32(v){return [v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255];}
   files.forEach(function(f){
-    var name=enc.encode(f.name),data=enc.encode(f.data),crc=crc32(data);
+    var name=enc.encode(f.name),data=typeof f.data==="string"?enc.encode(f.data):f.data,crc=crc32(data);
     var lh=[].concat(u32(0x04034b50),u16(20),u16(0x0800),u16(0),u16(0),u16(0x21),u32(crc),u32(data.length),u32(data.length),u16(name.length),u16(0));
     parts.push(new Uint8Array(lh),name,data);
     central.push({name:name,crc:crc,size:data.length,off:off});
@@ -3634,35 +3679,51 @@ function zip(files){
 function wx(v){return String(v==null?"":v).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c];});}
 function wp(text,o){
   o=o||{};
-  return '<w:p><w:pPr><w:bidi/><w:spacing w:before="'+(o.before||0)+'" w:after="'+(o.after||0)+'"/><w:jc w:val="'+(o.jc||"left")+'"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>'+(o.bold?'<w:b/><w:bCs/>':'')+(o.color?'<w:color w:val="'+o.color+'"/>':'')+'<w:sz w:val="'+(o.sz||24)+'"/><w:szCs w:val="'+(o.sz||24)+'"/><w:rtl/></w:rPr><w:t xml:space="preserve">'+wx(text)+'</w:t></w:r></w:p>';
+  return '<w:p><w:pPr><w:bidi/><w:spacing w:before="'+(o.before||0)+'" w:after="'+(o.after||0)+'"/><w:jc w:val="'+(o.jc||"center")+'"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>'+(o.bold?'<w:b/><w:bCs/>':'')+'<w:sz w:val="'+(o.sz||28)+'"/><w:szCs w:val="'+(o.sz||28)+'"/><w:rtl/></w:rPr><w:t xml:space="preserve">'+wx(text)+'</w:t></w:r></w:p>';
 }
 function wc(text,w,o){
   o=o||{};
-  return '<w:tc><w:tcPr><w:tcW w:w="'+w+'" w:type="dxa"/>'+(o.fill?'<w:shd w:val="clear" w:color="auto" w:fill="'+o.fill+'"/>':'')+'<w:vAlign w:val="center"/></w:tcPr>'+wp(text,{jc:o.jc||"left",bold:o.bold,color:o.color,before:60,after:60})+'</w:tc>';
+  return '<w:tc><w:tcPr><w:tcW w:w="'+w+'" w:type="dxa"/><w:vAlign w:val="center"/></w:tcPr>'+wp(text,{bold:o.bold,before:50,after:50,sz:o.sz})+'</w:tc>';
 }
-function docx(title,org,rows){
-  var W=[800,5800,3000],bd='w:val="single" w:sz="4" w:space="0" w:color="9FB3A8"';
-  var tbl='<w:tbl><w:tblPr><w:tblW w:w="9600" w:type="dxa"/><w:bidiVisual/><w:tblBorders><w:top '+bd+'/><w:left '+bd+'/><w:bottom '+bd+'/><w:right '+bd+'/><w:insideH '+bd+'/><w:insideV '+bd+'/></w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="800"/><w:gridCol w:w="5800"/><w:gridCol w:w="3000"/></w:tblGrid>';
-  tbl+='<w:tr><w:trPr><w:tblHeader/></w:trPr>'+wc("#",W[0],{fill:"0F4F37",color:"FFFFFF",bold:1,jc:"center"})+wc("الاسم واللقب",W[1],{fill:"0F4F37",color:"FFFFFF",bold:1})+wc("تاريخ الميلاد",W[2],{fill:"0F4F37",color:"FFFFFF",bold:1,jc:"center"})+'</w:tr>';
-  rows.forEach(function(x,i){var f=i%2?"F1F5F3":null;tbl+='<w:tr><w:trPr><w:cantSplit/></w:trPr>'+wc(String(i+1),W[0],{fill:f,jc:"center"})+wc(x.full_name,W[1],{fill:f})+wc(bd2(x.birth_date),W[2],{fill:f,jc:"center"})+'</w:tr>';});
+function wlogo(id){
+  var E=828000;
+  return '<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="'+E+'" cy="'+E+'"/><wp:docPr id="'+id+'" name="logo'+id+'"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="'+id+'" name="logo.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+E+'" cy="'+E+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
+}
+function docx(d,lg){
+  var bd1='w:val="single" w:sz="6" w:space="0" w:color="000000"';
+  var W=d.withPlace?[900,4000,2300,2400]:[900,5700,3000];
+  var tbl='<w:tbl><w:tblPr><w:tblW w:w="9600" w:type="dxa"/><w:bidiVisual/><w:tblBorders><w:top '+bd1+'/><w:left '+bd1+'/><w:bottom '+bd1+'/><w:right '+bd1+'/><w:insideH '+bd1+'/><w:insideV '+bd1+'/></w:tblBorders><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>'+W.map(function(w){return '<w:gridCol w:w="'+w+'"/>';}).join("")+'</w:tblGrid>';
+  var hs=["الرقم","الاسم واللقب","تاريخ الميلاد"];if(d.withPlace)hs.push("مكان الميلاد");
+  tbl+='<w:tr><w:trPr><w:tblHeader/></w:trPr>'+hs.map(function(h,i){return wc(h,W[i],{bold:1});}).join("")+'</w:tr>';
+  d.rows.forEach(function(x,i){
+    var c=[String(i+1),x.full_name,bdp(x.birth_date)];if(d.withPlace)c.push(placeOf(x));
+    tbl+='<w:tr><w:trPr><w:cantSplit/></w:trPr>'+c.map(function(v,k){return wc(v,W[k]);}).join("")+'</w:tr>';
+  });
   tbl+='</w:tbl>';
-  var today=new Date().toLocaleDateString("ar-DZ",{day:"numeric",month:"long",year:"numeric"});
-  var body=wp(title,{bold:1,sz:36,color:"0B3A29",after:60,jc:"left"})+wp(org+" — "+rows.length+" — "+today,{sz:20,color:"58695F",after:200,jc:"left"})+tbl+'<w:p/>'+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/><w:bidi/></w:sectPr>';
-  var doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+'</w:body></w:document>';
-  return zip([
-    {name:"[Content_Types].xml",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'},
+  var txt=wp(d.org,{bold:1,sz:40})+(d.wilaya?wp(d.wilaya,{bold:1,sz:30,before:60}):"")+(d.dist?wp(d.dist,{bold:1,sz:30,before:60}):"");
+  var hdr='<w:tbl><w:tblPr><w:tblW w:w="9600" w:type="dxa"/><w:bidiVisual/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid><w:gridCol w:w="1800"/><w:gridCol w:w="6000"/><w:gridCol w:w="1800"/></w:tblGrid><w:tr>'
+    +'<w:tc><w:tcPr><w:tcW w:w="1800" w:type="dxa"/><w:vAlign w:val="center"/></w:tcPr>'+(lg?wlogo(1):'<w:p/>')+'</w:tc>'
+    +'<w:tc><w:tcPr><w:tcW w:w="6000" w:type="dxa"/><w:vAlign w:val="center"/></w:tcPr>'+txt+'</w:tc>'
+    +'<w:tc><w:tcPr><w:tcW w:w="1800" w:type="dxa"/><w:vAlign w:val="center"/></w:tcPr>'+(lg?wlogo(2):'<w:p/>')+'</w:tc></w:tr></w:tbl>';
+  var body=hdr+wp(d.title,{bold:1,sz:34,before:360,after:240})+tbl+'<w:p/>'+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:header="708" w:footer="708" w:gutter="0"/><w:bidi/></w:sectPr>';
+  var doc='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>'+body+'</w:body></w:document>';
+  var files=[
+    {name:"[Content_Types].xml",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'},
     {name:"_rels/.rels",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'},
     {name:"word/document.xml",data:doc}
-  ]);
+  ];
+  if(lg){
+    files.push({name:"word/_rels/document.xml.rels",data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image1.png"/></Relationships>'});
+    files.push({name:"word/media/image1.png",data:lg.bytes});
+  }
+  return zip(files);
 }
-function bd2(v){return bd(v);}
-function wordIt(){
-  var rows=people.filter(function(x){return picked.has(x.user_id);});
-  if(!rows.length){alert("حدّد عضواً واحداً على الأقل.");return;}
-  var title=($("ppTitle").value||"").trim()||"قائمة الأعضاء";
-  var org=($("organizationName")||{}).textContent||"",dist=(typeof settings!=="undefined"&&settings.district)||"";
-  var blob=docx(title,org+(dist?" — "+dist:""),rows);
-  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=title.replace(/[^\p{L}\p{N} ._-]/gu,"").trim()+".docx";
+async function wordIt(){
+  var d=gather();if(!d)return;
+  if(d.withPlace)await savePlaces(d.rows);
+  var lg=await getLogo();
+  var blob=docx(d,lg);
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=(d.title.replace(/[^\p{L}\p{N} ._-]/gu,"").trim()||"قائمة")+".docx";
   document.body.append(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);
 }
 function addButton(){
