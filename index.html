@@ -3878,4 +3878,87 @@ var base=window.openApplication;
 window.openApplication=async function(){var r=await base.apply(this,arguments);setTimeout(gate,300);return r;};
 })();
 </script>
+<style>
+#scanSheet{position:fixed;inset:0;z-index:99999;background:#06130d;display:none;flex-direction:column;direction:rtl;color:#fff;font-family:inherit}
+#scanSheet.on{display:flex}
+#scanSheet .sbar{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 28px;background:linear-gradient(#000c,#0000)}
+#scanSheet .sbar h3{margin:0;font-size:1.05rem;color:#fff}
+#scanSheet .sbar button{width:44px;height:44px;min-width:44px;padding:0;border-radius:50%;border:0;background:#ffffff26;color:#fff;font-size:1.25rem;backdrop-filter:blur(8px);cursor:pointer}
+#scanSheet .sview{position:absolute;inset:0;overflow:hidden;background:#000}
+#scanSheet .sview>div{position:absolute;inset:0;width:100%!important;height:100%!important;border:0!important;padding:0!important;margin:0!important;background:#000}
+#scanSheet .sview video{width:100%!important;height:100%!important;object-fit:cover}
+#scanSheet #qr-shaded-region{display:none!important}
+#scanSheet .sview img[alt="Info icon"],#scanSheet .sview canvas{display:none}
+#scanSheet .smask{position:absolute;left:50%;top:46%;width:min(68vw,280px);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:26px;box-shadow:0 0 0 100vmax #000a;z-index:2;pointer-events:none}
+#scanSheet .smask i{position:absolute;width:38px;height:38px;border:4px solid #3ddc84}
+#scanSheet .smask i:nth-child(1){top:-2px;right:-2px;border-left:0;border-bottom:0;border-top-right-radius:26px}
+#scanSheet .smask i:nth-child(2){top:-2px;left:-2px;border-right:0;border-bottom:0;border-top-left-radius:26px}
+#scanSheet .smask i:nth-child(3){bottom:-2px;right:-2px;border-left:0;border-top:0;border-bottom-right-radius:26px}
+#scanSheet .smask i:nth-child(4){bottom:-2px;left:-2px;border-right:0;border-top:0;border-bottom-left-radius:26px}
+#scanSheet .smask b{position:absolute;left:10px;right:10px;top:8%;height:3px;border-radius:3px;background:linear-gradient(90deg,#0000,#3ddc84,#0000);box-shadow:0 0 14px #3ddc84;animation:scanline 2.2s ease-in-out infinite alternate}
+@keyframes scanline{to{top:90%}}
+#scanSheet .sfoot{position:absolute;left:0;right:0;bottom:0;z-index:5;padding:26px 18px calc(env(safe-area-inset-bottom,0px) + 22px);background:linear-gradient(#0000,#000d);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+#scanSheet .smsg{min-height:26px;font-size:1rem;font-weight:600;padding:8px 18px;border-radius:999px;background:#ffffff1f;backdrop-filter:blur(8px);max-width:92vw}
+#scanSheet .smsg.flash{animation:sflash .9s}
+@keyframes sflash{0%{background:#3ddc84;color:#04210f}100%{background:#ffffff1f}}
+#scanSheet .stools{display:flex;gap:10px}
+#scanSheet .stools button{padding:10px 18px;border-radius:999px;border:0;background:#ffffff26;color:#fff;font-weight:600;cursor:pointer;backdrop-filter:blur(8px)}
+#scanSheet .stools button.stop{background:#d64545}
+</style>
+<script>
+(function(){
+var sheet=document.createElement("div");sheet.id="scanSheet";
+sheet.innerHTML='<div class="sbar"><h3 id="scanTitle"></h3><button type="button" id="scanClose" aria-label="إغلاق">✕</button></div><div class="sview" id="scanView"></div><div class="smask"><i></i><i></i><i></i><i></i><b></b></div><div class="sfoot"><div class="smsg" id="scanMsgBox"></div><div class="stools"><button type="button" id="scanTorch" style="display:none">🔦 الفلاش</button><button type="button" class="stop" id="scanStop">إيقاف</button></div></div>';
+document.body.append(sheet);
+var cur=null,obs=null,mode="";
+function mirror(el){var box=document.getElementById("scanMsgBox");var t=(el&&el.textContent||"").trim();if(box.textContent!==t){box.textContent=t;box.classList.remove("flash");void box.offsetWidth;box.classList.add("flash");if(mode==="att"&&t&&navigator.vibrate)try{navigator.vibrate(60);}catch(e){}}}
+function open(contId,title,msgId,m){
+  var cont=document.getElementById(contId);if(!cont)return;
+  mode=m;cur={cont:cont,parent:cont.parentNode,next:cont.nextSibling,msg:document.getElementById(msgId)};
+  document.getElementById("scanTitle").textContent=title;
+  document.getElementById("scanView").append(cont);
+  sheet.classList.add("on");document.body.style.overflow="hidden";
+  mirror(cur.msg);
+  if(cur.msg){obs=new MutationObserver(function(){mirror(cur&&cur.msg);});obs.observe(cur.msg,{childList:true,characterData:true,subtree:true});}
+  setTimeout(torchInit,1500);
+}
+function close(){
+  if(!cur)return;
+  if(obs){obs.disconnect();obs=null;}
+  sheet.classList.remove("on");document.body.style.overflow="";
+  try{cur.parent.insertBefore(cur.cont,cur.next);}catch(e){}
+  document.getElementById("scanTorch").style.display="none";
+  cur=null;
+}
+function torchInit(){
+  try{
+    var v=document.querySelector("#scanView video"),tr=v&&v.srcObject&&v.srcObject.getVideoTracks()[0];
+    var b=document.getElementById("scanTorch");
+    if(tr&&tr.getCapabilities&&tr.getCapabilities().torch){var on=false;b.style.display="";b.onclick=function(){on=!on;tr.applyConstraints({advanced:[{torch:on}]}).catch(function(){});b.textContent=on?"🔦 إطفاء الفلاش":"🔦 الفلاش";};}
+  }catch(e){}
+}
+var a0=window.startAttendanceScanner;
+window.startAttendanceScanner=async function(){
+  open("qr-reader","📷 تسجيل الحضور","scanMessage","att");
+  try{await a0.apply(this,arguments);}catch(e){}
+  if(!(attendanceScanner&&attendanceScanner.isScanning))close();
+};
+var a1=window.stopAttendanceScanner;
+window.stopAttendanceScanner=async function(){try{await a1.apply(this,arguments);}finally{close();}};
+var l0=window.startScoutLogin;
+window.startScoutLogin=async function(){
+  if(scoutScanner){try{await l0.apply(this,arguments);}finally{close();}return;}
+  open("scoutScanner","📷 دخول الكشاف بمسح البطاقة","loginMessage","login");
+  var cont=cur&&cur.cont;
+  if(cont){var mo=new MutationObserver(function(){if(!scoutScanner&&!cont.children.length){mo.disconnect();close();}});mo.observe(cont,{childList:true});}
+  try{await l0.apply(this,arguments);}catch(e){}
+  if(!scoutScanner)close();
+};
+document.getElementById("scanClose").onclick=document.getElementById("scanStop").onclick=function(){
+  if(mode==="att")window.stopAttendanceScanner();
+  else if(scoutScanner)window.startScoutLogin();
+  else close();
+};
+})();
+</script>
 </body></html>
