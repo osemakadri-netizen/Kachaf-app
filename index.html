@@ -3399,7 +3399,8 @@ function drawFees(a,panel,state){
   var pend=rows.filter(function(r){return r.status==="collected";}).length;
   state.sum.textContent="دفع "+paid+" من "+rows.length+(district?" — مؤكد: "+fmt(conf*fee)+" — بانتظار التأكيد: "+fmt(pend*fee):"");
   state.list.replaceChildren();
-  rows.filter(function(r){return !term||r.full_name.toLowerCase().indexOf(term)>=0;}).forEach(function(r){
+  var flt=state.filter?state.filter.value:"all";
+  rows.filter(function(r){return (!term||r.full_name.toLowerCase().indexOf(term)>=0)&&(flt==="all"||(flt==="paid"?!!r.status:!r.status));}).forEach(function(r){
     var row=el("div",null,"line"),t=el("div");
     t.append(el("strong",r.full_name));
     if(r.rsvp==="confirmed")t.append(el("div","✅ أكّد حضوره","status"));
@@ -3427,7 +3428,9 @@ async function loadFees(a,panel,state){
     state.search=document.createElement("input");state.search.placeholder="ابحث باسم العضو...";
     state.sum=el("p",null,"status");state.list=el("div");
     state.search.oninput=function(){drawFees(a,panel,state);};
-    panel.replaceChildren(state.sum,state.search,state.list);
+    state.filter=document.createElement("select");[["all","الكل"],["paid","✅ الذين دفعوا"],["unpaid","⏳ الذين لم يدفعوا"]].forEach(function(o){state.filter.add(new Option(o[1],o[0]));});
+    state.filter.onchange=function(){drawFees(a,panel,state);};
+    panel.replaceChildren(state.sum,state.filter,state.search,state.list);
   }
   state.rows=r.data||[];drawFees(a,panel,state);
 }
